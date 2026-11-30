@@ -33,7 +33,7 @@ public class AppointmentMonitoringService extends Service {
 // =====================================================
 
 private static final String CHANNEL_ID =
-        "bls_monitoring_channel";
+        "bls_monitoring_channel_v2";
 
 private static final int NOTIFICATION_ID =
         1001;
