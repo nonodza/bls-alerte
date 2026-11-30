@@ -916,11 +916,10 @@ if (manualCheckActive) {
                             .setSubText("BLS Spain")
                             .setOngoing(true)
                             .setAutoCancel(false)
-                            .setOnlyAlertOnce(true)
-                           
-                            .setPriority(
-                                    NotificationCompat.PRIORITY_LOW
-                            )
+.setOnlyAlertOnce(true)
+.setPriority(
+        NotificationCompat.PRIORITY_HIGH
+)
                             .setCategory(
                                     NotificationCompat.CATEGORY_SERVICE
                             )
