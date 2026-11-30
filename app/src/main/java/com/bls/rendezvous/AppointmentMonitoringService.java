@@ -917,7 +917,7 @@ if (manualCheckActive) {
                             .setOngoing(true)
                             .setAutoCancel(false)
                             .setOnlyAlertOnce(true)
-                            .setSilent(true)
+                           
                             .setPriority(
                                     NotificationCompat.PRIORITY_LOW
                             )
