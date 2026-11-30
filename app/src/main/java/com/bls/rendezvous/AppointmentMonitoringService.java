@@ -643,7 +643,7 @@ if (manualCheckActive) {
                     new NotificationChannel(
                             CHANNEL_ID,
                             "BLS Monitoring",
-                            NotificationManager.IMPORTANCE_LOW
+                            NotificationManager.IMPORTANCE_HIGH
                     );
 
             channel.setDescription(
