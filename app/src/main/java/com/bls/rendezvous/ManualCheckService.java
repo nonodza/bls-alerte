@@ -847,9 +847,7 @@ stopSelfResult(startId);
                         .setAutoCancel(true)
 
                         .setOngoing(false)
-
-                        .setOnlyAlertOnce(true)
-
+            
                         .setPriority(Notification.PRIORITY_HIGH)
 
                         .build();
