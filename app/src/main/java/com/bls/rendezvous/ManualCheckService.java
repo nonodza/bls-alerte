@@ -819,7 +819,10 @@ stopSelfResult(startId);
                         .setCustomContentView(
                                 remoteViews
                         )
-
+            
+.setCustomHeadsUpContentView(
+        remoteViews
+)
                         .setContentTitle(
                                 "Visa Slot Tracker"
                         )
