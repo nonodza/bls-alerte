@@ -850,6 +850,8 @@ stopSelfResult(startId);
 
                         .setOnlyAlertOnce(true)
 
+                        .setPriority(Notification.PRIORITY_HIGH)
+
                         .build();
 
         manager.notify(
