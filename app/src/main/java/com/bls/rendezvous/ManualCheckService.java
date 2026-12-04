@@ -47,7 +47,7 @@ public class ManualCheckService extends Service {
     public static final String KEY_START_BLOCKED = "start_blocked";
 
     private static final String CHANNEL_ID =
-            "manual_check_channel_v2";
+        "manual_check_channel_v3";
 
     private static final int NOTIFICATION_ID = 2001;
 
