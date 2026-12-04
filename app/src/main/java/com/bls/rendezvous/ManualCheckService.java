@@ -554,6 +554,8 @@ stopSelfResult(startId);
 
                 .setOnlyAlertOnce(true)
 
+                .setPriority(Notification.PRIORITY_HIGH)
+
                 .addAction(
                         android.R.drawable.ic_menu_close_clear_cancel,
                         "CANCEL",
