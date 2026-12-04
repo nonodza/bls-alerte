@@ -870,7 +870,7 @@ stopSelfResult(startId);
                     new NotificationChannel(
                             CHANNEL_ID,
                             "Appointment Availability",
-                            NotificationManager.IMPORTANCE_DEFAULT
+                            NotificationManager.IMPORTANCE_HIGH
                     );
 
             channel.setDescription(
