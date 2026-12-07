@@ -764,27 +764,33 @@ stopSelfResult(startId);
                 statusInfo
         );
 
-        // =================================================
-        // OPEN PORTAL INTENT
-        // =================================================
+// =================================================
+// OPEN SELECTED COUNTRY PORTAL
+// =================================================
 
-        Intent openIntent =
-                new Intent(
-                        Intent.ACTION_VIEW,
-                        Uri.parse(
-                                "https://algeria.blsspainvisa.com/algiers/"
-                        )
-                );
+String portalUrl =
+        MainActivity.getVisaPortalUrl(
+                selectedCountry
+        );
 
-        PendingIntent openPendingIntent =
-                PendingIntent.getActivity(
-                        this,
-                        2010,
-                        openIntent,
-                        PendingIntent.FLAG_UPDATE_CURRENT
-                                | PendingIntent.FLAG_IMMUTABLE
-                );
+if (portalUrl == null || portalUrl.trim().isEmpty()) {
+    portalUrl = "https://www.google.com";
+}
 
+Intent openIntent =
+        new Intent(
+                Intent.ACTION_VIEW,
+                Uri.parse(portalUrl)
+        );
+
+PendingIntent openPendingIntent =
+        PendingIntent.getActivity(
+                this,
+                2010,
+                openIntent,
+                PendingIntent.FLAG_UPDATE_CURRENT
+                        | PendingIntent.FLAG_IMMUTABLE
+        );
         // =================================================
         // DISMISS INTENT
         // =================================================
