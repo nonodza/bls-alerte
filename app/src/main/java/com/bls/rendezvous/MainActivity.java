@@ -2008,12 +2008,7 @@ howTitleRow.setGravity(
         Gravity.CENTER_VERTICAL
 );
 
-TextView howTitle =
-        text(
-                "How it works",
-                14,
-                Color.parseColor("#102B52")
-        );
+TextView howTitle = text("How it works", 14, Color.parseColor("#F4F8FF"));
 
 howTitle.setTypeface(
         Typeface.DEFAULT_BOLD
