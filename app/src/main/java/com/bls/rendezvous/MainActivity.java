@@ -1971,22 +1971,19 @@ GradientDrawable howItWorksBg =
         new GradientDrawable(
                 GradientDrawable.Orientation.TL_BR,
                 new int[]{
-                        Color.parseColor("#CFFF99"),
-                        Color.parseColor("#25E7D8"),
-                        Color.parseColor("#22E6B9"),
-                        Color.parseColor("#7525B9")
+                        Color.parseColor("#142D52"),
+                        Color.parseColor("#102440"),
+                        Color.parseColor("#0B1930")
                 }
         );
-
 howItWorksBg.setCornerRadius(
         dp(20)
 );
 
 howItWorksBg.setStroke(
         dp(1),
-        Color.parseColor("#25E7D8")
+        Color.parseColor("#3479C9")
 );
-
 // Apply background
 howItWorks.setBackground(
         howItWorksBg
