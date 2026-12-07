@@ -7487,158 +7487,295 @@ if (availabilityCountry != null) {
     );  
 
 
-    // =====================================================
-    // OFFICIAL VISA PORTAL — PREMIUM CARD
-    // =====================================================
+// =====================================================
+// OFFICIAL VISA PORTAL — PREMIUM GLOBAL CARD
+// =====================================================
 
-    LinearLayout offCard = card();
+LinearLayout offCard = card();
 
-    GradientDrawable offBg = new GradientDrawable(
-            GradientDrawable.Orientation.TL_BR,
-            new int[]{
-                    Color.rgb(242, 248, 255),
-                    Color.rgb(194, 224, 249)
-            }
-    );
+offCard.setOrientation(LinearLayout.VERTICAL);
+offCard.setPadding(
+        dp(17), dp(17),
+        dp(17), dp(17)
+);
+offCard.setElevation(dp(5));
 
-    offBg.setCornerRadius(dp(20));
-
-    offCard.setBackground(offBg);
-    offCard.setPadding(
-            dp(16), dp(16),
-            dp(16), dp(16)
-    );
-
-    LinearLayout offTop = new LinearLayout(this);
-    offTop.setOrientation(LinearLayout.HORIZONTAL);
-    offTop.setGravity(Gravity.CENTER_VERTICAL);
-
-    TextView offIcon = new TextView(this);
-    offIcon.setText("✓");
-    offIcon.setTextSize(19);
-    offIcon.setTextColor(Color.rgb(45, 110, 230));
-    offIcon.setGravity(Gravity.CENTER);
-
-    LinearLayout.LayoutParams offIconParams =
-            new LinearLayout.LayoutParams(dp(30), dp(30));
-
-    offTop.addView(offIcon, offIconParams);
-
-    LinearLayout offTexts = new LinearLayout(this);
-    offTexts.setOrientation(LinearLayout.VERTICAL);
-
-    TextView offTitle = new TextView(this);
-    offTitle.setText("Official Visa Portal");
-    offTitle.setTextSize(15);
-    offTitle.setTextColor(NAVY);
-    offTitle.setTypeface(null, Typeface.BOLD);
-
-    TextView offSubtitle = new TextView(this);
-    offSubtitle.setText("Official visa information and services");
-    offSubtitle.setTextSize(11);
-    offSubtitle.setTextColor(GRAY);
-
-    offTexts.addView(offTitle);
-    offTexts.addView(offSubtitle);
-
-    LinearLayout.LayoutParams offTextParams =
-            new LinearLayout.LayoutParams(
-                    0,
-                    ViewGroup.LayoutParams.WRAP_CONTENT,
-                    1f
-            );
-
-    offTextParams.leftMargin = dp(10);
-    offTop.addView(offTexts, offTextParams);
-
-    offCard.addView(offTop);
-
-    TextView openBtn = new TextView(this);
-    openBtn.setText("OPEN OFFICIAL WEBSITE");
-    openBtn.setTextSize(13);
-    openBtn.setTextColor(Color.WHITE);
-    openBtn.setTypeface(null, Typeface.BOLD);
-    openBtn.setGravity(Gravity.CENTER);
-    openBtn.setPadding(
-            dp(12), dp(14),
-            dp(12), dp(14)
-    );
-
-    GradientDrawable openBg = new GradientDrawable(
-            GradientDrawable.Orientation.LEFT_RIGHT,
-            new int[]{
-                    Color.rgb(60, 120, 255),
-                    Color.rgb(85, 75, 210)
-            }
-    );
-
-    openBg.setCornerRadius(dp(14));
-    openBtn.setBackground(openBg);
-
-    LinearLayout.LayoutParams openParams =
-            new LinearLayout.LayoutParams(
-                    ViewGroup.LayoutParams.MATCH_PARENT,
-                    ViewGroup.LayoutParams.WRAP_CONTENT
-            );
-
-    openParams.topMargin = dp(14);
-    offCard.addView(openBtn, openParams);
-
-    openBtn.setOnClickListener(v -> {
-
-        String country =
-                getSharedPreferences(
-                        "RV_SETTINGS",
-                        MODE_PRIVATE
-                ).getString("selected_country", "");
-
-        if (country.isEmpty()) {
-            new AlertDialog.Builder(this)
-                    .setTitle("Select Country")
-                    .setMessage("Please select a country first.")
-                    .setPositiveButton("OK", null)
-                    .show();
-            return;
+GradientDrawable offBg = new GradientDrawable(
+        GradientDrawable.Orientation.TL_BR,
+        new int[]{
+                Color.rgb(12, 29, 58),
+                Color.rgb(20, 54, 105),
+                Color.rgb(29, 75, 137)
         }
+);
 
-        String visaUrl = getVisaPortalUrl(country);
+offBg.setCornerRadius(dp(20));
+offBg.setStroke(
+        dp(1),
+        Color.rgb(49, 105, 173)
+);
 
-        if (visaUrl == null) {
-            new AlertDialog.Builder(this)
-                    .setTitle("Portal Not Configured")
-                    .setMessage(
-                            "The official visa portal for "
-                                    + country
-                                    + " is not configured yet."
-                    )
-                    .setPositiveButton("OK", null)
-                    .show();
-            return;
+offCard.setBackground(offBg);
+
+// =====================================================
+// TOP ROW
+// =====================================================
+
+LinearLayout offTop = new LinearLayout(this);
+offTop.setOrientation(LinearLayout.HORIZONTAL);
+offTop.setGravity(Gravity.CENTER_VERTICAL);
+
+// =====================================================
+// GLOBAL ICON
+// =====================================================
+
+TextView offIcon = new TextView(this);
+offIcon.setText("🌐");
+offIcon.setTextSize(22);
+offIcon.setGravity(Gravity.CENTER);
+
+GradientDrawable iconBg = new GradientDrawable();
+iconBg.setShape(GradientDrawable.OVAL);
+iconBg.setColor(Color.rgb(29, 76, 135));
+iconBg.setStroke(
+        dp(1),
+        Color.rgb(75, 153, 235)
+);
+
+offIcon.setBackground(iconBg);
+
+LinearLayout.LayoutParams offIconParams =
+        new LinearLayout.LayoutParams(
+                dp(48),
+                dp(48)
+        );
+
+offTop.addView(offIcon, offIconParams);
+
+// =====================================================
+// TITLE AREA
+// =====================================================
+
+LinearLayout offTexts = new LinearLayout(this);
+offTexts.setOrientation(LinearLayout.VERTICAL);
+
+LinearLayout.LayoutParams offTextParams =
+        new LinearLayout.LayoutParams(
+                0,
+                -2,
+                1f
+        );
+
+offTextParams.leftMargin = dp(12);
+
+TextView offTitle = new TextView(this);
+offTitle.setText("Official Visa Portal");
+offTitle.setTextSize(16);
+offTitle.setTextColor(Color.WHITE);
+offTitle.setTypeface(null, Typeface.BOLD);
+
+TextView offSubtitle = new TextView(this);
+offSubtitle.setText(
+        "Official visa information & services"
+);
+offSubtitle.setTextSize(11);
+offSubtitle.setTextColor(
+        Color.rgb(190, 211, 239)
+);
+
+LinearLayout.LayoutParams offSubtitleParams =
+        new LinearLayout.LayoutParams(-1, -2);
+
+offSubtitleParams.topMargin = dp(4);
+
+offTexts.addView(offTitle);
+offTexts.addView(offSubtitle, offSubtitleParams);
+
+offTop.addView(offTexts, offTextParams);
+
+// =====================================================
+// OFFICIAL BADGE
+// =====================================================
+
+TextView officialBadge = new TextView(this);
+officialBadge.setText("OFFICIAL");
+officialBadge.setTextSize(9);
+officialBadge.setTextColor(
+        Color.rgb(111, 220, 190)
+);
+officialBadge.setTypeface(null, Typeface.BOLD);
+officialBadge.setGravity(Gravity.CENTER);
+officialBadge.setPadding(
+        dp(8), dp(5),
+        dp(8), dp(5)
+);
+
+GradientDrawable badgeBg = new GradientDrawable();
+badgeBg.setColor(Color.rgb(23, 68, 83));
+badgeBg.setCornerRadius(dp(8));
+badgeBg.setStroke(
+        dp(1),
+        Color.rgb(48, 137, 133)
+);
+
+officialBadge.setBackground(badgeBg);
+
+offTop.addView(officialBadge);
+
+offCard.addView(offTop);
+
+// =====================================================
+// DIVIDER
+// =====================================================
+
+View offDivider = new View(this);
+
+offDivider.setBackgroundColor(
+        Color.rgb(55, 91, 139)
+);
+
+LinearLayout.LayoutParams dividerParams =
+        new LinearLayout.LayoutParams(
+                -1,
+                dp(1)
+        );
+
+dividerParams.topMargin = dp(16);
+dividerParams.bottomMargin = dp(13);
+
+offCard.addView(offDivider, dividerParams);
+
+// =====================================================
+// DESCRIPTION
+// =====================================================
+
+TextView offDescription = new TextView(this);
+
+offDescription.setText(
+        "Access the official government visa website "
+        + "for your selected destination."
+);
+
+offDescription.setTextSize(12);
+offDescription.setTextColor(
+        Color.rgb(211, 225, 244)
+);
+offDescription.setLineSpacing(dp(3), 1f);
+
+offCard.addView(offDescription);
+
+// =====================================================
+// OPEN OFFICIAL WEBSITE BUTTON
+// =====================================================
+
+TextView openBtn = new TextView(this);
+
+openBtn.setText("OPEN OFFICIAL WEBSITE    →");
+openBtn.setTextSize(12);
+openBtn.setTextColor(Color.WHITE);
+openBtn.setTypeface(null, Typeface.BOLD);
+openBtn.setGravity(Gravity.CENTER);
+openBtn.setLetterSpacing(0.04f);
+openBtn.setPadding(
+        dp(12), dp(14),
+        dp(12), dp(14)
+);
+
+GradientDrawable openBg = new GradientDrawable(
+        GradientDrawable.Orientation.LEFT_RIGHT,
+        new int[]{
+                Color.rgb(35, 125, 238),
+                Color.rgb(65, 91, 224)
         }
+);
 
-        try {
-            Intent browserIntent = new Intent(
-                    Intent.ACTION_VIEW,
-                    Uri.parse(visaUrl)
-            );
+openBg.setCornerRadius(dp(13));
 
-            startActivity(browserIntent);
+openBtn.setBackground(openBg);
 
-        } catch (Exception e) {
+LinearLayout.LayoutParams openParams =
+        new LinearLayout.LayoutParams(
+                -1,
+                -2
+        );
 
-            new AlertDialog.Builder(this)
-                    .setTitle("Unable to Open Website")
-                    .setMessage("Please try again later.")
-                    .setPositiveButton("OK", null)
-                    .show();
-        }
-    });
+openParams.topMargin = dp(16);
 
-    page.addView(
-            offCard,
-            margin(0, 0, 0, 12)
-    );
+offCard.addView(openBtn, openParams);
 
+// =====================================================
+// OPEN OFFICIAL PORTAL
+// =====================================================
+
+openBtn.setOnClickListener(v -> {
+
+    String country =
+            getSharedPreferences(
+                    "RV_SETTINGS",
+                    MODE_PRIVATE
+            ).getString("selected_country", "");
+
+    if (country.isEmpty()) {
+
+        new AlertDialog.Builder(this)
+                .setTitle("Select Country")
+                .setMessage(
+                        "Please select a country first."
+                )
+                .setPositiveButton("OK", null)
+                .show();
+
+        return;
+    }
+
+    String visaUrl =
+            getVisaPortalUrl(country);
+
+    if (visaUrl == null) {
+
+        new AlertDialog.Builder(this)
+                .setTitle("Portal Not Configured")
+                .setMessage(
+                        "The official visa portal for "
+                                + country
+                                + " is not configured yet."
+                )
+                .setPositiveButton("OK", null)
+                .show();
+
+        return;
+    }
+
+    try {
+
+        Intent browserIntent =
+                new Intent(
+                        Intent.ACTION_VIEW,
+                        Uri.parse(visaUrl)
+                );
+
+        startActivity(browserIntent);
+
+    } catch (Exception e) {
+
+        new AlertDialog.Builder(this)
+                .setTitle("Unable to Open Website")
+                .setMessage(
+                        "Please try again later."
+                )
+                .setPositiveButton("OK", null)
+                .show();
+    }
+});
+
+// =====================================================
+// ADD OFFICIAL PORTAL CARD
+// =====================================================
+
+page.addView(
+        offCard,
+        margin(0, 0, 0, 12)
+);
     // =====================================================
     // APPOINTMENT MONITORING — PREMIUM CARD
     // =====================================================
@@ -7652,7 +7789,6 @@ if (availabilityCountry != null) {
     mainBg.setColor(Color.WHITE);
     mainBg.setCornerRadius(dp(20));
     mainCard.setBackground(mainBg);
-
 
     // =====================================================
     // TOP SECTION
