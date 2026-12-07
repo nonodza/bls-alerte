@@ -271,9 +271,16 @@ public class ManualCheckService extends Service {
 
     stopForeground(true);
 
-    stopSelf();
+NotificationManager manager =
+        getSystemService(NotificationManager.class);
 
-    return START_NOT_STICKY;
+if (manager != null) {
+    manager.cancel(NOTIFICATION_ID);
+}
+
+stopSelf();
+
+return START_NOT_STICKY;
 }
 
 
