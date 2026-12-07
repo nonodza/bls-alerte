@@ -11146,10 +11146,9 @@ private Button smallButton(String label) {
 // OFFICIAL VISA PORTAL URL
 // =====================================================
 
-private String getVisaPortalUrl(
+public static String getVisaPortalUrl(
         String selectedCountry
 ) {
-
     if (selectedCountry == null) {
         return null;
     }
