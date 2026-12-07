@@ -2022,12 +2022,7 @@ howTitleRow.addView(
         )
 );
 
-TextView howSubtitle =
-        text(
-                "A simple way to stay organized",
-                10,
-                Color.parseColor("#102B52")
-        );
+TextView howSubtitle = text("A simple way to stay organized", 10, Color.parseColor("#AFC5E8"));
 
 LinearLayout.LayoutParams howSubtitleParams =
         new LinearLayout.LayoutParams(
