@@ -2043,13 +2043,7 @@ howTitleRow.addView(
         howSubtitleParams
 );
 
-TextView stepsBadge =
-        text(
-                "3 STEPS",
-                9,
-                Color.parseColor("#3156B8")
-        );
-
+TextView stepsBadge = text("3 STEPS", 9, Color.parseColor("#74CFFF"));
 stepsBadge.setGravity(
         Gravity.CENTER
 );
