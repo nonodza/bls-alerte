@@ -9244,10 +9244,10 @@ page.addView(
     );
 
     page.addView(
-            howItWorksCard,
-            margin(0, 0, 0, 12)
+            infoCard,
+            margin(0, 0, 0, 5)
     );
-
+}          
 // =====================================================
 // PREMIUM MANUAL CHECK ACTIVE DIALOG
 // =====================================================
