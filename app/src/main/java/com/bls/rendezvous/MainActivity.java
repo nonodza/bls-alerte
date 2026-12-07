@@ -9244,9 +9244,9 @@ page.addView(
     );
 
     page.addView(
-            infoCard,
-            margin(0, 0, 0, 5)
-    );
+        howItWorksCard,
+        margin(0, 0, 0, 12)
+);
 }          
 // =====================================================
 // PREMIUM MANUAL CHECK ACTIVE DIALOG
