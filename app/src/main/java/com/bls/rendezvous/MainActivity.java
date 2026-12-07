@@ -3263,8 +3263,10 @@ private LinearLayout applicationOverviewStat(
 
     return block;
 }   
-    // =====================================================
-// APPLICATION STEP ITEM
+    
+
+// =====================================================
+// APPLICATION STEP ITEM — PREMIUM NAVY
 // =====================================================
 
 private LinearLayout applicationStepItem(
@@ -3286,121 +3288,128 @@ private LinearLayout applicationStepItem(
     );
 
     item.setPadding(
-            dp(4),
-            0,
-            dp(4),
-            0
+            dp(5),
+            dp(7),
+            dp(5),
+            dp(7)
     );
 
     // =================================================
-// ICON + NUMBER
-// =================================================
+    // ICON CONTAINER
+    // =================================================
 
-FrameLayout finalIcon =
-        new FrameLayout(this);
+    FrameLayout finalIcon =
+            new FrameLayout(this);
 
-GradientDrawable iconBg =
-        new GradientDrawable();
+    GradientDrawable iconBg =
+            new GradientDrawable(
+                    GradientDrawable.Orientation.TL_BR,
+                    new int[]{
+                            Color.parseColor("#193B70"),
+                            Color.parseColor("#10264A")
+                    }
+            );
 
-iconBg.setShape(
-        GradientDrawable.OVAL
-);
+    iconBg.setShape(
+            GradientDrawable.OVAL
+    );
 
-iconBg.setColor(
-        Color.parseColor("#E4EDFF")
-);
+    iconBg.setStroke(
+            dp(1),
+            Color.parseColor("#397FEA")
+    );
 
-finalIcon.setBackground(
-        iconBg
-);
+    finalIcon.setBackground(iconBg);
 
-// =================================================
-// ICON
-// =================================================
+    finalIcon.setElevation(dp(3));
 
-TextView iconText =
-        text(
-                icon,
-                21,
-                Color.parseColor("#3156B8")
-        );
+    // =================================================
+    // MAIN ICON
+    // =================================================
 
-iconText.setGravity(
-        Gravity.CENTER
-);
+    TextView iconText =
+            text(
+                    icon,
+                    21,
+                    Color.parseColor("#65D9FF")
+            );
 
-iconText.setTypeface(
-        Typeface.DEFAULT_BOLD
-);
+    iconText.setGravity(
+            Gravity.CENTER
+    );
 
-finalIcon.addView(
-        iconText,
-        new FrameLayout.LayoutParams(
-                -1,
-                -1
-        )
-);
+    iconText.setTypeface(
+            Typeface.DEFAULT_BOLD
+    );
 
-// =================================================
-// NUMBER BADGE
-// =================================================
+    finalIcon.addView(
+            iconText,
+            new FrameLayout.LayoutParams(
+                    -1,
+                    -1
+            )
+    );
 
-TextView numberBadge =
-        text(
-                number,
-                9,
-                Color.WHITE
-        );
+    // =================================================
+    // NUMBER BADGE
+    // =================================================
 
-numberBadge.setGravity(
-        Gravity.CENTER
-);
+    TextView numberBadge =
+            text(
+                    number,
+                    9,
+                    Color.WHITE
+            );
 
-numberBadge.setTypeface(
-        Typeface.DEFAULT_BOLD
-);
+    numberBadge.setGravity(
+            Gravity.CENTER
+    );
 
-GradientDrawable numberBg =
-        new GradientDrawable();
+    numberBadge.setTypeface(
+            Typeface.DEFAULT_BOLD
+    );
 
-numberBg.setShape(
-        GradientDrawable.OVAL
-);
+    GradientDrawable numberBg =
+            new GradientDrawable(
+                    GradientDrawable.Orientation.TL_BR,
+                    new int[]{
+                            Color.parseColor("#36B9FF"),
+                            Color.parseColor("#5365E8")
+                    }
+            );
 
-numberBg.setColor(
-        Color.parseColor("#6B4FD3")
-);
+    numberBg.setShape(
+            GradientDrawable.OVAL
+    );
 
-numberBadge.setBackground(
-        numberBg
-);
+    numberBadge.setBackground(numberBg);
 
-FrameLayout.LayoutParams numberParams =
-        new FrameLayout.LayoutParams(
-                dp(19),
-                dp(19),
-                Gravity.TOP | Gravity.END
-        );
+    FrameLayout.LayoutParams numberParams =
+            new FrameLayout.LayoutParams(
+                    dp(19),
+                    dp(19),
+                    Gravity.TOP | Gravity.END
+            );
 
-numberParams.setMargins(
-        0,
-        -dp(2),
-        -dp(2),
-        0
-);
+    numberParams.setMargins(
+            0,
+            -dp(2),
+            -dp(2),
+            0
+    );
 
-finalIcon.addView(
-        numberBadge,
-        numberParams
-);
+    finalIcon.addView(
+            numberBadge,
+            numberParams
+    );
 
-item.addView(
-        finalIcon,
-        new LinearLayout.LayoutParams(
-                dp(44),
-                dp(44)
-        )
-);
+    item.addView(
+            finalIcon,
+            new LinearLayout.LayoutParams(
+                    dp(44),
+                    dp(44)
+            )
+    );
 
     // =================================================
     // TITLE
@@ -3410,7 +3419,7 @@ item.addView(
             text(
                     title,
                     11,
-                    Color.parseColor("#102B52")
+                    Color.WHITE
             );
 
     titleText.setGravity(
@@ -3421,9 +3430,7 @@ item.addView(
             Typeface.DEFAULT_BOLD
     );
 
-    titleText.setMaxLines(
-            2
-    );
+    titleText.setMaxLines(2);
 
     LinearLayout.LayoutParams titleParams =
             new LinearLayout.LayoutParams(
@@ -3432,11 +3439,11 @@ item.addView(
             );
 
     titleParams.setMargins(
-        0,
-        dp(5),
-        0,
-        0
-);
+            0,
+            dp(7),
+            0,
+            dp(2)
+    );
 
     item.addView(
             titleText,
@@ -3451,16 +3458,14 @@ item.addView(
             text(
                     subtitle,
                     9,
-                    Color.parseColor("#71809A")
+                    Color.parseColor("#AFC5E8")
             );
 
     subtitleText.setGravity(
             Gravity.CENTER
     );
 
-    subtitleText.setMaxLines(
-            2
-    );
+    subtitleText.setMaxLines(2);
 
     item.addView(
             subtitleText,
@@ -3472,6 +3477,8 @@ item.addView(
 
     return item;
 }
+
+
 // =====================================================
 // MAIN MENU - NAVIGATION DRAWER
 // =====================================================
