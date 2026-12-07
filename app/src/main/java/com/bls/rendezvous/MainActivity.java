@@ -2055,9 +2055,7 @@ stepsBadge.setTypeface(
 GradientDrawable stepsBadgeBg =
         new GradientDrawable();
 
-stepsBadgeBg.setColor(
-        Color.parseColor("#E5EDFF")
-);
+stepsBadgeBg.setColor(Color.parseColor("#1B3B68"));
 
 stepsBadgeBg.setCornerRadius(
         dp(7)
