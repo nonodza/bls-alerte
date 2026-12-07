@@ -277,7 +277,6 @@ NotificationManager manager =
 if (manager != null) {
     manager.cancel(NOTIFICATION_ID);
 }
-
 stopSelf();
 
 return START_NOT_STICKY;
