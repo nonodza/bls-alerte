@@ -9099,45 +9099,155 @@ page.addView(
 );
  
    
+    
     // =====================================================
-    // HOW IT WORKS
+    // HOW IT WORKS — PREMIUM
     // =====================================================
 
-    LinearLayout infoCard =
+    LinearLayout howItWorksCard =
             card();
 
-    TextView infoTitle =
-            text(
-                    "How it works",
-                    16,
-                    NAVY
+    GradientDrawable howItWorksBg =
+            new GradientDrawable(
+                    GradientDrawable.Orientation.TL_BR,
+                    new int[]{
+                            Color.parseColor("#142D52"),
+                            Color.parseColor("#102440"),
+                            Color.parseColor("#0B1930")
+                    }
             );
 
-    infoTitle.setTypeface(
-            Typeface.DEFAULT_BOLD
+    howItWorksBg.setCornerRadius(dp(20));
+    howItWorksBg.setStroke(
+            dp(1),
+            Color.parseColor("#3479C9")
     );
 
-    infoCard.addView(
-            infoTitle
+    howItWorksCard.setBackground(howItWorksBg);
+    howItWorksCard.setPadding(
+            dp(16), dp(14), dp(16), dp(14)
+    );
+    howItWorksCard.setElevation(dp(4));
+
+    LinearLayout howHeader =
+            new LinearLayout(this);
+    howHeader.setOrientation(
+            LinearLayout.HORIZONTAL
+    );
+    howHeader.setGravity(
+            Gravity.CENTER_VERTICAL
     );
 
-    infoCard.addView(
+    LinearLayout howHeaderText =
+            new LinearLayout(this);
+    howHeaderText.setOrientation(
+            LinearLayout.VERTICAL
+    );
+    howHeaderText.setLayoutParams(
+            new LinearLayout.LayoutParams(
+                    0,
+                    -2,
+                    1
+            )
+    );
+
+    TextView howTitle =
             text(
-                    "1. Select a country\n" +
-                    "2. Start monitoring\n" +
-                    "3. Get notified when an appointment appears\n" +
-                    "4. Open the official booking page",
-                    12,
-                    GRAY
+                    "How it works",
+                    14,
+                    Color.parseColor("#F4F8FF")
+            );
+    howTitle.setTypeface(Typeface.DEFAULT_BOLD);
+
+    TextView howSubtitle =
+            text(
+                    "A simple way to stay organized",
+                    10,
+                    Color.parseColor("#AFC5E8")
+            );
+
+    howHeaderText.addView(howTitle);
+    howHeaderText.addView(
+            howSubtitle,
+            margin(0, 3, 0, 0)
+    );
+
+    TextView stepsBadge =
+            text(
+                    "3 STEPS",
+                    9,
+                    Color.parseColor("#74CFFF")
+            );
+    stepsBadge.setTypeface(Typeface.DEFAULT_BOLD);
+    stepsBadge.setPadding(
+            dp(10), dp(6), dp(10), dp(6)
+    );
+
+    GradientDrawable stepsBadgeBg =
+            new GradientDrawable();
+    stepsBadgeBg.setColor(
+            Color.parseColor("#1B3B68")
+    );
+    stepsBadgeBg.setCornerRadius(dp(12));
+    stepsBadge.setBackground(stepsBadgeBg);
+
+    howHeader.addView(howHeaderText);
+    howHeader.addView(stepsBadge);
+
+    howItWorksCard.addView(howHeader);
+
+    LinearLayout stepsRow =
+            new LinearLayout(this);
+    stepsRow.setOrientation(
+            LinearLayout.HORIZONTAL
+    );
+    stepsRow.setGravity(
+            Gravity.CENTER
+    );
+
+    stepsRow.addView(
+            applicationStepItem(
+                    "1", "◎",
+                    "Choose destination",
+                    "Select your country"
             ),
-            margin(0, 7, 0, 0)
+            new LinearLayout.LayoutParams(
+                    0, -2, 1
+            )
+    );
+
+    stepsRow.addView(
+            applicationStepItem(
+                    "2", "▤",
+                    "Prepare documents",
+                    "Keep details ready"
+            ),
+            new LinearLayout.LayoutParams(
+                    0, -2, 1
+            )
+    );
+
+    stepsRow.addView(
+            applicationStepItem(
+                    "3", "✓",
+                    "Get notified",
+                    "When slots appear"
+            ),
+            new LinearLayout.LayoutParams(
+                    0, -2, 1
+            )
+    );
+
+    howItWorksCard.addView(
+            stepsRow,
+            margin(0, 14, 0, 0)
     );
 
     page.addView(
-            infoCard,
-            margin(0, 0, 0, 5)
+            howItWorksCard,
+            margin(0, 0, 0, 12)
     );
-}          
+
 // =====================================================
 // PREMIUM MANUAL CHECK ACTIVE DIALOG
 // =====================================================
