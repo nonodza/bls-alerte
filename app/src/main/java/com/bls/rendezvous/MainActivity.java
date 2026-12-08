@@ -12647,7 +12647,13 @@ title.setTypeface(
         neonOrbit.setVisibility(View.GONE);
     }, 1200);
 
-    // Keep the existing destination-selection action here.
+    // =================================================
+// DESTINATION NAVIGATION
+// =================================================
+
+if (selectedDestination[0] == 0) {
+    showSchengenCountries();
+}
 });
       
 item.setTag(index);
