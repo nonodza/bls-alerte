@@ -2076,66 +2076,68 @@ howTitleRow.addView(
 howItWorks.addView(
         howTitleRow
 );
-// =====================================================
-// THREE STEPS
-// =====================================================
 
-LinearLayout stepsRow =
-        new LinearLayout(this);
+    // =====================================================
+    // THREE STEPS — APPLICATION WORKFLOW
+    // =====================================================
 
-stepsRow.setOrientation(
-        LinearLayout.HORIZONTAL
-);
+    LinearLayout stepsRow =
+            new LinearLayout(this);
 
-stepsRow.setGravity(
-        Gravity.CENTER_VERTICAL
-);
+    stepsRow.setOrientation(
+            LinearLayout.HORIZONTAL
+    );
 
-stepsRow.addView(
-        applicationStepItem(
-                "1",
-                "◎",
-                "Choose destination",
-                "Select your country"
-        ),
-        new LinearLayout.LayoutParams(
-                0,
-                -2,
-                1f
-        )
-);
+    stepsRow.setGravity(
+            Gravity.CENTER_VERTICAL
+    );
 
-stepsRow.addView(
-        applicationStepItem(
-                "2",
-                "▤",
-                "Prepare documents",
-                "Keep details ready"
-        ),
-        new LinearLayout.LayoutParams(
-                0,
-                -2,
-                1f
-        )
-);
+    stepsRow.addView(
+            applicationStepItem(
+                    "1",
+                    "▤",
+                    "Create application",
+                    "Start your visa application"
+            ),
+            new LinearLayout.LayoutParams(
+                    0,
+                    -2,
+                    1f
+            )
+    );
 
-stepsRow.addView(
-        applicationStepItem(
-                "3",
-                "✓",
-                "Get notified",
-                "When slots appear"
-        ),
-        new LinearLayout.LayoutParams(
-                0,
-                -2,
-                1f
-        )
-);
+    stepsRow.addView(
+            applicationStepItem(
+                    "2",
+                    "◎",
+                    "Prepare documents",
+                    "Organize required documents"
+            ),
+            new LinearLayout.LayoutParams(
+                    0,
+                    -2,
+                    1f
+            )
+    );
 
-howItWorks.addView(
-        stepsRow
-);
+    stepsRow.addView(
+            applicationStepItem(
+                    "3",
+                    "✓",
+                    "Track your progress",
+                    "Manage your application"
+            ),
+            new LinearLayout.LayoutParams(
+                    0,
+                    -2,
+                    1f
+            )
+    );
+
+    howItWorks.addView(
+            stepsRow
+    );
+
 // =====================================================
 // ADD HOW IT WORKS CARD TO CONTENT
 // =====================================================
