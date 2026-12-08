@@ -12901,10 +12901,12 @@ private void showSchengenCountries() {
              .apply();
 
             Toast.makeText(
-                    this,
-                    country[0] + " selected",
-                    Toast.LENGTH_SHORT
-            ).show();
+        this,
+        country[0] + " selected",
+        Toast.LENGTH_SHORT
+).show();
+
+showApplicationCenters();
         });
 
         LinearLayout.LayoutParams rowParams =
