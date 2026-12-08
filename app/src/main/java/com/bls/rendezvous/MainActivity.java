@@ -12928,6 +12928,133 @@ private void showSchengenCountries() {
     setContentView(page);
 }
 
+// =====================================================
+// APPLICATION CENTER SELECTION
+// =====================================================
+
+private void showApplicationCenters() {
+
+    String country = getSharedPreferences(
+            "RV_SETTINGS",
+            MODE_PRIVATE
+    ).getString("selected_country", "");
+
+    LinearLayout page = new LinearLayout(this);
+    page.setOrientation(LinearLayout.VERTICAL);
+    page.setPadding(dp(18), dp(18), dp(18), dp(18));
+    page.setBackgroundColor(Color.parseColor("#0B1630"));
+
+    LinearLayout header = new LinearLayout(this);
+    header.setGravity(Gravity.CENTER_VERTICAL);
+
+    TextView back = new TextView(this);
+    back.setText("‹");
+    back.setTextSize(34);
+    back.setTextColor(Color.WHITE);
+    back.setGravity(Gravity.CENTER);
+    header.addView(back, new LinearLayout.LayoutParams(dp(42), dp(48)));
+
+    back.setOnClickListener(v -> showSchengenCountries());
+
+    TextView title = new TextView(this);
+    title.setText("Select Application Center");
+    title.setTextSize(19);
+    title.setTextColor(Color.WHITE);
+    title.setTypeface(null, Typeface.BOLD);
+
+    header.addView(
+            title,
+            new LinearLayout.LayoutParams(0, dp(48), 1)
+    );
+
+    page.addView(header);
+
+    TextView subtitle = new TextView(this);
+    subtitle.setText("Choose your preferred appointment center");
+    subtitle.setTextSize(13);
+    subtitle.setTextColor(Color.parseColor("#AFC5E8"));
+    subtitle.setPadding(0, dp(8), 0, dp(22));
+    page.addView(subtitle);
+
+    if (!"ES".equalsIgnoreCase(country)) {
+
+        TextView unavailable = new TextView(this);
+        unavailable.setText(
+                "Appointment checking is not available "
+                + "for this country yet."
+        );
+        unavailable.setTextSize(15);
+        unavailable.setTextColor(Color.WHITE);
+        unavailable.setGravity(Gravity.CENTER);
+        unavailable.setPadding(dp(20), dp(30), dp(20), dp(30));
+
+        page.addView(unavailable);
+        setContentView(page);
+        return;
+    }
+
+    String[] centers = {
+            "Algiers",
+            "Oran"
+    };
+
+    for (String center : centers) {
+
+        LinearLayout card = new LinearLayout(this);
+        card.setGravity(Gravity.CENTER_VERTICAL);
+        card.setPadding(dp(16), 0, dp(16), 0);
+
+        GradientDrawable bg = new GradientDrawable();
+        bg.setColor(Color.parseColor("#142744"));
+        bg.setCornerRadius(dp(14));
+        bg.setStroke(dp(1), Color.parseColor("#3479C9"));
+        card.setBackground(bg);
+
+        TextView name = new TextView(this);
+        name.setText(center);
+        name.setTextSize(16);
+        name.setTextColor(Color.WHITE);
+        name.setTypeface(null, Typeface.BOLD);
+
+        card.addView(
+                name,
+                new LinearLayout.LayoutParams(0, dp(64), 1)
+        );
+
+        TextView arrow = new TextView(this);
+        arrow.setText("›");
+        arrow.setTextSize(26);
+        arrow.setTextColor(Color.parseColor("#74CFFF"));
+        card.addView(arrow);
+
+        card.setOnClickListener(v -> {
+
+            selectedCenter = center;
+
+            getSharedPreferences(
+                    "RV_SETTINGS",
+                    MODE_PRIVATE
+            ).edit()
+             .putString("selected_center", center)
+             .apply();
+
+            Toast.makeText(
+                    this,
+                    center + " selected",
+                    Toast.LENGTH_SHORT
+            ).show();
+        });
+
+        LinearLayout.LayoutParams params =
+                new LinearLayout.LayoutParams(-1, dp(64));
+        params.bottomMargin = dp(12);
+
+        page.addView(card, params);
+    }
+
+    setContentView(page);
+}
+
  // =================================================
 // PREMIUM WAVE BACKGROUND
 // =================================================
