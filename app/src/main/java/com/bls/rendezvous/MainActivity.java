@@ -12771,6 +12771,163 @@ setContentView(pageScroll);
 } // END showNewApplication()   
 
 
+// =====================================================
+// SCHENGEN COUNTRIES
+// =====================================================
+
+private void showSchengenCountries() {
+
+    LinearLayout page = new LinearLayout(this);
+    page.setOrientation(LinearLayout.VERTICAL);
+    page.setPadding(dp(18), dp(18), dp(18), dp(18));
+    page.setBackgroundColor(Color.parseColor("#0B1630"));
+
+    // HEADER
+    LinearLayout header = new LinearLayout(this);
+    header.setGravity(Gravity.CENTER_VERTICAL);
+
+    TextView back = new TextView(this);
+    back.setText("‹");
+    back.setTextSize(34);
+    back.setTextColor(Color.WHITE);
+    back.setGravity(Gravity.CENTER);
+    header.addView(back, new LinearLayout.LayoutParams(dp(42), dp(48)));
+
+    back.setOnClickListener(v -> showNewApplication());
+
+    TextView title = new TextView(this);
+    title.setText("Schengen Countries");
+    title.setTextSize(21);
+    title.setTextColor(Color.WHITE);
+    title.setTypeface(null, android.graphics.Typeface.BOLD);
+
+    LinearLayout.LayoutParams titleParams =
+            new LinearLayout.LayoutParams(
+                    0, dp(48), 1
+            );
+    titleParams.leftMargin = dp(8);
+    header.addView(title, titleParams);
+
+    page.addView(header);
+
+    TextView subtitle = new TextView(this);
+    subtitle.setText("Select your visa destination");
+    subtitle.setTextSize(13);
+    subtitle.setTextColor(Color.parseColor("#AFC5E8"));
+    subtitle.setPadding(dp(4), dp(4), 0, dp(18));
+    page.addView(subtitle);
+
+    // COUNTRY LIST
+    ScrollView scroll = new ScrollView(this);
+
+    LinearLayout list = new LinearLayout(this);
+    list.setOrientation(LinearLayout.VERTICAL);
+
+    String[][] countries = {
+            {"Austria", "🇦🇹", "AT"},
+            {"Belgium", "🇧🇪", "BE"},
+            {"Bulgaria", "🇧🇬", "BG"},
+            {"Croatia", "🇭🇷", "HR"},
+            {"Czechia", "🇨🇿", "CZ"},
+            {"Denmark", "🇩🇰", "DK"},
+            {"Estonia", "🇪🇪", "EE"},
+            {"Finland", "🇫🇮", "FI"},
+            {"France", "🇫🇷", "FR"},
+            {"Germany", "🇩🇪", "DE"},
+            {"Greece", "🇬🇷", "GR"},
+            {"Hungary", "🇭🇺", "HU"},
+            {"Iceland", "🇮🇸", "IS"},
+            {"Italy", "🇮🇹", "IT"},
+            {"Latvia", "🇱🇻", "LV"},
+            {"Liechtenstein", "🇱🇮", "LI"},
+            {"Lithuania", "🇱🇹", "LT"},
+            {"Luxembourg", "🇱🇺", "LU"},
+            {"Malta", "🇲🇹", "MT"},
+            {"Netherlands", "🇳🇱", "NL"},
+            {"Norway", "🇳🇴", "NO"},
+            {"Poland", "🇵🇱", "PL"},
+            {"Portugal", "🇵🇹", "PT"},
+            {"Romania", "🇷🇴", "RO"},
+            {"Slovakia", "🇸🇰", "SK"},
+            {"Slovenia", "🇸🇮", "SI"},
+            {"Spain", "🇪🇸", "ES"},
+            {"Sweden", "🇸🇪", "SE"},
+            {"Switzerland", "🇨🇭", "CH"}
+    };
+
+    for (String[] country : countries) {
+
+        LinearLayout row = new LinearLayout(this);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        row.setPadding(dp(14), 0, dp(14), 0);
+
+        GradientDrawable rowBg = new GradientDrawable();
+        rowBg.setColor(Color.parseColor("#142744"));
+        rowBg.setCornerRadius(dp(13));
+        rowBg.setStroke(dp(1), Color.parseColor("#29466D"));
+        row.setBackground(rowBg);
+
+        TextView flag = new TextView(this);
+        flag.setText(country[1]);
+        flag.setTextSize(25);
+        row.addView(flag, new LinearLayout.LayoutParams(dp(42), dp(54)));
+
+        TextView name = new TextView(this);
+        name.setText(country[0]);
+        name.setTextSize(15);
+        name.setTextColor(Color.WHITE);
+        name.setTypeface(null, android.graphics.Typeface.BOLD);
+
+        LinearLayout.LayoutParams nameParams =
+                new LinearLayout.LayoutParams(
+                        0, dp(54), 1
+                );
+        row.addView(name, nameParams);
+
+        TextView arrow = new TextView(this);
+        arrow.setText("›");
+        arrow.setTextSize(25);
+        arrow.setTextColor(Color.parseColor("#74CFFF"));
+        row.addView(arrow);
+
+        row.setOnClickListener(v -> {
+
+            getSharedPreferences(
+                    "RV_SETTINGS",
+                    MODE_PRIVATE
+            ).edit()
+             .putString("selected_country", country[2])
+             .apply();
+
+            Toast.makeText(
+                    this,
+                    country[0] + " selected",
+                    Toast.LENGTH_SHORT
+            ).show();
+        });
+
+        LinearLayout.LayoutParams rowParams =
+                new LinearLayout.LayoutParams(
+                        -1, dp(54)
+                );
+        rowParams.bottomMargin = dp(9);
+
+        list.addView(row, rowParams);
+    }
+
+    scroll.addView(list);
+
+    page.addView(
+            scroll,
+            new LinearLayout.LayoutParams(
+                    -1, 0, 1
+            )
+    );
+
+    setContentView(page);
+}
+
  // =================================================
 // PREMIUM WAVE BACKGROUND
 // =================================================
