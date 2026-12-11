@@ -12931,21 +12931,17 @@ showApplicationCenters();
 }
 
 // =====================================================
-// APPLICATION CENTER SELECTION
+// GLOBAL APPLICATION CENTER SELECTION
 // =====================================================
 
 private void showApplicationCenters() {
-
-    String country = getSharedPreferences(
-            "RV_SETTINGS",
-            MODE_PRIVATE
-    ).getString("selected_country", "");
 
     LinearLayout page = new LinearLayout(this);
     page.setOrientation(LinearLayout.VERTICAL);
     page.setPadding(dp(18), dp(18), dp(18), dp(18));
     page.setBackgroundColor(Color.parseColor("#0B1630"));
 
+    // HEADER
     LinearLayout header = new LinearLayout(this);
     header.setGravity(Gravity.CENTER_VERTICAL);
 
@@ -12954,7 +12950,11 @@ private void showApplicationCenters() {
     back.setTextSize(34);
     back.setTextColor(Color.WHITE);
     back.setGravity(Gravity.CENTER);
-    header.addView(back, new LinearLayout.LayoutParams(dp(42), dp(48)));
+
+    header.addView(
+            back,
+            new LinearLayout.LayoutParams(dp(42), dp(48))
+    );
 
     back.setOnClickListener(v -> showSchengenCountries());
 
@@ -12971,91 +12971,102 @@ private void showApplicationCenters() {
 
     page.addView(header);
 
+    // SUBTITLE
     TextView subtitle = new TextView(this);
-    subtitle.setText("Choose your preferred appointment center");
+    subtitle.setText("Choose the center for your visa appointment");
     subtitle.setTextSize(13);
     subtitle.setTextColor(Color.parseColor("#AFC5E8"));
     subtitle.setPadding(0, dp(8), 0, dp(22));
+
     page.addView(subtitle);
 
-    if (!"ES".equalsIgnoreCase(country)) {
+    // SELECTED DESTINATION
+    LinearLayout countryCard = new LinearLayout(this);
+    countryCard.setOrientation(LinearLayout.VERTICAL);
+    countryCard.setPadding(dp(18), dp(16), dp(18), dp(16));
 
-        TextView unavailable = new TextView(this);
-        unavailable.setText(
-                "Appointment checking is not available "
-                + "for this country yet."
-        );
-        unavailable.setTextSize(15);
-        unavailable.setTextColor(Color.WHITE);
-        unavailable.setGravity(Gravity.CENTER);
-        unavailable.setPadding(dp(20), dp(30), dp(20), dp(30));
+    GradientDrawable countryBg = new GradientDrawable();
+    countryBg.setColor(Color.parseColor("#142744"));
+    countryBg.setCornerRadius(dp(15));
+    countryBg.setStroke(dp(1), Color.parseColor("#3479C9"));
 
-        page.addView(unavailable);
-        setContentView(page);
-        return;
-    }
+    countryCard.setBackground(countryBg);
 
-    String[] centers = {
-            "Algiers",
-            "Oran"
-    };
+    TextView countryLabel = new TextView(this);
+    countryLabel.setText("SELECTED DESTINATION");
+    countryLabel.setTextSize(11);
+    countryLabel.setTextColor(Color.parseColor("#74CFFF"));
+    countryLabel.setTypeface(null, Typeface.BOLD);
 
-    for (String center : centers) {
+    countryCard.addView(countryLabel);
 
-        LinearLayout card = new LinearLayout(this);
-        card.setGravity(Gravity.CENTER_VERTICAL);
-        card.setPadding(dp(16), 0, dp(16), 0);
+    TextView countryName = new TextView(this);
+    countryName.setText(getCountryDisplay());
+    countryName.setTextSize(20);
+    countryName.setTextColor(Color.WHITE);
+    countryName.setTypeface(null, Typeface.BOLD);
+    countryName.setPadding(0, dp(8), 0, 0);
 
-        GradientDrawable bg = new GradientDrawable();
-        bg.setColor(Color.parseColor("#142744"));
-        bg.setCornerRadius(dp(14));
-        bg.setStroke(dp(1), Color.parseColor("#3479C9"));
-        card.setBackground(bg);
+    countryCard.addView(countryName);
 
-        TextView name = new TextView(this);
-        name.setText(center);
-        name.setTextSize(16);
-        name.setTextColor(Color.WHITE);
-        name.setTypeface(null, Typeface.BOLD);
+    LinearLayout.LayoutParams countryParams =
+            new LinearLayout.LayoutParams(-1, -2);
+    countryParams.bottomMargin = dp(22);
 
-        card.addView(
-                name,
-                new LinearLayout.LayoutParams(0, dp(64), 1)
-        );
+    page.addView(countryCard, countryParams);
 
-        TextView arrow = new TextView(this);
-        arrow.setText("›");
-        arrow.setTextSize(26);
-        arrow.setTextColor(Color.parseColor("#74CFFF"));
-        card.addView(arrow);
+    // CENTER INFORMATION
+    LinearLayout infoCard = new LinearLayout(this);
+    infoCard.setOrientation(LinearLayout.VERTICAL);
+    infoCard.setGravity(Gravity.CENTER);
+    infoCard.setPadding(dp(22), dp(28), dp(22), dp(28));
 
-        card.setOnClickListener(v -> {
+    GradientDrawable infoBg = new GradientDrawable();
+    infoBg.setColor(Color.parseColor("#12223E"));
+    infoBg.setCornerRadius(dp(16));
+    infoBg.setStroke(dp(1), Color.parseColor("#29466D"));
 
-            selectedCenter = center;
+    infoCard.setBackground(infoBg);
 
-            getSharedPreferences(
-                    "RV_SETTINGS",
-                    MODE_PRIVATE
-            ).edit()
-             .putString("selected_center", center)
-             .apply();
+    TextView centerIcon = new TextView(this);
+    centerIcon.setText("◎");
+    centerIcon.setTextSize(42);
+    centerIcon.setTextColor(Color.parseColor("#74CFFF"));
+    centerIcon.setGravity(Gravity.CENTER);
 
-            Toast.makeText(
-                    this,
-                    center + " selected",
-                    Toast.LENGTH_SHORT
-            ).show();
-        });
+    infoCard.addView(centerIcon);
 
-        LinearLayout.LayoutParams params =
-                new LinearLayout.LayoutParams(-1, dp(64));
-        params.bottomMargin = dp(12);
+    TextView infoTitle = new TextView(this);
+    infoTitle.setText("Center Availability");
+    infoTitle.setTextSize(17);
+    infoTitle.setTextColor(Color.WHITE);
+    infoTitle.setTypeface(null, Typeface.BOLD);
+    infoTitle.setGravity(Gravity.CENTER);
+    infoTitle.setPadding(0, dp(12), 0, dp(8));
 
-        page.addView(card, params);
-    }
+    infoCard.addView(infoTitle);
+
+    TextView infoMessage = new TextView(this);
+    infoMessage.setText(
+            "Available application centers will be displayed "
+            + "according to the selected country's official "
+            + "appointment portal."
+    );
+    infoMessage.setTextSize(14);
+    infoMessage.setTextColor(Color.parseColor("#AFC5E8"));
+    infoMessage.setGravity(Gravity.CENTER);
+    infoMessage.setLineSpacing(dp(4), 1f);
+
+    infoCard.addView(infoMessage);
+
+    LinearLayout.LayoutParams infoParams =
+            new LinearLayout.LayoutParams(-1, -2);
+
+    page.addView(infoCard, infoParams);
 
     setContentView(page);
 }
+
 
  // =================================================
 // PREMIUM WAVE BACKGROUND
