@@ -11244,152 +11244,150 @@ private Button smallButton(String label) {
 // OFFICIAL VISA PORTAL URL
 // =====================================================
 
-public static String getVisaPortalUrl(
-        String selectedCountry
-) {
+public static String getVisaPortalUrl(String selectedCountry) {
+
     if (selectedCountry == null) {
         return null;
     }
 
-    String country =
-            selectedCountry
-                    .replaceAll(
-                            "[^\\p{L}\\s]",
-                            ""
-                    )
-                    .trim();
+    switch (selectedCountry.trim()) {
 
-    switch (country) {
-
+        case "AT":
         case "Austria":
             return "https://www.bmeia.gv.at/en/travel-stay/entry-and-residence-in-austria/visa";
 
+        case "BE":
         case "Belgium":
             return "https://diplomatie.belgium.be/en/travel-belgium/visa-belgium";
 
+        case "BG":
         case "Bulgaria":
             return "https://www.mfa.bg/en/services-travel/consular-services/travel-to-bulgaria/visas";
 
+        case "HR":
         case "Croatia":
             return "https://mvep.gov.hr/consular-information-22801/visas-22807/22807";
 
+        case "CZ":
+        case "Czechia":
         case "Czech Republic":
             return "https://mzv.gov.cz/jnp/en/information_for_aliens/visa/index.html";
 
+        case "DK":
         case "Denmark":
             return "https://um.dk/en/travel-and-residence/how-to-apply-for-a-visa";
 
+        case "EE":
         case "Estonia":
             return "https://vm.ee/en/consular-visa-and-travel-information/visa";
 
+        case "FI":
         case "Finland":
             return "https://um.fi/visa-to-visit-finland";
 
+        case "FR":
         case "France":
             return "https://france-visas.gouv.fr/en";
 
+        case "DE":
         case "Germany":
             return "https://www.auswaertiges-amt.de/en/visa-service";
 
+        case "GR":
         case "Greece":
             return "https://www.mfa.gr/en/visas";
 
+        case "HU":
         case "Hungary":
             return "https://konzinfo.mfa.gov.hu/en";
 
+        case "IS":
         case "Iceland":
             return "https://island.is/en/visa";
 
+        case "IT":
         case "Italy":
             return "https://vistoperitalia.esteri.it/home/en";
 
+        case "LV":
         case "Latvia":
             return "https://www.mfa.gov.lv/en/visas";
 
+        case "LI":
         case "Liechtenstein":
             return "https://www.llv.li/en/national-administration/office-for-construction-and-infrastructure/immigration-and-passports/entry-and-residence/visa";
 
+        case "LT":
         case "Lithuania":
             return "https://keliauk.urm.lt/en/entry-to-lithuania/visas";
 
+        case "LU":
         case "Luxembourg":
             return "https://guichet.public.lu/en/citoyens/immigration/plus-3-mois/entree-sejour/visa.html";
 
+        case "MT":
         case "Malta":
             return "https://identita.gov.mt/visas-and-citizenship/visa-applications";
 
+        case "NL":
         case "Netherlands":
             return "https://www.netherlandsworldwide.nl/visa-the-netherlands";
 
+        case "NO":
         case "Norway":
             return "https://www.udi.no/en/want-to-apply/visit-and-holiday/";
 
+        case "PL":
         case "Poland":
             return "https://www.gov.pl/web/diplomacy/visas";
 
+        case "PT":
         case "Portugal":
             return "https://vistos.mne.gov.pt/en";
 
+        case "RO":
         case "Romania":
             return "https://eviza.mae.ro";
 
+        case "SK":
         case "Slovakia":
             return "https://www.mzv.sk/web/en/visa-and-services";
 
+        case "SI":
         case "Slovenia":
             return "https://www.gov.si/en/topics/entry-and-residence/visas";
 
+        case "ES":
         case "Spain":
             return "https://www.exteriores.gob.es/en/ServiciosAlCiudadano/Paginas/Visados.aspx";
 
+        case "SE":
         case "Sweden":
             return "https://www.migrationsverket.se/en/you-want-to-apply/visit-sweden.html";
 
-                case "Switzerland":
+        case "CH":
+        case "Switzerland":
             return "https://www.eda.admin.ch/countries/algeria/en/home/visa/entry-ch.html";
-
-        // =============================================
-        // UNITED STATES
-        // =============================================
 
         case "USA":
         case "United States":
             return "https://travel.state.gov/content/travel/en/us-visas.html";
 
-        // =============================================
-        // CANADA
-        // =============================================
-
         case "Canada":
             return "https://www.canada.ca/en/immigration-refugees-citizenship/services/visit-canada.html";
-
-        // =============================================
-        // UNITED KINGDOM
-        // =============================================
 
         case "United Kingdom":
             return "https://www.gov.uk/standard-visitor";
 
-        // =============================================
-        // AUSTRALIA
-        // =============================================
-
         case "Australia":
             return "https://immi.homeaffairs.gov.au/visas/getting-a-visa/visa-finder/visit";
 
-        // =============================================
-        // OTHER COUNTRIES
-        // =============================================
-
-        case "Other Countries":
-            return null;
-
         default:
             return null;
-
+    }
 }
-}
-
+       
+            
 // =========================================================
 // OLD VISA METHODS — TEMPORARY
 // =========================================================
