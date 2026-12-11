@@ -13060,7 +13060,12 @@ private void showApplicationCenters() {
     LinearLayout.LayoutParams infoParams =
             new LinearLayout.LayoutParams(-1, -2);
 
-    page.addView(infoCard, infoParams);
+    LinearLayout.LayoutParams infoCardParams =
+        new LinearLayout.LayoutParams(-1, -2);
+
+infoCardParams.bottomMargin = dp(16);
+
+page.addView(infoCard, infoCardParams);
 
     // =====================================================
     // OFFICIAL VISA PORTAL — PREMIUM GLOBAL CARD
