@@ -1928,9 +1928,9 @@ emptyCard.addView(
         )
 );
 
- 
+
 // =====================================================
-// NEW APPLICATION BUTTON
+// NEW APPLICATION BUTTON — EMPTY STATE
 // =====================================================
 
 TextView newApplicationButton =
@@ -1942,7 +1942,7 @@ newApplicationButton.setTextColor(Color.WHITE);
 newApplicationButton.setTypeface(Typeface.DEFAULT_BOLD);
 newApplicationButton.setGravity(Gravity.CENTER);
 
-GradientDrawable newApplicationBg =
+GradientDrawable emptyStateButtonBg =
         new GradientDrawable(
                 GradientDrawable.Orientation.LEFT_RIGHT,
                 new int[]{
@@ -1951,9 +1951,11 @@ GradientDrawable newApplicationBg =
                 }
         );
 
-newApplicationBg.setCornerRadius(dp(12));
+emptyStateButtonBg.setCornerRadius(dp(12));
 
-newApplicationButton.setBackground(newApplicationBg);
+newApplicationButton.setBackground(
+        emptyStateButtonBg
+);
 
 newApplicationButton.setPadding(
         dp(18),
@@ -1962,13 +1964,13 @@ newApplicationButton.setPadding(
         dp(11)
 );
 
-LinearLayout.LayoutParams newApplicationParams =
+LinearLayout.LayoutParams emptyStateButtonParams =
         new LinearLayout.LayoutParams(
                 -1,
                 -2
         );
 
-newApplicationParams.setMargins(
+emptyStateButtonParams.setMargins(
         0,
         dp(16),
         0,
@@ -1977,12 +1979,14 @@ newApplicationParams.setMargins(
 
 emptyCard.addView(
         newApplicationButton,
-        newApplicationParams
+        emptyStateButtonParams
 );
 
+// OPEN NEW APPLICATION PAGE
 newApplicationButton.setOnClickListener(v -> {
     showNewApplication();
 });
+ 
    
 // =====================================================
 // ADD EMPTY STATE CARD TO CONTENT
