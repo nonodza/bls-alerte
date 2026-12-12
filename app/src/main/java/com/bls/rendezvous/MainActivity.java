@@ -1927,6 +1927,63 @@ emptyCard.addView(
                 -2
         )
 );
+
+ 
+// =====================================================
+// NEW APPLICATION BUTTON
+// =====================================================
+
+TextView newApplicationButton =
+        new TextView(this);
+
+newApplicationButton.setText("+ New Application");
+newApplicationButton.setTextSize(13);
+newApplicationButton.setTextColor(Color.WHITE);
+newApplicationButton.setTypeface(Typeface.DEFAULT_BOLD);
+newApplicationButton.setGravity(Gravity.CENTER);
+
+GradientDrawable newApplicationBg =
+        new GradientDrawable(
+                GradientDrawable.Orientation.LEFT_RIGHT,
+                new int[]{
+                        Color.parseColor("#3478F6"),
+                        Color.parseColor("#6655D9")
+                }
+        );
+
+newApplicationBg.setCornerRadius(dp(12));
+
+newApplicationButton.setBackground(newApplicationBg);
+
+newApplicationButton.setPadding(
+        dp(18),
+        dp(11),
+        dp(18),
+        dp(11)
+);
+
+LinearLayout.LayoutParams newApplicationParams =
+        new LinearLayout.LayoutParams(
+                -1,
+                -2
+        );
+
+newApplicationParams.setMargins(
+        0,
+        dp(16),
+        0,
+        0
+);
+
+emptyCard.addView(
+        newApplicationButton,
+        newApplicationParams
+);
+
+newApplicationButton.setOnClickListener(v -> {
+    showNewApplication();
+});
+   
 // =====================================================
 // ADD EMPTY STATE CARD TO CONTENT
 // =====================================================
