@@ -1965,72 +1965,79 @@ emptyCard.addView(
         new LinearLayout.LayoutParams(-1, -2)
 );
 
+
 // =====================================================
-// PREMIUM NEW APPLICATION BUTTON
+// NEW APPLICATION — COMPACT PREMIUM BUTTON
 // =====================================================
 
 TextView newApplicationButton =
         new TextView(this);
 
-newApplicationButton.setText("+   New Application");
-newApplicationButton.setTextSize(14);
-newApplicationButton.setTextColor(Color.WHITE);
+newApplicationButton.setText("+  New Application");
+newApplicationButton.setTextSize(12);
+newApplicationButton.setTextColor(
+        Color.parseColor("#EAF7FF")
+);
+
 newApplicationButton.setTypeface(
         Typeface.DEFAULT_BOLD
 );
-newApplicationButton.setGravity(Gravity.CENTER);
 
-GradientDrawable premiumNewAppButtonBg =
+newApplicationButton.setGravity(
+        Gravity.CENTER
+);
+
+GradientDrawable compactButtonBg =
         new GradientDrawable(
                 GradientDrawable.Orientation.LEFT_RIGHT,
                 new int[]{
-                        Color.parseColor("#168BD5"),
-                        Color.parseColor("#315FEA"),
-                        Color.parseColor("#6255D9")
+                        Color.parseColor("#164A75"),
+                        Color.parseColor("#183D69")
                 }
         );
 
-premiumNewAppButtonBg.setCornerRadius(dp(14));
+compactButtonBg.setCornerRadius(dp(11));
 
-premiumNewAppButtonBg.setStroke(
+compactButtonBg.setStroke(
         dp(1),
-        Color.parseColor("#72C9FF")
+        Color.parseColor("#42B9E8")
 );
 
-newApplicationButton.setBackground(
-        premiumNewAppButtonBg
-);
-
-newApplicationButton.setElevation(dp(3));
+newApplicationButton.setBackground(compactButtonBg);
 
 newApplicationButton.setPadding(
-        dp(16),
-        dp(14),
-        dp(16),
-        dp(14)
+        dp(17),
+        dp(10),
+        dp(17),
+        dp(10)
 );
 
-LinearLayout.LayoutParams premiumNewAppButtonParams =
+newApplicationButton.setElevation(dp(2));
+
+LinearLayout.LayoutParams compactButtonParams =
         new LinearLayout.LayoutParams(
-                -1,
+                -2,
                 -2
         );
 
-premiumNewAppButtonParams.setMargins(
+compactButtonParams.gravity = Gravity.START;
+
+compactButtonParams.setMargins(
         0,
-        dp(19),
+        dp(13),
         0,
         0
 );
 
 emptyCard.addView(
         newApplicationButton,
-        premiumNewAppButtonParams
+        compactButtonParams
 );
 
 newApplicationButton.setOnClickListener(v -> {
     showNewApplication();
 });
+
 
 // =====================================================
 // ADD PREMIUM EMPTY STATE CARD
