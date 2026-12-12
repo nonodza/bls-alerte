@@ -2074,7 +2074,7 @@ howItWorks.setPadding(
 );
 
 // Gradient background
-GradientDrawale howItWorksBg =
+GradientDrawable howItWorksBg =
         new GradientDrawable(
                 GradientDrawable.Orientation.TL_BR,
                 new int[]{
