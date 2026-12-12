@@ -1833,7 +1833,7 @@ emptyTextColumn.setGravity(
 // TITLE
 TextView emptyTitle =
         text(
-                "No applications yet",
+                "No appointment monitors yet",
                 15,
                 Color.parseColor("#102044")
         );
@@ -1853,7 +1853,7 @@ emptyTextColumn.addView(
 // DESCRIPTION
 TextView emptySubtitle =
         text(
-                "Start your visa application today.",
+                "Create your first monitor and get notified when appointments become available.",
                 11,
                 Color.parseColor("#263653")
         );
