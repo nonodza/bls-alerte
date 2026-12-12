@@ -1815,8 +1815,62 @@ emptyIconBox.addView(
                 -1
         )
 );
+
 // =====================================================
-// TITLE + DESCRIPTION COLUMN
+// EMPTY STATE — PREMIUM GLOBAL DESIGN
+// =====================================================
+
+// CARD BACKGROUND
+GradientDrawable premiumEmptyCardBg =
+        new GradientDrawable(
+                GradientDrawable.Orientation.TL_BR,
+                new int[]{
+                        Color.parseColor("#101D36"),
+                        Color.parseColor("#142B4B"),
+                        Color.parseColor("#10213D")
+                }
+        );
+
+premiumEmptyCardBg.setCornerRadius(dp(20));
+
+premiumEmptyCardBg.setStroke(
+        dp(1),
+        Color.parseColor("#315B86")
+);
+
+emptyCard.setBackground(premiumEmptyCardBg);
+
+emptyCard.setPadding(
+        dp(16),
+        dp(17),
+        dp(16),
+        dp(17)
+);
+
+// =====================================================
+// PREMIUM ICON BOX
+// =====================================================
+
+GradientDrawable premiumEmptyIconBg =
+        new GradientDrawable(
+                GradientDrawable.Orientation.TL_BR,
+                new int[]{
+                        Color.parseColor("#174C70"),
+                        Color.parseColor("#18365D")
+                }
+        );
+
+premiumEmptyIconBg.setCornerRadius(dp(14));
+
+premiumEmptyIconBg.setStroke(
+        dp(1),
+        Color.parseColor("#398DB5")
+);
+
+emptyIconBox.setBackground(premiumEmptyIconBg);
+
+// =====================================================
+// TITLE + DESCRIPTION
 // =====================================================
 
 LinearLayout emptyTextColumn =
@@ -1835,7 +1889,7 @@ TextView emptyTitle =
         text(
                 "No appointment monitors yet",
                 15,
-                Color.parseColor("#102044")
+                Color.parseColor("#F4F8FF")
         );
 
 emptyTitle.setTypeface(
@@ -1844,10 +1898,7 @@ emptyTitle.setTypeface(
 
 emptyTextColumn.addView(
         emptyTitle,
-        new LinearLayout.LayoutParams(
-                -1,
-                -2
-        )
+        new LinearLayout.LayoutParams(-1, -2)
 );
 
 // DESCRIPTION
@@ -1855,57 +1906,50 @@ TextView emptySubtitle =
         text(
                 "Create your first monitor and get notified when appointments become available.",
                 11,
-                Color.parseColor("#263653")
+                Color.parseColor("#B4C7DF")
         );
 
-emptySubtitle.setGravity(
-        Gravity.START
-);
+emptySubtitle.setGravity(Gravity.START);
+emptySubtitle.setLineSpacing(dp(2), 1.05f);
 
-emptySubtitle.setLineSpacing(
+LinearLayout.LayoutParams premiumSubtitleParams =
+        new LinearLayout.LayoutParams(-1, -2);
+
+premiumSubtitleParams.setMargins(
         0,
-        1.0f
-);
-
-LinearLayout.LayoutParams emptySubtitleParams =
-        new LinearLayout.LayoutParams(
-                -1,
-                -2
-        );
-
-emptySubtitleParams.setMargins(
-        0,
-        dp(2),
+        dp(5),
         0,
         0
 );
 
 emptyTextColumn.addView(
         emptySubtitle,
-        emptySubtitleParams
+        premiumSubtitleParams
 );
 
 // =====================================================
-// HEADER: PREMIUM ICON + TEXT COLUMN
+// HEADER
 // =====================================================
+
+emptyHeader.setGravity(Gravity.CENTER_VERTICAL);
 
 emptyHeader.addView(
         emptyIconBox,
         new LinearLayout.LayoutParams(
-                dp(42),
-                dp(42)
+                dp(46),
+                dp(46)
         )
 );
 
-LinearLayout.LayoutParams emptyTextColumnParams =
+LinearLayout.LayoutParams premiumTextColumnParams =
         new LinearLayout.LayoutParams(
                 0,
                 -2,
                 1f
         );
 
-emptyTextColumnParams.setMargins(
-        dp(12),
+premiumTextColumnParams.setMargins(
+        dp(13),
         0,
         0,
         0
@@ -1913,102 +1957,104 @@ emptyTextColumnParams.setMargins(
 
 emptyHeader.addView(
         emptyTextColumn,
-        emptyTextColumnParams
+        premiumTextColumnParams
 );
-
-// =====================================================
-// ADD HEADER TO EMPTY CARD
-// =====================================================
 
 emptyCard.addView(
         emptyHeader,
-        new LinearLayout.LayoutParams(
-                -1,
-                -2
-        )
+        new LinearLayout.LayoutParams(-1, -2)
 );
 
-
 // =====================================================
-// NEW APPLICATION BUTTON — EMPTY STATE
+// PREMIUM NEW APPLICATION BUTTON
 // =====================================================
 
 TextView newApplicationButton =
         new TextView(this);
 
-newApplicationButton.setText("+ New Application");
-newApplicationButton.setTextSize(13);
+newApplicationButton.setText("+   New Application");
+newApplicationButton.setTextSize(14);
 newApplicationButton.setTextColor(Color.WHITE);
-newApplicationButton.setTypeface(Typeface.DEFAULT_BOLD);
+newApplicationButton.setTypeface(
+        Typeface.DEFAULT_BOLD
+);
 newApplicationButton.setGravity(Gravity.CENTER);
 
-GradientDrawable emptyStateButtonBg =
+GradientDrawable premiumNewAppButtonBg =
         new GradientDrawable(
                 GradientDrawable.Orientation.LEFT_RIGHT,
                 new int[]{
-                        Color.parseColor("#3478F6"),
-                        Color.parseColor("#6655D9")
+                        Color.parseColor("#168BD5"),
+                        Color.parseColor("#315FEA"),
+                        Color.parseColor("#6255D9")
                 }
         );
 
-emptyStateButtonBg.setCornerRadius(dp(12));
+premiumNewAppButtonBg.setCornerRadius(dp(14));
+
+premiumNewAppButtonBg.setStroke(
+        dp(1),
+        Color.parseColor("#72C9FF")
+);
 
 newApplicationButton.setBackground(
-        emptyStateButtonBg
+        premiumNewAppButtonBg
 );
+
+newApplicationButton.setElevation(dp(3));
 
 newApplicationButton.setPadding(
-        dp(18),
-        dp(11),
-        dp(18),
-        dp(11)
+        dp(16),
+        dp(14),
+        dp(16),
+        dp(14)
 );
 
-LinearLayout.LayoutParams emptyStateButtonParams =
+LinearLayout.LayoutParams premiumNewAppButtonParams =
         new LinearLayout.LayoutParams(
                 -1,
                 -2
         );
 
-emptyStateButtonParams.setMargins(
+premiumNewAppButtonParams.setMargins(
         0,
-        dp(16),
+        dp(19),
         0,
         0
 );
 
 emptyCard.addView(
         newApplicationButton,
-        emptyStateButtonParams
+        premiumNewAppButtonParams
 );
 
-// OPEN NEW APPLICATION PAGE
 newApplicationButton.setOnClickListener(v -> {
     showNewApplication();
 });
- 
-   
+
 // =====================================================
-// ADD EMPTY STATE CARD TO CONTENT
+// ADD PREMIUM EMPTY STATE CARD
 // =====================================================
 
-LinearLayout.LayoutParams emptyCardParams =
+LinearLayout.LayoutParams premiumEmptyCardParams =
         new LinearLayout.LayoutParams(
                 -1,
                 -2
         );
 
-emptyCardParams.setMargins(
+premiumEmptyCardParams.setMargins(
         0,
-        dp(8),
+        dp(10),
         0,
-        dp(4)
+        dp(8)
 );
 
 content.addView(
         emptyCard,
-        emptyCardParams
+        premiumEmptyCardParams
 );
+
+
 // =====================================================
 // HOW IT WORKS — PREMIUM GRADIENT
 // =====================================================
@@ -2028,7 +2074,7 @@ howItWorks.setPadding(
 );
 
 // Gradient background
-GradientDrawable howItWorksBg =
+GradientDrawale howItWorksBg =
         new GradientDrawable(
                 GradientDrawable.Orientation.TL_BR,
                 new int[]{
