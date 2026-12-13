@@ -53,7 +53,11 @@ public static final String MONITOR_PREFS =
 
 public static final String KEY_MONITORING_ACTIVE =
         "monitoring_active";
+public static final String KEY_MONITOR_COUNTRY =
+        "monitor_country";
 
+public static final String KEY_MONITOR_EXISTS =
+        "monitor_exists";
     // =====================================================
     // MONITORING
     // =====================================================
