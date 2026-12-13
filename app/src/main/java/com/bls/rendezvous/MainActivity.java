@@ -14163,6 +14163,85 @@ private void showMyApplications() {
             introCard,
             new LinearLayout.LayoutParams(-1, -2)
     );
+// =====================================================
+// MONITORING TASK — SAVED TASK DISPLAY
+// =====================================================
+
+android.content.SharedPreferences monitorPrefs =
+        getSharedPreferences(
+                AppointmentMonitoringService.MONITOR_PREFS,
+                MODE_PRIVATE
+        );
+
+boolean monitorExists = monitorPrefs.getBoolean(
+        AppointmentMonitoringService.KEY_MONITOR_EXISTS,
+        false
+);
+
+if (monitorExists) {
+
+    String monitorCountry = monitorPrefs.getString(
+            AppointmentMonitoringService.KEY_MONITOR_COUNTRY,
+            "Unknown"
+    );
+
+    boolean isActive = monitorPrefs.getBoolean(
+            AppointmentMonitoringService.KEY_MONITORING_ACTIVE,
+            false
+    );
+
+    LinearLayout taskCard = new LinearLayout(this);
+    taskCard.setOrientation(LinearLayout.VERTICAL);
+    taskCard.setPadding(dp(18), dp(18), dp(18), dp(18));
+
+    GradientDrawable taskBg = new GradientDrawable();
+    taskBg.setColor(Color.parseColor("#192B49"));
+    taskBg.setCornerRadius(dp(20));
+    taskBg.setStroke(dp(1), Color.parseColor("#34577F"));
+
+    taskCard.setBackground(taskBg);
+
+    TextView taskTitle = text(
+            "Appointment Monitor",
+            17,
+            Color.WHITE
+    );
+
+    taskTitle.setTypeface(Typeface.DEFAULT_BOLD);
+    taskCard.addView(taskTitle);
+
+    TextView countryText = text(
+            "Destination: " + monitorCountry,
+            13,
+            Color.parseColor("#DCE8FF")
+    );
+
+    LinearLayout.LayoutParams countryParams =
+            new LinearLayout.LayoutParams(-1, -2);
+
+    countryParams.setMargins(0, dp(12), 0, dp(12));
+
+    taskCard.addView(countryText, countryParams);
+
+    TextView statusText = text(
+            isActive ? "● ACTIVE" : "● STOPPED",
+            13,
+            isActive
+                    ? Color.parseColor("#35D69A")
+                    : Color.parseColor("#AAB6C8")
+    );
+
+    statusText.setTypeface(Typeface.DEFAULT_BOLD);
+    taskCard.addView(statusText);
+
+    LinearLayout.LayoutParams taskParams =
+            new LinearLayout.LayoutParams(-1, -2);
+
+    taskParams.setMargins(0, dp(16), 0, 0);
+
+    pageContent.addView(taskCard, taskParams);
+
+} else {
 
     // EMPTY STATE
     LinearLayout emptyCard = new LinearLayout(this);
@@ -14260,7 +14339,8 @@ private void showMyApplications() {
     emptyCardParams.setMargins(0, dp(16), 0, 0);
 
     pageContent.addView(emptyCard, emptyCardParams);
-
+}
+    
     pageRoot.addView(
             pageScroll,
             new LinearLayout.LayoutParams(-1, 0, 1f)
