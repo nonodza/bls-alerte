@@ -969,7 +969,12 @@ if (manualCheckActive) {
 
         // Save inactive state
         saveMonitoringState(false);
+Intent stateIntent =
+        new Intent(ACTION_MONITORING_STATE_CHANGED);
 
+stateIntent.setPackage(getPackageName());
+
+sendBroadcast(stateIntent);
 
         // =================================================
         // STOP LIVE CLOCK
