@@ -289,16 +289,27 @@ if (manualCheckActive) {
         // =================================================
 
         if (intent != null) {
+    String center = intent.getStringExtra("center");
 
-            String center =
-                    intent.getStringExtra("center");
+    if (center != null && !center.trim().isEmpty()) {
 
-            if (center != null &&
-                    !center.trim().isEmpty()) {
+        selectedCenter = center;
 
-                selectedCenter = center;
-            }
-        }
+        getSharedPreferences(
+                MONITOR_PREFS,
+                MODE_PRIVATE
+        ).edit()
+                .putString(
+                        KEY_MONITOR_COUNTRY,
+                        center
+                )
+                .putBoolean(
+                        KEY_MONITOR_EXISTS,
+                        true
+                )
+                .apply();
+    }
+}
 
 
         // =================================================
