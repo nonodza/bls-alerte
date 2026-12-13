@@ -2063,7 +2063,7 @@ content.addView(
 
 
 // =====================================================
-// HOW IT WORKS — PREMIUM GRADIENT
+// HOW IT WORKS — PREMIUM APPOINTMENT FLOW
 // =====================================================
 
 LinearLayout howItWorks =
@@ -2074,41 +2074,35 @@ howItWorks.setOrientation(
 );
 
 howItWorks.setPadding(
-        dp(10),
-        dp(5),
-        dp(10),
-        dp(5)
+        dp(14),
+        dp(13),
+        dp(14),
+        dp(14)
 );
 
-// Gradient background
+// PREMIUM BACKGROUND
 GradientDrawable howItWorksBg =
         new GradientDrawable(
                 GradientDrawable.Orientation.TL_BR,
                 new int[]{
-                        Color.parseColor("#142D52"),
-                        Color.parseColor("#102440"),
-                        Color.parseColor("#0B1930")
+                        Color.parseColor("#101D36"),
+                        Color.parseColor("#142B4B"),
+                        Color.parseColor("#10213D")
                 }
         );
-howItWorksBg.setCornerRadius(
-        dp(20)
-);
+
+howItWorksBg.setCornerRadius(dp(20));
 
 howItWorksBg.setStroke(
         dp(1),
-        Color.parseColor("#3479C9")
-);
-// Apply background
-howItWorks.setBackground(
-        howItWorksBg
+        Color.parseColor("#315B86")
 );
 
-// Subtle elevation
-howItWorks.setElevation(
-        dp(3)
-);
+howItWorks.setBackground(howItWorksBg);
+howItWorks.setElevation(dp(3));
+
 // =====================================================
-// COMPACT HEADER — TITLE + SUBTITLE + BADGE
+// HEADER
 // =====================================================
 
 LinearLayout howTitleRow =
@@ -2122,21 +2116,26 @@ howTitleRow.setGravity(
         Gravity.CENTER_VERTICAL
 );
 
-TextView howTitle = text("How it works", 14, Color.parseColor("#F4F8FF"));
+TextView howTitle =
+        text(
+                "How it works",
+                15,
+                Color.parseColor("#F4F8FF")
+        );
 
-howTitle.setTypeface(
-        Typeface.DEFAULT_BOLD
-);
+howTitle.setTypeface(Typeface.DEFAULT_BOLD);
 
 howTitleRow.addView(
         howTitle,
-        new LinearLayout.LayoutParams(
-                -2,
-                -2
-        )
+        new LinearLayout.LayoutParams(-2, -2)
 );
 
-TextView howSubtitle = text("A simple way to stay organized", 10, Color.parseColor("#AFC5E8"));
+TextView howSubtitle =
+        text(
+                "Your path to an appointment",
+                10,
+                Color.parseColor("#AFC5E8")
+        );
 
 LinearLayout.LayoutParams howSubtitleParams =
         new LinearLayout.LayoutParams(
@@ -2146,9 +2145,9 @@ LinearLayout.LayoutParams howSubtitleParams =
         );
 
 howSubtitleParams.setMargins(
-        dp(7),
+        dp(9),
         0,
-        dp(4),
+        dp(5),
         0
 );
 
@@ -2157,100 +2156,117 @@ howTitleRow.addView(
         howSubtitleParams
 );
 
-TextView stepsBadge = text("3 STEPS", 9, Color.parseColor("#74CFFF"));
-stepsBadge.setGravity(
-        Gravity.CENTER
-);
+// STEPS BADGE
+TextView stepsBadge =
+        text(
+                "3 STEPS",
+                9,
+                Color.parseColor("#75DFFF")
+        );
 
-stepsBadge.setTypeface(
-        Typeface.DEFAULT_BOLD
-);
+stepsBadge.setGravity(Gravity.CENTER);
+stepsBadge.setTypeface(Typeface.DEFAULT_BOLD);
 
 GradientDrawable stepsBadgeBg =
         new GradientDrawable();
 
-stepsBadgeBg.setColor(Color.parseColor("#1B3B68"));
-
-stepsBadgeBg.setCornerRadius(
-        dp(7)
+stepsBadgeBg.setColor(
+        Color.parseColor("#193D60")
 );
 
-stepsBadge.setBackground(
-        stepsBadgeBg
+stepsBadgeBg.setCornerRadius(dp(8));
+
+stepsBadgeBg.setStroke(
+        dp(1),
+        Color.parseColor("#347DA8")
 );
+
+stepsBadge.setBackground(stepsBadgeBg);
 
 howTitleRow.addView(
         stepsBadge,
         new LinearLayout.LayoutParams(
-                dp(54),
-                dp(22)
+                dp(58),
+                dp(24)
         )
 );
 
-howItWorks.addView(
-        howTitleRow
+howItWorks.addView(howTitleRow);
+
+// =====================================================
+// THREE STEPS — APPOINTMENT WORKFLOW
+// =====================================================
+
+LinearLayout stepsRow =
+        new LinearLayout(this);
+
+stepsRow.setOrientation(
+        LinearLayout.HORIZONTAL
 );
 
-    // =====================================================
-    // THREE STEPS — APPLICATION WORKFLOW
-    // =====================================================
+stepsRow.setGravity(
+        Gravity.CENTER_VERTICAL
+);
 
-    LinearLayout stepsRow =
-            new LinearLayout(this);
+stepsRow.addView(
+        applicationStepItem(
+                "1",
+                "◎",
+                "Choose destination",
+                "Select your visa destination"
+        ),
+        new LinearLayout.LayoutParams(
+                0,
+                -2,
+                1f
+        )
+);
 
-    stepsRow.setOrientation(
-            LinearLayout.HORIZONTAL
-    );
+stepsRow.addView(
+        applicationStepItem(
+                "2",
+                "◷",
+                "Monitor appointments",
+                "Track appointment availability"
+        ),
+        new LinearLayout.LayoutParams(
+                0,
+                -2,
+                1f
+        )
+);
 
-    stepsRow.setGravity(
-            Gravity.CENTER_VERTICAL
-    );
+stepsRow.addView(
+        applicationStepItem(
+                "3",
+                "✓",
+                "Book appointment",
+                "Continue on official portal"
+        ),
+        new LinearLayout.LayoutParams(
+                0,
+                -2,
+                1f
+        )
+);
 
-    stepsRow.addView(
-            applicationStepItem(
-                    "1",
-                    "▤",
-                    "Create application",
-                    "Start your visa application"
-            ),
-            new LinearLayout.LayoutParams(
-                    0,
-                    -2,
-                    1f
-            )
-    );
+LinearLayout.LayoutParams stepsRowParams =
+        new LinearLayout.LayoutParams(
+                -1,
+                -2
+        );
 
-    stepsRow.addView(
-            applicationStepItem(
-                    "2",
-                    "◎",
-                    "Prepare documents",
-                    "Organize required documents"
-            ),
-            new LinearLayout.LayoutParams(
-                    0,
-                    -2,
-                    1f
-            )
-    );
+stepsRowParams.setMargins(
+        0,
+        dp(13),
+        0,
+        0
+);
 
-    stepsRow.addView(
-            applicationStepItem(
-                    "3",
-                    "✓",
-                    "Track your progress",
-                    "Manage your application"
-            ),
-            new LinearLayout.LayoutParams(
-                    0,
-                    -2,
-                    1f
-            )
-    );
-
-    howItWorks.addView(
-            stepsRow
-    );
+howItWorks.addView(
+        stepsRow,
+        stepsRowParams
+);
 
 // =====================================================
 // ADD HOW IT WORKS CARD TO CONTENT
@@ -2264,15 +2280,17 @@ LinearLayout.LayoutParams howItWorksParams =
 
 howItWorksParams.setMargins(
         0,
-        dp(4),
+        dp(8),
         0,
-        dp(4)
+        dp(8)
 );
 
 content.addView(
         howItWorks,
         howItWorksParams
 );
+
+
 // =====================================================
 // SUPPORTED DESTINATIONS — COMPACT PREMIUM CARD
 // =====================================================
