@@ -46,7 +46,8 @@ private static final String ACTION_PAUSE_FOR_MANUAL_CHECK =
 
 public static final String ACTION_MONITORING_PAUSED =
         "com.bls.rendezvous.MONITORING_PAUSED";
-
+public static final String ACTION_MONITORING_STATE_CHANGED =
+        "com.bls.rendezvous.MONITORING_STATE_CHANGED";
 // Shared monitoring state
 public static final String MONITOR_PREFS =
         "RV_MONITORING";
