@@ -2650,7 +2650,9 @@ LinearLayout myApplicationsAction =
                 R.drawable.ic_slots_premium,
                 false
         );
-
+myApplicationsAction.setOnClickListener(
+        v -> showMyApplications()
+);
 // ACTION 2 — NEW APPLICATION
 
 LinearLayout newApplicationAction =
