@@ -14022,6 +14022,253 @@ if (value == null || value.trim().isEmpty()) {
 
     return "🌍 " + value;    
 }
+
+// =====================================================
+// MY APPLICATIONS — PREMIUM PAGE
+// =====================================================
+
+private void showMyApplications() {
+
+    currentPage = "MY_APPLICATIONS";
+
+    LinearLayout pageRoot = new LinearLayout(this);
+    pageRoot.setOrientation(LinearLayout.VERTICAL);
+
+    GradientDrawable pageBg = new GradientDrawable(
+            GradientDrawable.Orientation.TL_BR,
+            new int[]{
+                    Color.parseColor("#101D36"),
+                    Color.parseColor("#172D50"),
+                    Color.parseColor("#101D36")
+            }
+    );
+
+    pageRoot.setBackground(pageBg);
+
+    // HEADER
+    LinearLayout header = new LinearLayout(this);
+    header.setOrientation(LinearLayout.HORIZONTAL);
+    header.setGravity(Gravity.CENTER_VERTICAL);
+    header.setPadding(dp(16), dp(12), dp(16), dp(12));
+
+    TextView backButton = text(
+            "‹",
+            34,
+            Color.WHITE
+    );
+
+    backButton.setGravity(Gravity.CENTER);
+
+    header.addView(
+            backButton,
+            new LinearLayout.LayoutParams(dp(42), dp(42))
+    );
+
+    backButton.setOnClickListener(v -> showApplications());
+
+    LinearLayout headerText = new LinearLayout(this);
+    headerText.setOrientation(LinearLayout.VERTICAL);
+
+    LinearLayout.LayoutParams headerTextParams =
+            new LinearLayout.LayoutParams(0, -2, 1f);
+
+    headerTextParams.setMargins(dp(8), 0, 0, 0);
+
+    header.addView(headerText, headerTextParams);
+
+    TextView pageTitle = text(
+            "My Applications",
+            20,
+            Color.WHITE
+    );
+
+    pageTitle.setTypeface(Typeface.DEFAULT_BOLD);
+    headerText.addView(pageTitle);
+
+    TextView pageSubtitle = text(
+            "Your appointment monitoring tasks",
+            11,
+            Color.parseColor("#AFC5E8")
+    );
+
+    headerText.addView(pageSubtitle);
+
+    pageRoot.addView(header);
+
+    // CONTENT SCROLL
+    ScrollView pageScroll = new ScrollView(this);
+    pageScroll.setFillViewport(true);
+    pageScroll.setVerticalScrollBarEnabled(false);
+
+    LinearLayout pageContent = new LinearLayout(this);
+    pageContent.setOrientation(LinearLayout.VERTICAL);
+    pageContent.setPadding(
+            dp(18),
+            dp(12),
+            dp(18),
+            dp(28)
+    );
+
+    pageScroll.addView(
+            pageContent,
+            new ScrollView.LayoutParams(-1, -2)
+    );
+
+    // INTRO CARD
+    LinearLayout introCard = new LinearLayout(this);
+    introCard.setOrientation(LinearLayout.VERTICAL);
+    introCard.setPadding(dp(17), dp(17), dp(17), dp(17));
+
+    GradientDrawable introBg = new GradientDrawable(
+            GradientDrawable.Orientation.LEFT_RIGHT,
+            new int[]{
+                    Color.parseColor("#263D72"),
+                    Color.parseColor("#493B91"),
+                    Color.parseColor("#315C9A")
+            }
+    );
+
+    introBg.setCornerRadius(dp(20));
+    introBg.setStroke(dp(1), Color.parseColor("#527BB8"));
+    introCard.setBackground(introBg);
+
+    TextView introTitle = text(
+            "Appointment monitors",
+            17,
+            Color.WHITE
+    );
+
+    introTitle.setTypeface(Typeface.DEFAULT_BOLD);
+    introCard.addView(introTitle);
+
+    TextView introDescription = text(
+            "Manage your monitoring tasks and follow appointment availability.",
+            12,
+            Color.parseColor("#DCE8FF")
+    );
+
+    introDescription.setLineSpacing(0, 1.15f);
+
+    LinearLayout.LayoutParams introDescriptionParams =
+            new LinearLayout.LayoutParams(-1, -2);
+
+    introDescriptionParams.setMargins(0, dp(6), 0, 0);
+
+    introCard.addView(
+            introDescription,
+            introDescriptionParams
+    );
+
+    pageContent.addView(
+            introCard,
+            new LinearLayout.LayoutParams(-1, -2)
+    );
+
+    // EMPTY STATE
+    LinearLayout emptyCard = new LinearLayout(this);
+    emptyCard.setOrientation(LinearLayout.VERTICAL);
+    emptyCard.setGravity(Gravity.CENTER);
+    emptyCard.setPadding(dp(18), dp(28), dp(18), dp(28));
+
+    GradientDrawable emptyBg = new GradientDrawable();
+    emptyBg.setColor(Color.parseColor("#192B49"));
+    emptyBg.setCornerRadius(dp(20));
+    emptyBg.setStroke(dp(1), Color.parseColor("#34577F"));
+
+    emptyCard.setBackground(emptyBg);
+
+    TextView emptyIcon = text(
+            "◷",
+            42,
+            Color.parseColor("#61D8FF")
+    );
+
+    emptyIcon.setGravity(Gravity.CENTER);
+
+    emptyCard.addView(
+            emptyIcon,
+            new LinearLayout.LayoutParams(-1, dp(55))
+    );
+
+    TextView emptyTitle = text(
+            "No monitoring tasks yet",
+            16,
+            Color.WHITE
+    );
+
+    emptyTitle.setTypeface(Typeface.DEFAULT_BOLD);
+    emptyTitle.setGravity(Gravity.CENTER);
+
+    LinearLayout.LayoutParams emptyTitleParams =
+            new LinearLayout.LayoutParams(-1, -2);
+
+    emptyTitleParams.setMargins(0, dp(10), 0, dp(5));
+
+    emptyCard.addView(emptyTitle, emptyTitleParams);
+
+    TextView emptyDescription = text(
+            "Create a new appointment monitor to get started.",
+            12,
+            Color.parseColor("#B7C8E2")
+    );
+
+    emptyDescription.setGravity(Gravity.CENTER);
+
+    emptyCard.addView(
+            emptyDescription,
+            new LinearLayout.LayoutParams(-1, -2)
+    );
+
+    // NEW APPLICATION BUTTON
+    TextView createButton = text(
+            "+  New Application",
+            13,
+            Color.WHITE
+    );
+
+    createButton.setGravity(Gravity.CENTER);
+    createButton.setTypeface(Typeface.DEFAULT_BOLD);
+
+    GradientDrawable createButtonBg = new GradientDrawable(
+            GradientDrawable.Orientation.LEFT_RIGHT,
+            new int[]{
+                    Color.parseColor("#168DE0"),
+                    Color.parseColor("#6552CE")
+            }
+    );
+
+    createButtonBg.setCornerRadius(dp(11));
+    createButton.setBackground(createButtonBg);
+
+    LinearLayout.LayoutParams createButtonParams =
+            new LinearLayout.LayoutParams(
+                    dp(190),
+                    dp(42)
+            );
+
+    createButtonParams.setMargins(0, dp(18), 0, 0);
+
+    emptyCard.addView(createButton, createButtonParams);
+
+    createButton.setOnClickListener(
+            v -> showNewApplication()
+    );
+
+    LinearLayout.LayoutParams emptyCardParams =
+            new LinearLayout.LayoutParams(-1, -2);
+
+    emptyCardParams.setMargins(0, dp(16), 0, 0);
+
+    pageContent.addView(emptyCard, emptyCardParams);
+
+    pageRoot.addView(
+            pageScroll,
+            new LinearLayout.LayoutParams(-1, 0, 1f)
+    );
+
+    setContentView(pageRoot);
+}
+   
 // =================================================
 // END MAINACTIVITY CLASS
 // =================================================
