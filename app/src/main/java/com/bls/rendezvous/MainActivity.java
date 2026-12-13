@@ -11810,7 +11810,7 @@ LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(
 p.setMargins(0, 0, dp(8), 0);
 backButton.setLayoutParams(p);
 
-backButton.setOnClickListener(v -> finish());
+backButton.setOnClickListener(v -> showApplications());
 // =================================================
 // BACK LABEL — LARGER AND CLEARER
 // =================================================
