@@ -2292,7 +2292,7 @@ content.addView(
 
 
 // =====================================================
-// SUPPORTED DESTINATIONS — COMPACT PREMIUM CARD
+// SUPPORTED DESTINATIONS — INTERACTIVE PREMIUM CARD
 // =====================================================
 
 LinearLayout destinationsContainer =
@@ -2319,17 +2319,11 @@ GradientDrawable destinationsBg =
                 }
         );
 
-destinationsBg.setCornerRadius(
-        dp(16)
-);
+destinationsBg.setCornerRadius(dp(16));
 
 destinationsBg.setStroke(
         dp(1),
         Color.parseColor("#25E7D8")
-);
-
-destinationsContainer.setBackground(
-        destinationsBg
 );
 
 destinationsContainer.setBackground(destinationsBg);
@@ -2350,16 +2344,10 @@ destinationsTitle.setTypeface(
 );
 
 LinearLayout.LayoutParams destinationsTitleParams =
-        new LinearLayout.LayoutParams(
-                -1,
-                -2
-        );
+        new LinearLayout.LayoutParams(-1, -2);
 
 destinationsTitleParams.setMargins(
-        0,
-        0,
-        0,
-        dp(8)
+        0, 0, 0, dp(8)
 );
 
 destinationsContainer.addView(
@@ -2384,69 +2372,36 @@ destinationsRow.setGravity(
 
 // SCHENGEN
 TextView schengen =
-        text(
-                "Schengen",
-                11,
-                Color.parseColor("#3156B8")
-        );
+        text("Schengen", 11, Color.parseColor("#3156B8"));
 
-schengen.setGravity(
-        Gravity.CENTER
-);
-
-schengen.setTypeface(
-        Typeface.DEFAULT_BOLD
-);
+schengen.setGravity(Gravity.CENTER);
+schengen.setTypeface(Typeface.DEFAULT_BOLD);
 
 // UK
 TextView uk =
-        text(
-                "UK",
-                11,
-                Color.parseColor("#3156B8")
-        );
+        text("UK", 11, Color.parseColor("#3156B8"));
 
-uk.setGravity(
-        Gravity.CENTER
-);
-
-uk.setTypeface(
-        Typeface.DEFAULT_BOLD
-);
+uk.setGravity(Gravity.CENTER);
+uk.setTypeface(Typeface.DEFAULT_BOLD);
 
 // USA
 TextView usa =
-        text(
-                "USA",
-                11,
-                Color.parseColor("#3156B8")
-        );
+        text("USA", 11, Color.parseColor("#3156B8"));
 
-usa.setGravity(
-        Gravity.CENTER
-);
-
-usa.setTypeface(
-        Typeface.DEFAULT_BOLD
-);
+usa.setGravity(Gravity.CENTER);
+usa.setTypeface(Typeface.DEFAULT_BOLD);
 
 // CANADA
 TextView canada =
-        text(
-                "Canada",
-                11,
-                Color.parseColor("#3156B8")
-        );
+        text("Canada", 11, Color.parseColor("#3156B8"));
 
-canada.setGravity(
-        Gravity.CENTER
-);
+canada.setGravity(Gravity.CENTER);
+canada.setTypeface(Typeface.DEFAULT_BOLD);
 
-canada.setTypeface(
-        Typeface.DEFAULT_BOLD
-);
+// =====================================================
+// DESTINATION BUTTON STYLING
+// =====================================================
 
-// ADD DESTINATION LABELS
 TextView[] destinationLabels = {
         schengen,
         uk,
@@ -2459,35 +2414,32 @@ for (TextView label : destinationLabels) {
     GradientDrawable labelBg =
             new GradientDrawable();
 
-    labelBg.setColor(
-            Color.WHITE
-    );
-
-    labelBg.setCornerRadius(
-            dp(8)
-    );
+    labelBg.setColor(Color.WHITE);
+    labelBg.setCornerRadius(dp(8));
 
     labelBg.setStroke(
             dp(1),
             Color.parseColor("#DDE5FA")
     );
 
-    label.setBackground(
-            labelBg
+    label.setBackground(labelBg);
+
+    label.setClickable(true);
+    label.setFocusable(true);
+
+    label.setPadding(
+            dp(3), 0, dp(3), 0
     );
 
     LinearLayout.LayoutParams labelParams =
             new LinearLayout.LayoutParams(
                     0,
-                    dp(30),
+                    dp(34),
                     1f
             );
 
     labelParams.setMargins(
-            dp(2),
-            0,
-            dp(2),
-            0
+            dp(2), 0, dp(2), 0
     );
 
     destinationsRow.addView(
@@ -2496,31 +2448,72 @@ for (TextView label : destinationLabels) {
     );
 }
 
-destinationsContainer.addView(
-        destinationsRow
-);
+destinationsContainer.addView(destinationsRow);
+
+// =====================================================
+// DESTINATION CLICK ACTIONS
+// =====================================================
+
+// SCHENGEN
+schengen.setOnClickListener(v -> {
+    showSchengenCountries();
+});
+
+// UK
+uk.setOnClickListener(v -> {
+
+    getSharedPreferences(
+            "RV_SETTINGS",
+            MODE_PRIVATE
+    ).edit()
+     .putString("selected_country", "United Kingdom")
+     .apply();
+
+    showApplicationCenters();
+});
+
+// USA
+usa.setOnClickListener(v -> {
+
+    getSharedPreferences(
+            "RV_SETTINGS",
+            MODE_PRIVATE
+    ).edit()
+     .putString("selected_country", "USA")
+     .apply();
+
+    showApplicationCenters();
+});
+
+// CANADA
+canada.setOnClickListener(v -> {
+
+    getSharedPreferences(
+            "RV_SETTINGS",
+            MODE_PRIVATE
+    ).edit()
+     .putString("selected_country", "Canada")
+     .apply();
+
+    showApplicationCenters();
+});
 
 // =====================================================
 // ADD DESTINATIONS CARD
 // =====================================================
 
 LinearLayout.LayoutParams destinationsContainerParams =
-        new LinearLayout.LayoutParams(
-                -1,
-                -2
-        );
+        new LinearLayout.LayoutParams(-1, -2);
 
 destinationsContainerParams.setMargins(
-        0,
-        dp(8),
-        0,
-        dp(4)
+        0, dp(8), 0, dp(4)
 );
 
 content.addView(
         destinationsContainer,
         destinationsContainerParams
 );
+
 // =====================================================
 // QUICK ACTIONS — PREMIUM APPLICATIONS CARD
 // =====================================================
