@@ -101,71 +101,72 @@ private TextView appointmentWilayaValue;
 private TextView appointmentWilayaHint;
 private TextView appointmentCenterValue;
 private TextView appointmentCenterHint;
-    
-    // =========================================================
-    // CREATE
-    // =========================================================
+  // =========================================================
+// CREATE
+// =========================================================
 
-    @Override
-    protected void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
+@Override
+protected void onCreate(Bundle savedInstanceState) {
+    super.onCreate(savedInstanceState);
 
-        Window window = getWindow();
+    Window window = getWindow();
 
-        window.setStatusBarColor(
-                Color.rgb(75, 70, 120)
-        );
+    window.setStatusBarColor(
+            Color.rgb(75, 70, 120)
+    );
 
-        window.setNavigationBarColor(
-                Color.WHITE
-        );
+    window.setNavigationBarColor(
+            Color.WHITE
+    );
 
-        showSplash();
-    }
-// =====================================================
-// MONITORING STATE RECEIVER
-// =====================================================
+    showSplash();
 
-monitoringStateReceiver =
-        new android.content.BroadcastReceiver() {
+    // =====================================================
+    // MONITORING STATE RECEIVER
+    // =====================================================
 
-    @Override
-    public void onReceive(
-            android.content.Context context,
-            Intent intent
-    ) {
+    monitoringStateReceiver =
+            new android.content.BroadcastReceiver() {
 
-        if (intent != null &&
-                AppointmentMonitoringService.ACTION_MONITORING_STATE_CHANGED
-                        .equals(intent.getAction())) {
+        @Override
+        public void onReceive(
+                android.content.Context context,
+                Intent intent
+        ) {
 
-            if ("MY_APPLICATIONS".equals(currentPage)) {
-                showMyApplications();
+            if (intent != null &&
+                    AppointmentMonitoringService.ACTION_MONITORING_STATE_CHANGED
+                            .equals(intent.getAction())) {
+
+                if ("MY_APPLICATIONS".equals(currentPage)) {
+                    showMyApplications();
+                }
             }
         }
-    }
-};
+    };
 
-android.content.IntentFilter monitoringFilter =
-        new android.content.IntentFilter(
-                AppointmentMonitoringService.ACTION_MONITORING_STATE_CHANGED
+    android.content.IntentFilter monitoringFilter =
+            new android.content.IntentFilter(
+                    AppointmentMonitoringService.ACTION_MONITORING_STATE_CHANGED
+            );
+
+    if (Build.VERSION.SDK_INT >= 33) {
+
+        registerReceiver(
+                monitoringStateReceiver,
+                monitoringFilter,
+                android.content.Context.RECEIVER_NOT_EXPORTED
         );
 
-if (Build.VERSION.SDK_INT >= 33) {
+    } else {
 
-    registerReceiver(
-            monitoringStateReceiver,
-            monitoringFilter,
-            android.content.Context.RECEIVER_NOT_EXPORTED
-    );
-
-} else {
-
-    registerReceiver(
-            monitoringStateReceiver,
-            monitoringFilter
-    );
-}
+        registerReceiver(
+                monitoringStateReceiver,
+                monitoringFilter
+        );
+    }
+}  
+    
     // =========================================================
     // SPLASH
     // =========================================================
