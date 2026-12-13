@@ -14392,7 +14392,31 @@ if (monitorExists) {
 
     setContentView(pageRoot);
 }
-   
+  // =====================================================
+// DESTROY — UNREGISTER MONITORING RECEIVER
+// =====================================================
+
+@Override
+protected void onDestroy() {
+
+    if (monitoringStateReceiver != null) {
+
+        try {
+            unregisterReceiver(monitoringStateReceiver);
+
+        } catch (IllegalArgumentException e) {
+            android.util.Log.w(
+                    "BLS_MONITOR",
+                    "Monitoring receiver was not registered",
+                    e
+            );
+        }
+
+        monitoringStateReceiver = null;
+    }
+
+    super.onDestroy();
+} 
 // =================================================
 // END MAINACTIVITY CLASS
 // =================================================
