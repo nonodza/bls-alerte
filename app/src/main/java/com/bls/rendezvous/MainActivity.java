@@ -14268,16 +14268,52 @@ if (monitorExists) {
     taskCard.addView(countryText, countryParams);
 
     TextView statusText = text(
-            isActive ? "● ACTIVE" : "● STOPPED",
-            13,
-            isActive
-                    ? Color.parseColor("#35D69A")
-                    : Color.parseColor("#AAB6C8")
-    );
+        isActive ? "● ACTIVE" : "● STOPPED",
+        13,
+        isActive
+                ? Color.parseColor("#45F5B0")
+                : Color.parseColor("#AAB6C8")
+);
 
-    statusText.setTypeface(Typeface.DEFAULT_BOLD);
-    taskCard.addView(statusText);
+statusText.setTypeface(Typeface.DEFAULT_BOLD);
 
+statusText.setGravity(Gravity.CENTER);
+statusText.setPadding(
+        dp(16),
+        dp(8),
+        dp(16),
+        dp(8)
+);
+
+GradientDrawable statusBg = new GradientDrawable();
+
+statusBg.setShape(GradientDrawable.RECTANGLE);
+
+statusBg.setCornerRadius(dp(30));
+
+statusBg.setColor(
+        Color.parseColor(
+                isActive ? "#193D3B" : "#293548"
+        )
+);
+
+statusBg.setStroke(
+        dp(1),
+        Color.parseColor(
+                isActive ? "#35E6A0" : "#66758A"
+        )
+);
+
+statusText.setBackground(statusBg);
+
+LinearLayout.LayoutParams statusParams =
+        new LinearLayout.LayoutParams(
+                -2,
+                -2
+        );
+
+taskCard.addView(statusText, statusParams);
+    
     LinearLayout.LayoutParams taskParams =
             new LinearLayout.LayoutParams(-1, -2);
 
