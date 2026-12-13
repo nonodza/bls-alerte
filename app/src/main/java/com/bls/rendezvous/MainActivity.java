@@ -82,7 +82,7 @@ public class MainActivity extends Activity {
     private final int GRAY = Color.rgb(105, 120, 145);
     private final int LIGHT = Color.rgb(245, 248, 253);
     private final int WHITE = Color.WHITE;
-
+    private android.content.BroadcastReceiver monitoringStateReceiver;
     private LinearLayout root;
 
    // =========================================================
