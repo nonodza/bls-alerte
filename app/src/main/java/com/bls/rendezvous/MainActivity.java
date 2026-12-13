@@ -122,7 +122,50 @@ private TextView appointmentCenterHint;
 
         showSplash();
     }
+// =====================================================
+// MONITORING STATE RECEIVER
+// =====================================================
 
+monitoringStateReceiver =
+        new android.content.BroadcastReceiver() {
+
+    @Override
+    public void onReceive(
+            android.content.Context context,
+            Intent intent
+    ) {
+
+        if (intent != null &&
+                AppointmentMonitoringService.ACTION_MONITORING_STATE_CHANGED
+                        .equals(intent.getAction())) {
+
+            if ("MY_APPLICATIONS".equals(currentPage)) {
+                showMyApplications();
+            }
+        }
+    }
+};
+
+android.content.IntentFilter monitoringFilter =
+        new android.content.IntentFilter(
+                AppointmentMonitoringService.ACTION_MONITORING_STATE_CHANGED
+        );
+
+if (Build.VERSION.SDK_INT >= 33) {
+
+    registerReceiver(
+            monitoringStateReceiver,
+            monitoringFilter,
+            android.content.Context.RECEIVER_NOT_EXPORTED
+    );
+
+} else {
+
+    registerReceiver(
+            monitoringStateReceiver,
+            monitoringFilter
+    );
+}
     // =========================================================
     // SPLASH
     // =========================================================
