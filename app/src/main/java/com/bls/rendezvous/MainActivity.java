@@ -14266,53 +14266,109 @@ if (monitorExists) {
     countryParams.setMargins(0, dp(12), 0, dp(12));
 
     taskCard.addView(countryText, countryParams);
+// =====================================================
+// PREMIUM MONITORING STATUS
+// =====================================================
 
-    TextView statusText = text(
-        isActive ? "● ACTIVE" : "● STOPPED",
+LinearLayout statusRow = new LinearLayout(this);
+statusRow.setOrientation(LinearLayout.HORIZONTAL);
+statusRow.setGravity(Gravity.CENTER_VERTICAL);
+
+// Pulsing dot container
+android.widget.FrameLayout dotContainer =
+        new android.widget.FrameLayout(this);
+
+LinearLayout.LayoutParams dotParams =
+        new LinearLayout.LayoutParams(
+                dp(30),
+                dp(30)
+        );
+
+dotParams.setMargins(0, 0, dp(9), 0);
+
+// Outer glow
+View glowRing = new View(this);
+
+GradientDrawable glowBg = new GradientDrawable();
+glowBg.setShape(GradientDrawable.OVAL);
+glowBg.setColor(Color.parseColor("#5535E6A0"));
+
+glowRing.setBackground(glowBg);
+
+android.widget.FrameLayout.LayoutParams glowParams =
+        new android.widget.FrameLayout.LayoutParams(
+                dp(24),
+                dp(24),
+                Gravity.CENTER
+        );
+
+dotContainer.addView(glowRing, glowParams);
+
+// Inner dot
+View centerDot = new View(this);
+
+GradientDrawable dotBg = new GradientDrawable();
+dotBg.setShape(GradientDrawable.OVAL);
+dotBg.setColor(
+        Color.parseColor(
+                isActive ? "#35F5B5" : "#8993A7"
+        )
+);
+
+centerDot.setBackground(dotBg);
+
+android.widget.FrameLayout.LayoutParams centerParams =
+        new android.widget.FrameLayout.LayoutParams(
+                dp(12),
+                dp(12),
+                Gravity.CENTER
+        );
+
+dotContainer.addView(centerDot, centerParams);
+
+statusRow.addView(dotContainer, dotParams);
+
+// ACTIVE text — no border or background
+TextView statusText = text(
+        isActive ? "ACTIVE" : "STOPPED",
         13,
         isActive
-                ? Color.parseColor("#45F5B0")
+                ? Color.parseColor("#E8FFF7")
                 : Color.parseColor("#AAB6C8")
 );
 
 statusText.setTypeface(Typeface.DEFAULT_BOLD);
 
-statusText.setGravity(Gravity.CENTER);
-statusText.setPadding(
-        dp(16),
-        dp(8),
-        dp(16),
-        dp(8)
-);
+statusRow.addView(statusText);
 
-GradientDrawable statusBg = new GradientDrawable();
+taskCard.addView(statusRow);
 
-statusBg.setShape(GradientDrawable.RECTANGLE);
+// Pulse animation only when active
+if (isActive) {
 
-statusBg.setCornerRadius(dp(30));
+    android.animation.ValueAnimator pulse =
+            android.animation.ValueAnimator.ofFloat(0f, 1f);
 
-statusBg.setColor(
-        Color.parseColor(
-                isActive ? "#193D3B" : "#293548"
-        )
-);
+    pulse.setDuration(1200);
+    pulse.setRepeatCount(
+            android.animation.ValueAnimator.INFINITE
+    );
 
-statusBg.setStroke(
-        dp(1),
-        Color.parseColor(
-                isActive ? "#35E6A0" : "#66758A"
-        )
-);
+    pulse.addUpdateListener(animation -> {
 
-statusText.setBackground(statusBg);
+        float value = (float) animation.getAnimatedValue();
 
-LinearLayout.LayoutParams statusParams =
-        new LinearLayout.LayoutParams(
-                -2,
-                -2
-        );
+        float scale = 0.8f + (value * 0.7f);
 
-taskCard.addView(statusText, statusParams);
+        glowRing.setScaleX(scale);
+        glowRing.setScaleY(scale);
+
+        glowRing.setAlpha(0.75f * (1f - value));
+    });
+
+    pulse.start();
+}
+    
     
     LinearLayout.LayoutParams taskParams =
             new LinearLayout.LayoutParams(-1, -2);
