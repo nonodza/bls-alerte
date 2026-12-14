@@ -746,14 +746,13 @@ stopSelfResult(startId);
                 R.id.notification_title,
                 "Visa Slot Tracker"
         );
+// =================================================
+// DESCRIPTION — STATUS + ACTIVE + COUNTRY
+// =================================================
 
-        // =================================================
-        // DESCRIPTION
-        // =================================================
 String statusLine =
-        "● ACTIVE  "
-                + description
-                + " · "
+        description
+                + "  ● ACTIVE  ·  "
                 + getCountryDisplay();
 
 SpannableString statusText =
@@ -762,20 +761,9 @@ SpannableString statusText =
 int dotStart = statusLine.indexOf("●");
 
 if (dotStart >= 0) {
-
-    int pulseStep =
-            (int) ((System.currentTimeMillis() / 1000) % 4);
-
-    int[] pulseColors = {
-            Color.rgb(53, 245, 181),
-            Color.rgb(45, 220, 160),
-            Color.rgb(53, 230, 170),
-            Color.rgb(45, 220, 160)
-    };
-
     statusText.setSpan(
             new ForegroundColorSpan(
-                    pulseColors[pulseStep]
+                    Color.rgb(53, 230, 170)
             ),
             dotStart,
             dotStart + 1,
@@ -800,6 +788,7 @@ remoteViews.setTextViewText(
         R.id.notification_description,
         statusText
 );
+        
         
         // =================================================
         // COLORED INFORMATION
