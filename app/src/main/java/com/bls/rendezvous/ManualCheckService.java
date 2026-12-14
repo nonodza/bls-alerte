@@ -749,12 +749,57 @@ stopSelfResult(startId);
         // =================================================
         // DESCRIPTION
         // =================================================
+String statusLine =
+        "● ACTIVE  "
+                + description
+                + " · "
+                + getCountryDisplay();
 
-        remoteViews.setTextViewText(
-                R.id.notification_description,
-                description + " · " + getCountryDisplay()
-        );
+SpannableString statusText =
+        new SpannableString(statusLine);
 
+int dotStart = statusLine.indexOf("●");
+
+if (dotStart >= 0) {
+
+    int pulseStep =
+            (int) ((System.currentTimeMillis() / 1000) % 4);
+
+    int[] pulseColors = {
+            Color.rgb(53, 245, 181),
+            Color.rgb(45, 220, 160),
+            Color.rgb(53, 230, 170),
+            Color.rgb(45, 220, 160)
+    };
+
+    statusText.setSpan(
+            new ForegroundColorSpan(
+                    pulseColors[pulseStep]
+            ),
+            dotStart,
+            dotStart + 1,
+            Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
+    );
+}
+
+int activeStart = statusLine.indexOf("ACTIVE");
+
+if (activeStart >= 0) {
+    statusText.setSpan(
+            new ForegroundColorSpan(
+                    Color.rgb(53, 208, 127)
+            ),
+            activeStart,
+            activeStart + "ACTIVE".length(),
+            Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
+    );
+}
+
+remoteViews.setTextViewText(
+        R.id.notification_description,
+        statusText
+);
+        
         // =================================================
         // COLORED INFORMATION
         // =================================================
