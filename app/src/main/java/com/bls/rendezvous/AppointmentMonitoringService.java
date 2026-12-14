@@ -430,8 +430,9 @@ if (manualCheckActive) {
         return START_STICKY;
     }
 
-// =====================================================
-// UPDATE STATUS — PULSING DOT
+
+  // =====================================================
+// UPDATE STATUS — SOFT PULSE DOT
 // =====================================================
 
 private void updateStatus(
@@ -462,23 +463,19 @@ private void updateStatus(
 
     if (dotStart >= 0) {
 
-        boolean pulse =
-                (System.currentTimeMillis() / 1000) % 2 == 0;
+        int pulseStep =
+                (int) ((System.currentTimeMillis() / 1000) % 4);
+
+        int[] pulseColors = {
+                Color.rgb(53, 245, 181),
+                Color.rgb(45, 220, 160),
+                Color.rgb(53, 230, 170),
+                Color.rgb(45, 220, 160)
+        };
 
         status.setSpan(
                 new ForegroundColorSpan(
-                        pulse
-                                ? Color.rgb(53, 245, 181)
-                                : Color.rgb(25, 130, 105)
-                ),
-                dotStart,
-                dotStart + 1,
-                Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
-        );
-
-        status.setSpan(
-                new android.text.style.RelativeSizeSpan(
-                        pulse ? 1.35f : 1.0f
+                        pulseColors[pulseStep]
                 ),
                 dotStart,
                 dotStart + 1,
@@ -516,8 +513,7 @@ private void updateStatus(
             R.id.notification_description,
             status
     );
-}
-    
+}  
     
 
     // =====================================================
