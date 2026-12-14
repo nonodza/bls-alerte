@@ -430,73 +430,95 @@ if (manualCheckActive) {
         return START_STICKY;
     }
 
+// =====================================================
+// UPDATE STATUS — PULSING DOT
+// =====================================================
 
-    // =====================================================
-    // UPDATE STATUS
-    // =====================================================
+private void updateStatus(
+        RemoteViews notificationView
+) {
 
-    private void updateStatus(
-            RemoteViews notificationView
-    ) {
+    String statusText =
+            "Monitoring  ● ACTIVE  •  "
+                    + selectedCenter;
 
-        String statusText =
-                "Monitoring  ACTIVE  •  "
-                        + selectedCenter;
+    SpannableString status =
+            new SpannableString(statusText);
 
-        SpannableString status =
-                new SpannableString(statusText);
+    int monitoringStart =
+            statusText.indexOf("Monitoring");
 
-
-        int monitoringStart =
-                statusText.indexOf("Monitoring");
-
-        if (monitoringStart >= 0) {
-
-            status.setSpan(
-                    new ForegroundColorSpan(Color.WHITE),
-                    monitoringStart,
-                    monitoringStart + "Monitoring".length(),
-                    Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
-            );
-        }
-
-
-        int activeStart =
-                statusText.indexOf("ACTIVE");
-
-        if (activeStart >= 0) {
-
-            status.setSpan(
-                    new ForegroundColorSpan(
-                            Color.rgb(53, 208, 127)
-                    ),
-                    activeStart,
-                    activeStart + "ACTIVE".length(),
-                    Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
-            );
-        }
-
-
-        int centerStart =
-                statusText.indexOf(selectedCenter);
-
-        if (centerStart >= 0) {
-
-            status.setSpan(
-                    new ForegroundColorSpan(Color.WHITE),
-                    centerStart,
-                    centerStart + selectedCenter.length(),
-                    Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
-            );
-        }
-
-
-        notificationView.setTextViewText(
-                R.id.notification_description,
-                status
+    if (monitoringStart >= 0) {
+        status.setSpan(
+                new ForegroundColorSpan(Color.WHITE),
+                monitoringStart,
+                monitoringStart + "Monitoring".length(),
+                Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
         );
     }
 
+    int dotStart =
+            statusText.indexOf("●");
+
+    if (dotStart >= 0) {
+
+        boolean pulse =
+                (System.currentTimeMillis() / 1000) % 2 == 0;
+
+        status.setSpan(
+                new ForegroundColorSpan(
+                        pulse
+                                ? Color.rgb(53, 245, 181)
+                                : Color.rgb(25, 130, 105)
+                ),
+                dotStart,
+                dotStart + 1,
+                Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
+        );
+
+        status.setSpan(
+                new android.text.style.RelativeSizeSpan(
+                        pulse ? 1.35f : 1.0f
+                ),
+                dotStart,
+                dotStart + 1,
+                Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
+        );
+    }
+
+    int activeStart =
+            statusText.indexOf("ACTIVE");
+
+    if (activeStart >= 0) {
+        status.setSpan(
+                new ForegroundColorSpan(
+                        Color.rgb(53, 208, 127)
+                ),
+                activeStart,
+                activeStart + "ACTIVE".length(),
+                Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
+        );
+    }
+
+    int centerStart =
+            statusText.indexOf(selectedCenter);
+
+    if (centerStart >= 0) {
+        status.setSpan(
+                new ForegroundColorSpan(Color.WHITE),
+                centerStart,
+                centerStart + selectedCenter.length(),
+                Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
+        );
+    }
+
+    notificationView.setTextViewText(
+            R.id.notification_description,
+            status
+    );
+}
+    
+    
 
     // =====================================================
     // UPDATE INFORMATION
