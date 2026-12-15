@@ -41,67 +41,57 @@
 
     
     <!-- MANUAL CHECK STATUS + PULSE -->
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="28dp"
-        android:orientation="horizontal"
-        android:gravity="center_vertical">
+<LinearLayout
+    android:layout_width="match_parent"
+    android:layout_height="28dp"
+    android:orientation="horizontal"
+    android:gravity="center_vertical">
+
+    <ImageView
+        android:layout_width="19dp"
+        android:layout_height="19dp"
+        android:src="@drawable/ic_monitoring_shield"
+        android:contentDescription="@null" />
+
+    <TextView
+        android:id="@+id/notification_description"
+        android:layout_width="wrap_content"
+        android:layout_height="match_parent"
+        android:paddingStart="6dp"
+        android:gravity="center_vertical"
+        android:text="Checking appointment portal"
+        android:textColor="#FFFFFF"
+        android:textSize="11sp"
+        android:maxLines="1" />
+
+    <FrameLayout
+        android:id="@+id/notification_pulse_container"
+        android:layout_width="10dp"
+        android:layout_height="10dp"
+        android:layout_marginStart="5dp">
 
         <ImageView
-            android:layout_width="19dp"
-            android:layout_height="19dp"
-            android:src="@drawable/ic_monitoring_shield"
+            android:id="@+id/notification_pulse_dot"
+            android:layout_width="6dp"
+            android:layout_height="6dp"
+            android:layout_gravity="center"
+            android:src="@drawable/notification_pulse_dot"
             android:contentDescription="@null" />
+    </FrameLayout>
 
-        <TextView
-            android:id="@+id/notification_description"
-            android:layout_width="wrap_content"
-            android:layout_height="match_parent"
-            android:paddingStart="6dp"
-            android:gravity="center_vertical"
-            android:text="Appointment portal is reachable"
-            android:textColor="#FFFFFF"
-            android:textSize="11sp"
-            android:maxLines="1" />
+    <TextView
+        android:id="@+id/notification_active"
+        android:layout_width="wrap_content"
+        android:layout_height="match_parent"
+        android:paddingStart="3dp"
+        android:gravity="center_vertical"
+        android:text="ACTIVE"
+        android:textColor="#35E6AA"
+        android:textSize="10sp"
+        android:textStyle="bold"
+        android:maxLines="1" />
 
-        <FrameLayout
-            android:id="@+id/notification_pulse_container"
-            android:layout_width="26dp"
-            android:layout_height="26dp"
-            android:layout_marginStart="3dp"
-            android:gravity="center">
-
-            <ImageView
-                android:id="@+id/notification_pulse_ring"
-                android:layout_width="26dp"
-                android:layout_height="26dp"
-                android:src="@drawable/notification_pulse_ring_1"
-                android:scaleType="fitCenter"
-                android:contentDescription="@null" />
-
-            <ImageView
-                android:id="@+id/notification_pulse_dot"
-                android:layout_width="6dp"
-                android:layout_height="6dp"
-                android:layout_gravity="center"
-                android:src="@drawable/notification_pulse_dot"
-                android:scaleType="fitCenter"
-                android:contentDescription="@null" />
-        </FrameLayout>
-
-        <TextView
-            android:id="@+id/notification_active"
-            android:layout_width="wrap_content"
-            android:layout_height="match_parent"
-            android:paddingStart="2dp"
-            android:gravity="center_vertical"
-            android:text="ACTIVE"
-            android:textColor="#35E6AA"
-            android:textSize="10sp"
-            android:textStyle="bold"
-            android:maxLines="1" />
-
-    </LinearLayout>
+</LinearLayout>
 
     <!-- MANUAL CHECK INFORMATION -->
     <TextView
