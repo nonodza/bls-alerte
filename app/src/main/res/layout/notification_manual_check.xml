@@ -39,6 +39,7 @@
 
     </LinearLayout>
 
+    
     <!-- MANUAL CHECK STATUS + PULSE -->
     <LinearLayout
         android:layout_width="match_parent"
@@ -54,12 +55,11 @@
 
         <TextView
             android:id="@+id/notification_description"
-            android:layout_width="0dp"
+            android:layout_width="wrap_content"
             android:layout_height="match_parent"
-            android:layout_weight="1"
             android:paddingStart="6dp"
             android:gravity="center_vertical"
-            android:text="Checking BLS website..."
+            android:text="Appointment portal is reachable"
             android:textColor="#FFFFFF"
             android:textSize="11sp"
             android:maxLines="1" />
@@ -69,7 +69,6 @@
             android:layout_width="26dp"
             android:layout_height="26dp"
             android:layout_marginStart="3dp"
-            android:layout_marginEnd="5dp"
             android:gravity="center">
 
             <ImageView
@@ -88,8 +87,19 @@
                 android:src="@drawable/notification_pulse_dot"
                 android:scaleType="fitCenter"
                 android:contentDescription="@null" />
-
         </FrameLayout>
+
+        <TextView
+            android:id="@+id/notification_active"
+            android:layout_width="wrap_content"
+            android:layout_height="match_parent"
+            android:paddingStart="2dp"
+            android:gravity="center_vertical"
+            android:text="ACTIVE"
+            android:textColor="#35E6AA"
+            android:textSize="10sp"
+            android:textStyle="bold"
+            android:maxLines="1" />
 
     </LinearLayout>
 
