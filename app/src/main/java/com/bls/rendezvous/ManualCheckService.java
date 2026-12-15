@@ -369,12 +369,16 @@ getSharedPreferences(PREFS_NAME, MODE_PRIVATE)
                     false
             );
 
-            startForeground(
-                    NOTIFICATION_ID,
-                    buildProgressNotification(
-                            checkingMessage
-                    )
-            );
+            progressMessage = checkingMessage;
+pulseFrameIndex = 0;
+
+startForeground(
+        NOTIFICATION_ID,
+        buildProgressNotification(progressMessage)
+);
+
+mainHandler.removeCallbacks(pulseRunnable);
+mainHandler.postDelayed(pulseRunnable, 700);
 
             startManualCheck(
                     center,
@@ -548,66 +552,80 @@ stopSelfResult(startId);
     // PROGRESS NOTIFICATION
     // =====================================================
 
-    private Notification buildProgressNotification(
-            String message
-    ) {
+    
+private Notification buildProgressNotification(String message) {
 
-        Intent cancelIntent =
-                new Intent(
-                        this,
-                        ManualCheckService.class
-                );
+    Intent cancelIntent =
+            new Intent(this, ManualCheckService.class);
 
-        cancelIntent.setAction(
-                ACTION_CANCEL
-        );
+    cancelIntent.setAction(ACTION_CANCEL);
 
-        PendingIntent cancelPendingIntent =
-                PendingIntent.getService(
-                        this,
-                        2002,
-                        cancelIntent,
-                        PendingIntent.FLAG_UPDATE_CURRENT
-                                | PendingIntent.FLAG_IMMUTABLE
-                );
+    PendingIntent cancelPendingIntent =
+            PendingIntent.getService(
+                    this,
+                    2002,
+                    cancelIntent,
+                    PendingIntent.FLAG_UPDATE_CURRENT
+                            | PendingIntent.FLAG_IMMUTABLE
+            );
 
-        return new Notification.Builder(
-                this,
-                CHANNEL_ID
-        )
+    RemoteViews remoteViews =
+            new RemoteViews(
+                    getPackageName(),
+                    R.layout.notification_manual_check
+            );
 
-                .setSmallIcon(
-                        android.R.drawable.stat_notify_sync
-                )
+    remoteViews.setImageViewResource(
+            R.id.notification_rv,
+            R.drawable.rv_premium_logo
+    );
 
-                .setContentTitle(
-                        "Appointment Availability"
-                )
+    remoteViews.setTextViewText(
+            R.id.notification_title,
+            "Visa Slot Tracker"
+    );
 
-                .setContentText(
-                        message
-                )
+    remoteViews.setTextViewText(
+            R.id.notification_description,
+            message
+    );
 
-                .setStyle(
-                        new Notification.BigTextStyle()
-                                .bigText(message)
-                )
+    remoteViews.setTextViewText(
+            R.id.notification_info,
+            "MANUAL CHECK - IN PROGRESS"
+    );
 
-                .setOngoing(true)
+    remoteViews.setImageViewResource(
+            R.id.notification_pulse_ring,
+            pulseFrames[pulseFrameIndex]
+    );
 
-                .setOnlyAlertOnce(true)
+    remoteViews.setImageViewResource(
+            R.id.notification_pulse_dot,
+            R.drawable.notification_pulse_dot
+    );
 
-                .setPriority(Notification.PRIORITY_HIGH)
+    Notification.Builder builder =
+            new Notification.Builder(this, CHANNEL_ID);
 
-                .addAction(
-                        android.R.drawable.ic_menu_close_clear_cancel,
-                        "CANCEL",
-                        cancelPendingIntent
-                )
+    builder.setSmallIcon(
+                    android.R.drawable.stat_notify_sync
+            )
+            .setCustomContentView(remoteViews)
+            .setCustomHeadsUpContentView(remoteViews)
+            .setContentTitle("Visa Slot Tracker")
+            .setContentText(message)
+            .setOngoing(true)
+            .setOnlyAlertOnce(true)
+            .setPriority(Notification.PRIORITY_HIGH)
+            .addAction(
+                    android.R.drawable.ic_menu_close_clear_cancel,
+                    "CANCEL",
+                    cancelPendingIntent
+            );
 
-                .build();
-    }
-
+    return builder.build();
+}
 
     // =====================================================
     // SHOW FINAL NOTIFICATION
