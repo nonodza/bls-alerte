@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="92dp"
     android:orientation="vertical"
@@ -9,6 +10,7 @@
     android:paddingTop="3dp"
     android:paddingBottom="3dp">
 
+    <!-- TOP ROW -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="30dp"
@@ -16,12 +18,12 @@
         android:gravity="center_vertical">
 
         <ImageView
-    android:id="@+id/notification_rv"
-    android:layout_width="36dp"
-    android:layout_height="36dp"
-    android:src="@drawable/rv_premium_logo"
-    android:scaleType="fitCenter"
-    android:contentDescription="RV Premium Logo" />
+            android:id="@+id/notification_rv"
+            android:layout_width="36dp"
+            android:layout_height="36dp"
+            android:src="@drawable/rv_premium_logo"
+            android:scaleType="fitCenter"
+            android:contentDescription="RV Premium Logo" />
 
         <TextView
             android:id="@+id/notification_title"
@@ -34,8 +36,10 @@
             android:textSize="14sp"
             android:textStyle="bold"
             android:maxLines="1" />
+
     </LinearLayout>
 
+    <!-- MANUAL CHECK STATUS + PULSE -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="28dp"
@@ -59,8 +63,37 @@
             android:textColor="#FFFFFF"
             android:textSize="11sp"
             android:maxLines="1" />
+
+        <FrameLayout
+            android:id="@+id/notification_pulse_container"
+            android:layout_width="26dp"
+            android:layout_height="26dp"
+            android:layout_marginStart="3dp"
+            android:layout_marginEnd="5dp"
+            android:gravity="center">
+
+            <ImageView
+                android:id="@+id/notification_pulse_ring"
+                android:layout_width="26dp"
+                android:layout_height="26dp"
+                android:src="@drawable/notification_pulse_ring_1"
+                android:scaleType="fitCenter"
+                android:contentDescription="@null" />
+
+            <ImageView
+                android:id="@+id/notification_pulse_dot"
+                android:layout_width="6dp"
+                android:layout_height="6dp"
+                android:layout_gravity="center"
+                android:src="@drawable/notification_pulse_dot"
+                android:scaleType="fitCenter"
+                android:contentDescription="@null" />
+
+        </FrameLayout>
+
     </LinearLayout>
 
+    <!-- MANUAL CHECK INFORMATION -->
     <TextView
         android:id="@+id/notification_info"
         android:layout_width="match_parent"
