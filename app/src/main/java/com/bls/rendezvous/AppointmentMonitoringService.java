@@ -17,7 +17,10 @@ import android.text.SpannableStringBuilder;
 import android.text.Spanned;
 import android.text.style.ForegroundColorSpan;
 import android.widget.RemoteViews;
-
+import android.text.Spannable;
+import android.text.SpannableString;
+import android.text.style.ForegroundColorSpan;
+import android.graphics.Color;
 import androidx.annotation.Nullable;
 import androidx.core.app.NotificationCompat;
 
@@ -431,61 +434,32 @@ if (manualCheckActive) {
     }
 
 
-  // =====================================================
-// UPDATE STATUS — REAL EXPANDING GREEN PULSE
-// =====================================================
+private void updateStatus(RemoteViews notificationView) {
 
-private void updateStatus(
-        RemoteViews notificationView
-) {
-
-    String statusText =
-            "Monitoring  ACTIVE  •  " + selectedCenter;
+    String statusText = "Monitoring ACTIVE";
 
     SpannableString status =
             new SpannableString(statusText);
 
-    int monitoringStart =
-            statusText.indexOf("Monitoring");
-
-    if (monitoringStart >= 0) {
-        status.setSpan(
-                new ForegroundColorSpan(Color.WHITE),
-                monitoringStart,
-                monitoringStart + "Monitoring".length(),
-                Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
-        );
-    }
-
-    int activeStart =
-            statusText.indexOf("ACTIVE");
+    int activeStart = statusText.indexOf("ACTIVE");
 
     if (activeStart >= 0) {
         status.setSpan(
-                new ForegroundColorSpan(
-                        Color.rgb(53, 208, 127)
-                ),
+                new ForegroundColorSpan(Color.parseColor("#35E6AA")),
                 activeStart,
                 activeStart + "ACTIVE".length(),
-                Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
-        );
-    }
-
-    int centerStart =
-            statusText.indexOf(selectedCenter);
-
-    if (centerStart >= 0) {
-        status.setSpan(
-                new ForegroundColorSpan(Color.WHITE),
-                centerStart,
-                centerStart + selectedCenter.length(),
-                Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
+                Spannable.SPAN_EXCLUSIVE_EXCLUSIVE
         );
     }
 
     notificationView.setTextViewText(
             R.id.notification_description,
             status
+    );
+
+    notificationView.setTextViewText(
+            R.id.notification_center,
+            "• " + selectedCenter
     );
 
     int pulseStep =
@@ -508,7 +482,7 @@ private void updateStatus(
             android.view.View.VISIBLE
     );
 }
-    
+  
 
     // =====================================================
     // UPDATE INFORMATION
