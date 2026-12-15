@@ -38,90 +38,97 @@
 
     </LinearLayout>
 
-    <!-- MONITORING STATUS + QUITTER -->
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="26dp"
-        android:orientation="horizontal"
-        android:gravity="center_vertical">
+   
+<!-- MONITORING STATUS + QUITTER -->
+<LinearLayout
+    android:layout_width="match_parent"
+    android:layout_height="26dp"
+    android:orientation="horizontal"
+    android:gravity="center_vertical">
+
+    <ImageView
+        android:layout_width="18dp"
+        android:layout_height="18dp"
+        android:src="@drawable/ic_monitoring_shield"
+        android:contentDescription="@null" />
+
+    <TextView
+        android:id="@+id/notification_description"
+        android:layout_width="wrap_content"
+        android:layout_height="match_parent"
+        android:paddingStart="6dp"
+        android:gravity="center_vertical"
+        android:text="Monitoring ACTIVE"
+        android:textColor="#FFFFFF"
+        android:textSize="11sp"
+        android:maxLines="1" />
+
+    <FrameLayout
+        android:id="@+id/notification_pulse_container"
+        android:layout_width="22dp"
+        android:layout_height="22dp"
+        android:layout_marginStart="1dp"
+        android:layout_marginEnd="3dp"
+        android:gravity="center">
 
         <ImageView
-            android:layout_width="18dp"
-            android:layout_height="18dp"
-            android:src="@drawable/ic_monitoring_shield"
+            android:id="@+id/notification_pulse_ring"
+            android:layout_width="22dp"
+            android:layout_height="22dp"
+            android:src="@drawable/notification_pulse_ring_1"
+            android:scaleType="fitCenter"
             android:contentDescription="@null" />
 
-        <!-- STATUS TEXT -->
+        <ImageView
+            android:id="@+id/notification_pulse_dot"
+            android:layout_width="6dp"
+            android:layout_height="6dp"
+            android:layout_gravity="center"
+            android:src="@drawable/notification_pulse_dot"
+            android:scaleType="fitCenter"
+            android:contentDescription="@null" />
+    </FrameLayout>
+
+    <TextView
+        android:id="@+id/notification_center"
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_weight="1"
+        android:gravity="center_vertical"
+        android:text="• Austria"
+        android:textColor="#FFFFFF"
+        android:textSize="11sp"
+        android:maxLines="1" />
+
+    <LinearLayout
+        android:id="@+id/btnQuitter"
+        android:layout_width="105dp"
+        android:layout_height="36dp"
+        android:layout_marginStart="4dp"
+        android:orientation="horizontal"
+        android:gravity="center"
+        android:background="@drawable/bg_btn_quitter"
+        android:clickable="true"
+        android:focusable="true">
+
+        <ImageView
+            android:layout_width="16dp"
+            android:layout_height="16dp"
+            android:src="@drawable/ic_logout"
+            android:contentDescription="@null" />
+
         <TextView
-            android:id="@+id/notification_description"
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:layout_weight="1"
-            android:paddingStart="6dp"
-            android:gravity="center_vertical"
-            android:text="Monitoring  ACTIVE"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="6dp"
+            android:text="Quitter"
             android:textColor="#FFFFFF"
-            android:textSize="11sp"
-            android:maxLines="1" />
-
-        <!-- PULSING STATUS INDICATOR -->
-        <FrameLayout
-            android:id="@+id/notification_pulse_container"
-            android:layout_width="26dp"
-            android:layout_height="26dp"
-            android:layout_marginStart="2dp"
-            android:layout_marginEnd="4dp"
-            android:gravity="center">
-
-            <ImageView
-                android:id="@+id/notification_pulse_ring"
-                android:layout_width="26dp"
-                android:layout_height="26dp"
-                android:src="@drawable/notification_pulse_ring_1"
-                android:scaleType="fitCenter"
-                android:contentDescription="@null" />
-
-            <ImageView
-    android:id="@+id/notification_pulse_dot"
-    android:layout_width="6dp"
-    android:layout_height="6dp"
-    android:layout_gravity="center"
-    android:src="@drawable/notification_pulse_dot"
-    android:scaleType="fitCenter"
-    android:contentDescription="@null" />
-        </FrameLayout>
-
-        <!-- QUITTER -->
-        <LinearLayout
-            android:id="@+id/btnQuitter"
-            android:layout_width="105dp"
-            android:layout_height="36dp"
-            android:layout_marginStart="4dp"
-            android:orientation="horizontal"
-            android:gravity="center"
-            android:background="@drawable/bg_btn_quitter"
-            android:clickable="true"
-            android:focusable="true">
-
-            <ImageView
-                android:layout_width="16dp"
-                android:layout_height="16dp"
-                android:src="@drawable/ic_logout"
-                android:contentDescription="@null" />
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="6dp"
-                android:text="Quitter"
-                android:textColor="#FFFFFF"
-                android:textSize="14sp"
-                android:gravity="center" />
-
-        </LinearLayout>
-
+            android:textSize="14sp"
+            android:gravity="center" />
     </LinearLayout>
-
+</LinearLayout>
+ 
+    
     <!-- MONITORING INFORMATION -->
     <TextView
         android:id="@+id/notification_info"
