@@ -63,7 +63,43 @@ public class ManualCheckService extends Service {
     private String selectedCountry = "Unknown country";
 
     private Thread checkThread;
+  
+private String progressMessage = "";
 
+private int pulseFrameIndex = 0;
+
+private final int[] pulseFrames = {
+        R.drawable.notification_pulse_ring_1,
+        R.drawable.notification_pulse_ring_2,
+        R.drawable.notification_pulse_ring_3,
+        R.drawable.notification_pulse_ring_4
+};
+
+private final Runnable pulseRunnable = new Runnable() {
+    @Override
+    public void run() {
+
+        if (cancelled || !isRunning) {
+            return;
+        }
+
+        pulseFrameIndex =
+                (pulseFrameIndex + 1) % pulseFrames.length;
+
+        NotificationManager manager =
+                getSystemService(NotificationManager.class);
+
+        if (manager != null) {
+            manager.notify(
+                    NOTIFICATION_ID,
+                    buildProgressNotification(progressMessage)
+            );
+        }
+
+        mainHandler.postDelayed(this, 700);
+    }
+};
+ 
 
     // =====================================================
     // COUNTRY DISPLAY
