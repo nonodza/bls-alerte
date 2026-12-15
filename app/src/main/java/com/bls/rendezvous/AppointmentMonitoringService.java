@@ -432,7 +432,7 @@ if (manualCheckActive) {
 
 
   // =====================================================
-// UPDATE STATUS — SOFT PULSE DOT
+// UPDATE STATUS — REAL EXPANDING GREEN PULSE
 // =====================================================
 
 private void updateStatus(
@@ -440,8 +440,7 @@ private void updateStatus(
 ) {
 
     String statusText =
-            "Monitoring  ● ACTIVE  •  "
-                    + selectedCenter;
+            "Monitoring  ACTIVE  •  " + selectedCenter;
 
     SpannableString status =
             new SpannableString(statusText);
@@ -454,31 +453,6 @@ private void updateStatus(
                 new ForegroundColorSpan(Color.WHITE),
                 monitoringStart,
                 monitoringStart + "Monitoring".length(),
-                Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
-        );
-    }
-
-    int dotStart =
-            statusText.indexOf("●");
-
-    if (dotStart >= 0) {
-
-        int pulseStep =
-                (int) ((System.currentTimeMillis() / 1000) % 4);
-
-        int[] pulseColors = {
-                Color.rgb(53, 245, 181),
-                Color.rgb(45, 220, 160),
-                Color.rgb(53, 230, 170),
-                Color.rgb(45, 220, 160)
-        };
-
-        status.setSpan(
-                new ForegroundColorSpan(
-                        pulseColors[pulseStep]
-                ),
-                dotStart,
-                dotStart + 1,
                 Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
         );
     }
@@ -513,7 +487,27 @@ private void updateStatus(
             R.id.notification_description,
             status
     );
-}  
+
+    int pulseStep =
+            (int) ((System.currentTimeMillis() / 1000) % 4);
+
+    int[] pulseFrames = {
+            R.drawable.notification_pulse_ring_1,
+            R.drawable.notification_pulse_ring_2,
+            R.drawable.notification_pulse_ring_3,
+            R.drawable.notification_pulse_ring_4
+    };
+
+    notificationView.setImageViewResource(
+            R.id.notification_pulse_ring,
+            pulseFrames[pulseStep]
+    );
+
+    notificationView.setViewVisibility(
+            R.id.notification_pulse_container,
+            android.view.View.VISIBLE
+    );
+}
     
 
     // =====================================================
