@@ -17,6 +17,7 @@ import android.text.SpannableStringBuilder;
 import android.text.SpannableString;
 import android.text.Spanned;
 import android.text.style.ForegroundColorSpan;
+import android.view.View;
 import android.widget.RemoteViews;
 
 import androidx.annotation.Nullable;
@@ -48,7 +49,7 @@ public class ManualCheckService extends Service {
     public static final String KEY_START_BLOCKED = "start_blocked";
 
     private static final String CHANNEL_ID =
-        "manual_check_channel_v3";
+            "manual_check_channel_v3";
 
     private static final int NOTIFICATION_ID = 2001;
 
@@ -57,49 +58,48 @@ public class ManualCheckService extends Service {
 
     private volatile boolean cancelled = false;
 
-    // LIVE MANUAL CHECK STATE
     public static volatile boolean isRunning = false;
 
     private String selectedCountry = "Unknown country";
 
     private Thread checkThread;
-  
-private String progressMessage = "";
 
-private int pulseFrameIndex = 0;
+    private String progressMessage = "";
 
-private final int[] pulseFrames = {
-        R.drawable.notification_pulse_ring_1,
-        R.drawable.notification_pulse_ring_2,
-        R.drawable.notification_pulse_ring_3,
-        R.drawable.notification_pulse_ring_4
-};
+    private int pulseFrameIndex = 0;
 
-private final Runnable pulseRunnable = new Runnable() {
-    @Override
-    public void run() {
+    private final int[] pulseFrames = {
+            R.drawable.notification_pulse_ring_1,
+            R.drawable.notification_pulse_ring_2,
+            R.drawable.notification_pulse_ring_3,
+            R.drawable.notification_pulse_ring_4
+    };
 
-        if (cancelled || !isRunning) {
-            return;
+    private final Runnable pulseRunnable = new Runnable() {
+        @Override
+        public void run() {
+
+            if (cancelled || !isRunning) {
+                return;
+            }
+
+            pulseFrameIndex =
+                    (pulseFrameIndex + 1) % pulseFrames.length;
+
+            NotificationManager manager =
+                    getSystemService(NotificationManager.class);
+
+            if (manager != null) {
+                manager.notify(
+                        NOTIFICATION_ID,
+                        buildProgressNotification(progressMessage)
+                );
+            }
+
+            mainHandler.postDelayed(this, 700);
         }
+    };
 
-        pulseFrameIndex =
-                (pulseFrameIndex + 1) % pulseFrames.length;
-
-        NotificationManager manager =
-                getSystemService(NotificationManager.class);
-
-        if (manager != null) {
-            manager.notify(
-                    NOTIFICATION_ID,
-                    buildProgressNotification(progressMessage)
-            );
-        }
-
-        mainHandler.postDelayed(this, 700);
-    }
-};
- 
 
     // =====================================================
     // COUNTRY DISPLAY
@@ -239,9 +239,7 @@ private final Runnable pulseRunnable = new Runnable() {
 
     @Override
     public void onCreate() {
-
         super.onCreate();
-
         createNotificationChannel();
     }
 
@@ -258,9 +256,7 @@ private final Runnable pulseRunnable = new Runnable() {
     ) {
 
         if (intent == null) {
-
             stopSelf(startId);
-
             return START_NOT_STICKY;
         }
 
@@ -272,6 +268,8 @@ private final Runnable pulseRunnable = new Runnable() {
         // =================================================
 
         if (ACTION_DISMISS.equals(action)) {
+
+            mainHandler.removeCallbacks(pulseRunnable);
 
             NotificationManager manager =
                     getSystemService(NotificationManager.class);
@@ -292,32 +290,33 @@ private final Runnable pulseRunnable = new Runnable() {
 
         if (ACTION_CANCEL.equals(action)) {
 
-    cancelled = true;
+            cancelled = true;
+            isRunning = false;
 
-    isRunning = false;
+            mainHandler.removeCallbacks(pulseRunnable);
 
-    // Release the automatic monitoring start block
-    getSharedPreferences(PREFS_NAME, MODE_PRIVATE)
-            .edit()
-            .putBoolean(KEY_START_BLOCKED, false)
-            .apply();
+            getSharedPreferences(PREFS_NAME, MODE_PRIVATE)
+                    .edit()
+                    .putBoolean(KEY_START_BLOCKED, false)
+                    .apply();
 
-    if (checkThread != null) {
-        checkThread.interrupt();
-    }
+            if (checkThread != null) {
+                checkThread.interrupt();
+            }
 
-    stopForeground(true);
+            stopForeground(true);
 
-NotificationManager manager =
-        getSystemService(NotificationManager.class);
+            NotificationManager manager =
+                    getSystemService(NotificationManager.class);
 
-if (manager != null) {
-    manager.cancel(NOTIFICATION_ID);
-}
-stopSelf();
+            if (manager != null) {
+                manager.cancel(NOTIFICATION_ID);
+            }
 
-return START_NOT_STICKY;
-}
+            stopSelf();
+
+            return START_NOT_STICKY;
+        }
 
 
         // =================================================
@@ -328,11 +327,9 @@ return START_NOT_STICKY;
 
             if (checkThread != null &&
                     checkThread.isAlive()) {
-
                 return START_NOT_STICKY;
             }
 
-            // A MANUAL CHECK IS NOW RUNNING
             isRunning = true;
 
             String center =
@@ -340,7 +337,6 @@ return START_NOT_STICKY;
 
             if (center == null ||
                     center.trim().isEmpty()) {
-
                 center = "Algiers";
             }
 
@@ -349,7 +345,6 @@ return START_NOT_STICKY;
 
             if (selectedCountry == null ||
                     selectedCountry.trim().isEmpty()) {
-
                 selectedCountry = "Unknown country";
             }
 
@@ -358,10 +353,12 @@ return START_NOT_STICKY;
             String checkingMessage =
                     "Checking appointment portal · "
                             + getCountryDisplay();
-getSharedPreferences(PREFS_NAME, MODE_PRIVATE)
-        .edit()
-        .putBoolean(KEY_START_BLOCKED, true)
-        .apply();
+
+            getSharedPreferences(PREFS_NAME, MODE_PRIVATE)
+                    .edit()
+                    .putBoolean(KEY_START_BLOCKED, true)
+                    .apply();
+
             saveResult(
                     "CHECKING",
                     checkingMessage,
@@ -370,15 +367,16 @@ getSharedPreferences(PREFS_NAME, MODE_PRIVATE)
             );
 
             progressMessage = checkingMessage;
-pulseFrameIndex = 0;
+            pulseFrameIndex = 0;
 
-startForeground(
-        NOTIFICATION_ID,
-        buildProgressNotification(progressMessage)
-);
+            mainHandler.removeCallbacks(pulseRunnable);
 
-mainHandler.removeCallbacks(pulseRunnable);
-mainHandler.postDelayed(pulseRunnable, 700);
+            startForeground(
+                    NOTIFICATION_ID,
+                    buildProgressNotification(progressMessage)
+            );
+
+            mainHandler.postDelayed(pulseRunnable, 700);
 
             startManualCheck(
                     center,
@@ -425,7 +423,6 @@ mainHandler.postDelayed(pulseRunnable, 700);
 
                 if (cancelled ||
                         Thread.currentThread().isInterrupted()) {
-
                     return;
                 }
 
@@ -437,7 +434,6 @@ mainHandler.postDelayed(pulseRunnable, 700);
 
                 if (finalMessage == null ||
                         finalMessage.trim().isEmpty()) {
-
                     finalMessage = "Check finished.";
                 }
 
@@ -445,7 +441,6 @@ mainHandler.postDelayed(pulseRunnable, 700);
 
                 if (cancelled ||
                         Thread.currentThread().isInterrupted()) {
-
                     return;
                 }
 
@@ -461,7 +456,6 @@ mainHandler.postDelayed(pulseRunnable, 700);
 
             if (cancelled ||
                     Thread.currentThread().isInterrupted()) {
-
                 return;
             }
 
@@ -481,22 +475,24 @@ mainHandler.postDelayed(pulseRunnable, 700);
             mainHandler.post(() -> {
 
                 if (cancelled) {
-
+                    mainHandler.removeCallbacks(pulseRunnable);
                     isRunning = false;
-
                     return;
                 }
 
                 // MANUAL CHECK HAS FINISHED
-// Keep manual mode locked until the user presses STOP CHECK.
-isRunning = false;
+                mainHandler.removeCallbacks(pulseRunnable);
 
-stopForeground(true);
+                // Keep manual mode locked until the user presses STOP CHECK.
+                isRunning = false;
 
-showFinalNotification(notificationMessage);
+                stopForeground(true);
 
-checkThread = null;
-stopSelfResult(startId);
+                showFinalNotification(notificationMessage);
+
+                checkThread = null;
+
+                stopSelfResult(startId);
             });
 
         });
@@ -523,27 +519,22 @@ stopSelfResult(startId);
                 );
 
         prefs.edit()
-
                 .putString(
                         KEY_STATUS,
                         status
                 )
-
                 .putString(
                         KEY_MESSAGE,
                         message == null ? "" : message
                 )
-
                 .putLong(
                         KEY_DURATION,
                         duration
                 )
-
                 .putBoolean(
                         KEY_FINISHED,
                         finished
                 )
-
                 .apply();
     }
 
@@ -552,80 +543,99 @@ stopSelfResult(startId);
     // PROGRESS NOTIFICATION
     // =====================================================
 
-    
-private Notification buildProgressNotification(String message) {
+    private Notification buildProgressNotification(String message) {
 
-    Intent cancelIntent =
-            new Intent(this, ManualCheckService.class);
+        Intent cancelIntent =
+                new Intent(this, ManualCheckService.class);
 
-    cancelIntent.setAction(ACTION_CANCEL);
+        cancelIntent.setAction(ACTION_CANCEL);
 
-    PendingIntent cancelPendingIntent =
-            PendingIntent.getService(
-                    this,
-                    2002,
-                    cancelIntent,
-                    PendingIntent.FLAG_UPDATE_CURRENT
-                            | PendingIntent.FLAG_IMMUTABLE
-            );
+        PendingIntent cancelPendingIntent =
+                PendingIntent.getService(
+                        this,
+                        2002,
+                        cancelIntent,
+                        PendingIntent.FLAG_UPDATE_CURRENT
+                                | PendingIntent.FLAG_IMMUTABLE
+                );
 
-    RemoteViews remoteViews =
-            new RemoteViews(
-                    getPackageName(),
-                    R.layout.notification_manual_check
-            );
+        RemoteViews remoteViews =
+                new RemoteViews(
+                        getPackageName(),
+                        R.layout.notification_manual_check
+                );
 
-    remoteViews.setImageViewResource(
-            R.id.notification_rv,
-            R.drawable.rv_premium_logo
-    );
+        remoteViews.setImageViewResource(
+                R.id.notification_rv,
+                R.drawable.rv_premium_logo
+        );
 
-    remoteViews.setTextViewText(
-            R.id.notification_title,
-            "Visa Slot Tracker"
-    );
+        remoteViews.setTextViewText(
+                R.id.notification_title,
+                "Visa Slot Tracker"
+        );
 
-    remoteViews.setTextViewText(
-            R.id.notification_description,
-            message
-    );
+        // Progress description
+        remoteViews.setTextViewText(
+                R.id.notification_description,
+                "Checking appointment portal"
+        );
 
-    remoteViews.setTextViewText(
-            R.id.notification_info,
-            "MANUAL CHECK - IN PROGRESS"
-    );
+        // ACTIVE appears only once during the progress notification.
+        remoteViews.setTextViewText(
+                R.id.notification_active,
+                "ACTIVE"
+        );
 
-    remoteViews.setImageViewResource(
-            R.id.notification_pulse_ring,
-            pulseFrames[pulseFrameIndex]
-    );
+        remoteViews.setViewVisibility(
+                R.id.notification_active,
+                View.VISIBLE
+        );
 
-    remoteViews.setImageViewResource(
-            R.id.notification_pulse_dot,
-            R.drawable.notification_pulse_dot
-    );
+        // Animated green pulse beside ACTIVE.
+        remoteViews.setImageViewResource(
+                R.id.notification_pulse_ring,
+                pulseFrames[pulseFrameIndex]
+        );
 
-    Notification.Builder builder =
-            new Notification.Builder(this, CHANNEL_ID);
+        remoteViews.setImageViewResource(
+                R.id.notification_pulse_dot,
+                R.drawable.notification_pulse_dot
+        );
 
-    builder.setSmallIcon(
-                    android.R.drawable.stat_notify_sync
-            )
-            .setCustomContentView(remoteViews)
-            .setCustomHeadsUpContentView(remoteViews)
-            .setContentTitle("Visa Slot Tracker")
-            .setContentText(message)
-            .setOngoing(true)
-            .setOnlyAlertOnce(true)
-            .setPriority(Notification.PRIORITY_HIGH)
-            .addAction(
-                    android.R.drawable.ic_menu_close_clear_cancel,
-                    "CANCEL",
-                    cancelPendingIntent
-            );
+        remoteViews.setViewVisibility(
+                R.id.notification_pulse_container,
+                View.VISIBLE
+        );
 
-    return builder.build();
-}
+        remoteViews.setTextViewText(
+                R.id.notification_info,
+                "MANUAL CHECK - IN PROGRESS · "
+                        + getCountryDisplay()
+        );
+
+        Notification.Builder builder =
+                new Notification.Builder(this, CHANNEL_ID);
+
+        builder.setSmallIcon(
+                        android.R.drawable.stat_notify_sync
+                )
+                .setCustomContentView(remoteViews)
+                .setCustomHeadsUpContentView(remoteViews)
+                .setContentTitle("Visa Slot Tracker")
+                .setContentText(message)
+                .setOngoing(true)
+                .setOnlyAlertOnce(true)
+                .setPriority(Notification.PRIORITY_HIGH)
+                .addAction(
+                        android.R.drawable.ic_menu_close_clear_cancel,
+                        "CANCEL",
+                        cancelPendingIntent
+                );
+
+        return builder.build();
+    }
+
 
     // =====================================================
     // SHOW FINAL NOTIFICATION
@@ -656,86 +666,58 @@ private Notification buildProgressNotification(String message) {
 
         String description;
 
-        // =================================================
-        // STATUS DESCRIPTION
-        // =================================================
-
         switch (status) {
 
             case "WEBSITE_OK":
-
                 description =
                         "Appointment portal is reachable";
-
                 break;
 
             case "NO_APPOINTMENT":
-
                 description =
                         "No appointment was detected";
-
                 break;
 
             case "ACCESS_BLOCKED":
-
                 description =
                         "Portal access is blocked";
-
                 break;
 
             case "TOO_MANY_REQUESTS":
-
                 description =
                         "Please wait before trying again";
-
                 break;
 
             case "WEBSITE_UNAVAILABLE":
             case "SERVER_ERROR":
-
                 description =
                         "Appointment portal is temporarily unavailable";
-
                 break;
 
             case "CONNECTION_ERROR":
-
                 description =
                         "Check your internet connection";
-
                 break;
 
             case "ERROR":
-
                 description =
                         "Appointment portal check failed";
-
                 break;
 
             default:
-
                 description =
                         "Your appointment portal check has finished";
-
                 break;
         }
 
-        // =================================================
         // CHECK TIME
-        // =================================================
-
         String checkTime =
                 new SimpleDateFormat(
                         "HH:mm:ss",
                         Locale.getDefault()
-                ).format(
-                        new Date()
-                );
+                ).format(new Date());
 
-        // =================================================
         // INFORMATION TEXT
-        // =================================================
-
         SpannableStringBuilder statusInfo =
                 new SpannableStringBuilder();
 
@@ -748,9 +730,7 @@ private Notification buildProgressNotification(String message) {
         int start =
                 statusInfo.length();
 
-        statusInfo.append(
-                "Last check: "
-        );
+        statusInfo.append("Last check: ");
 
         statusInfo.setSpan(
                 new ForegroundColorSpan(labelColor),
@@ -759,12 +739,9 @@ private Notification buildProgressNotification(String message) {
                 Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
         );
 
-        start =
-                statusInfo.length();
+        start = statusInfo.length();
 
-        statusInfo.append(
-                checkTime
-        );
+        statusInfo.append(checkTime);
 
         statusInfo.setSpan(
                 new ForegroundColorSpan(valueColor),
@@ -773,126 +750,110 @@ private Notification buildProgressNotification(String message) {
                 Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
         );
 
-        // =================================================
         // REMOTE VIEWS
-        // =================================================
-
         RemoteViews remoteViews =
                 new RemoteViews(
                         getPackageName(),
                         R.layout.notification_manual_check
                 );
 
-        // =================================================
-        // PREMIUM RV LOGO
-        // =================================================
-
         remoteViews.setImageViewResource(
                 R.id.notification_rv,
                 R.drawable.rv_premium_logo
         );
 
-        // =================================================
-        // TITLE
-        // =================================================
-
         remoteViews.setTextViewText(
                 R.id.notification_title,
                 "Visa Slot Tracker"
         );
-// =================================================
-// DESCRIPTION — STATUS + ACTIVE + COUNTRY
-// =================================================
 
-String statusLine =
-        description
-                + "  ● ACTIVE  ·  "
-                + getCountryDisplay();
+        // Keep the final notification's original static status text.
+        // Hide the separate progress ACTIVE and animated pulse views.
+        remoteViews.setViewVisibility(
+                R.id.notification_active,
+                View.GONE
+        );
 
-SpannableString statusText =
-        new SpannableString(statusLine);
+        remoteViews.setViewVisibility(
+                R.id.notification_pulse_container,
+                View.GONE
+        );
 
-int dotStart = statusLine.indexOf("●");
+        String statusLine =
+                description
+                        + "  ● ACTIVE  ·  "
+                        + getCountryDisplay();
 
-if (dotStart >= 0) {
-    statusText.setSpan(
-            new ForegroundColorSpan(
-                    Color.rgb(53, 230, 170)
-            ),
-            dotStart,
-            dotStart + 1,
-            Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
-    );
-}
+        SpannableString statusText =
+                new SpannableString(statusLine);
 
-int activeStart = statusLine.indexOf("ACTIVE");
+        int dotStart = statusLine.indexOf("●");
 
-if (activeStart >= 0) {
-    statusText.setSpan(
-            new ForegroundColorSpan(
-                    Color.rgb(53, 208, 127)
-            ),
-            activeStart,
-            activeStart + "ACTIVE".length(),
-            Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
-    );
-}
+        if (dotStart >= 0) {
+            statusText.setSpan(
+                    new ForegroundColorSpan(
+                            Color.rgb(53, 230, 170)
+                    ),
+                    dotStart,
+                    dotStart + 1,
+                    Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
+            );
+        }
 
-remoteViews.setTextViewText(
-        R.id.notification_description,
-        statusText
-);
-        
-        
-        // =================================================
-        // COLORED INFORMATION
-        // =================================================
+        int activeStart = statusLine.indexOf("ACTIVE");
+
+        if (activeStart >= 0) {
+            statusText.setSpan(
+                    new ForegroundColorSpan(
+                            Color.rgb(53, 208, 127)
+                    ),
+                    activeStart,
+                    activeStart + "ACTIVE".length(),
+                    Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
+            );
+        }
+
+        remoteViews.setTextViewText(
+                R.id.notification_description,
+                statusText
+        );
 
         remoteViews.setTextViewText(
                 R.id.notification_info,
                 statusInfo
         );
 
-// =================================================
-// OPEN SELECTED COUNTRY PORTAL
-// =================================================
+        // OPEN SELECTED COUNTRY PORTAL
+        String portalUrl =
+                MainActivity.getVisaPortalUrl(selectedCountry);
 
-String portalUrl =
-        MainActivity.getVisaPortalUrl(
-                selectedCountry
-        );
+        if (portalUrl == null || portalUrl.trim().isEmpty()) {
+            portalUrl = "https://www.google.com";
+        }
 
-if (portalUrl == null || portalUrl.trim().isEmpty()) {
-    portalUrl = "https://www.google.com";
-}
+        Intent openIntent =
+                new Intent(
+                        Intent.ACTION_VIEW,
+                        Uri.parse(portalUrl)
+                );
 
-Intent openIntent =
-        new Intent(
-                Intent.ACTION_VIEW,
-                Uri.parse(portalUrl)
-        );
+        PendingIntent openPendingIntent =
+                PendingIntent.getActivity(
+                        this,
+                        2010,
+                        openIntent,
+                        PendingIntent.FLAG_UPDATE_CURRENT
+                                | PendingIntent.FLAG_IMMUTABLE
+                );
 
-PendingIntent openPendingIntent =
-        PendingIntent.getActivity(
-                this,
-                2010,
-                openIntent,
-                PendingIntent.FLAG_UPDATE_CURRENT
-                        | PendingIntent.FLAG_IMMUTABLE
-        );
-        // =================================================
         // DISMISS INTENT
-        // =================================================
-
         Intent dismissIntent =
                 new Intent(
                         this,
                         ManualCheckService.class
                 );
 
-        dismissIntent.setAction(
-                ACTION_DISMISS
-        );
+        dismissIntent.setAction(ACTION_DISMISS);
 
         PendingIntent dismissPendingIntent =
                 PendingIntent.getService(
@@ -903,57 +864,35 @@ PendingIntent openPendingIntent =
                                 | PendingIntent.FLAG_IMMUTABLE
                 );
 
-        // =================================================
         // FINAL NOTIFICATION
-        // =================================================
-
         Notification notification =
                 new Notification.Builder(
                         this,
                         CHANNEL_ID
                 )
-
                         .setSmallIcon(
                                 android.R.drawable.stat_notify_sync
                         )
-
-                        .setCustomContentView(
-                                remoteViews
-                        )
-            
-.setCustomHeadsUpContentView(
-        remoteViews
-)
-                        .setContentTitle(
-                                "Visa Slot Tracker"
-                        )
-
+                        .setCustomContentView(remoteViews)
+                        .setCustomHeadsUpContentView(remoteViews)
+                        .setContentTitle("Visa Slot Tracker")
                         .setContentText(
                                 description + " · " + getCountryDisplay()
                         )
-
-                        .setContentIntent(
-                                openPendingIntent
-                        )
-
+                        .setContentIntent(openPendingIntent)
                         .addAction(
                                 android.R.drawable.ic_menu_view,
                                 "Open Portal",
                                 openPendingIntent
                         )
-
                         .addAction(
                                 android.R.drawable.ic_menu_close_clear_cancel,
                                 "Dismiss",
                                 dismissPendingIntent
                         )
-
                         .setAutoCancel(true)
-
                         .setOngoing(false)
-            
                         .setPriority(Notification.PRIORITY_HIGH)
-
                         .build();
 
         manager.notify(
@@ -969,8 +908,7 @@ PendingIntent openPendingIntent =
 
     private void createNotificationChannel() {
 
-        if (Build.VERSION.SDK_INT >=
-                Build.VERSION_CODES.O) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
 
             NotificationChannel channel =
                     new NotificationChannel(
@@ -987,10 +925,7 @@ PendingIntent openPendingIntent =
                     getSystemService(NotificationManager.class);
 
             if (manager != null) {
-
-                manager.createNotificationChannel(
-                        channel
-                );
+                manager.createNotificationChannel(channel);
             }
         }
     }
@@ -1001,43 +936,45 @@ PendingIntent openPendingIntent =
     // =====================================================
 
     @Override
-public void onDestroy() {
-android.util.Log.d(
-        "MANUAL_CHECK",
-        "onDestroy called | isRunning=" + isRunning
-);
-    cancelled = true;
+    public void onDestroy() {
 
-    SharedPreferences prefs =
-            getSharedPreferences(
-                    PREFS_NAME,
-                    MODE_PRIVATE
-            );
-
-    boolean finished =
-            prefs.getBoolean(KEY_FINISHED, true);
-
-    if (!finished) {
-
-        saveResult(
-                "CANCELLED",
-                "Manual check was interrupted.",
-                0L,
-                true
+        android.util.Log.d(
+                "MANUAL_CHECK",
+                "onDestroy called | isRunning=" + isRunning
         );
+
+        cancelled = true;
+
+        mainHandler.removeCallbacks(pulseRunnable);
+
+        SharedPreferences prefs =
+                getSharedPreferences(
+                        PREFS_NAME,
+                        MODE_PRIVATE
+                );
+
+        boolean finished =
+                prefs.getBoolean(KEY_FINISHED, true);
+
+        if (!finished) {
+            saveResult(
+                    "CANCELLED",
+                    "Manual check was interrupted.",
+                    0L,
+                    true
+            );
+        }
+
+        isRunning = false;
+
+        if (checkThread != null) {
+            checkThread.interrupt();
+        }
+
+        mainHandler.removeCallbacksAndMessages(null);
+
+        super.onDestroy();
     }
-
-    isRunning = false;
-
-
-    if (checkThread != null) {
-        checkThread.interrupt();
-    }
-
-    mainHandler.removeCallbacksAndMessages(null);
-
-    super.onDestroy();
-}
 
 
     // =====================================================
@@ -1046,10 +983,7 @@ android.util.Log.d(
 
     @Nullable
     @Override
-    public IBinder onBind(
-            Intent intent
-    ) {
-
+    public IBinder onBind(Intent intent) {
         return null;
     }
 }
