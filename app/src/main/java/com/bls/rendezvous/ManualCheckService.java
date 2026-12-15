@@ -67,7 +67,7 @@ public class ManualCheckService extends Service {
     private String progressMessage = "";
 
     private int pulseFrameIndex = 0;
-
+    private boolean pulseExpanded = false;
     private final int[] pulseFrames = {
             R.drawable.notification_pulse_ring_1,
             R.drawable.notification_pulse_ring_2,
@@ -76,29 +76,31 @@ public class ManualCheckService extends Service {
     };
 
     private final Runnable pulseRunnable = new Runnable() {
-        @Override
-        public void run() {
+    @Override
+    public void run() {
 
-            if (cancelled || !isRunning) {
-                return;
-            }
-
-            pulseFrameIndex =
-                    (pulseFrameIndex + 1) % pulseFrames.length;
-
-            NotificationManager manager =
-                    getSystemService(NotificationManager.class);
-
-            if (manager != null) {
-                manager.notify(
-                        NOTIFICATION_ID,
-                        buildProgressNotification(progressMessage)
-                );
-            }
-
-            mainHandler.postDelayed(this, 700);
+        if (cancelled || !isRunning) {
+            return;
         }
-    };
+
+        pulseFrameIndex =
+                (pulseFrameIndex + 1) % pulseFrames.length;
+
+        pulseExpanded = !pulseExpanded;
+
+        NotificationManager manager =
+                getSystemService(NotificationManager.class);
+
+        if (manager != null) {
+            manager.notify(
+                    NOTIFICATION_ID,
+                    buildProgressNotification(progressMessage)
+            );
+        }
+
+        mainHandler.postDelayed(this, 350);
+    }
+};
 
 
     // =====================================================
@@ -603,6 +605,27 @@ public class ManualCheckService extends Service {
                 R.drawable.notification_pulse_dot
         );
 
+        float pulseScale = pulseExpanded ? 1.35f : 0.75f;
+float pulseAlpha = pulseExpanded ? 1.0f : 0.45f;
+
+remoteViews.setFloat(
+        R.id.notification_pulse_dot,
+        "setScaleX",
+        pulseScale
+);
+
+remoteViews.setFloat(
+        R.id.notification_pulse_dot,
+        "setScaleY",
+        pulseScale
+);
+
+remoteViews.setFloat(
+        R.id.notification_pulse_dot,
+        "setAlpha",
+        pulseAlpha
+);
+        
         remoteViews.setViewVisibility(
                 R.id.notification_pulse_container,
                 View.VISIBLE
