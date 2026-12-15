@@ -81,13 +81,14 @@
                 android:scaleType="fitCenter"
                 android:contentDescription="@null" />
 
-            <View
-                android:id="@+id/notification_pulse_dot"
-                android:layout_width="6dp"
-                android:layout_height="6dp"
-                android:layout_gravity="center"
-                android:background="@drawable/notification_pulse_dot" />
-
+            <ImageView
+    android:id="@+id/notification_pulse_dot"
+    android:layout_width="6dp"
+    android:layout_height="6dp"
+    android:layout_gravity="center"
+    android:src="@drawable/notification_pulse_dot"
+    android:scaleType="fitCenter"
+    android:contentDescription="@null" />
         </FrameLayout>
 
         <!-- QUITTER -->
