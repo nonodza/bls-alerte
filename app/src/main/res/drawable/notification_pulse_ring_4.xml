@@ -1,8 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <inset xmlns:android="http://schemas.android.com/apk/res/android"
-    android:inset="1dp">
+    android:insetLeft="1dp"
+    android:insetTop="1dp"
+    android:insetRight="1dp"
+    android:insetBottom="1dp">
     <shape android:shape="oval">
         <solid android:color="@android:color/transparent"/>
-        <stroke android:width="2dp" android:color="#2035E6AA"/>
+        <stroke
+            android:width="2dp"
+            android:color="#2035E6AA"/>
     </shape>
 </inset>
