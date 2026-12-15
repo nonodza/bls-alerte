@@ -77,7 +77,7 @@
                 android:id="@+id/notification_pulse_ring"
                 android:layout_width="26dp"
                 android:layout_height="26dp"
-                android:src="@drawable/notification_pulse_ring"
+                android:src="@drawable/notification_pulse_ring_1"
                 android:scaleType="fitCenter"
                 android:contentDescription="@null" />
 
