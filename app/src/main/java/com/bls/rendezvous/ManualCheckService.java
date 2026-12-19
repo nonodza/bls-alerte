@@ -65,7 +65,7 @@ public class ManualCheckService extends Service {
     private Thread checkThread;
 
     private String progressMessage = "";
-
+    private long progressStartTime = 0L;
     private int pulseFrameIndex = 0;
 
     private boolean pulseExpanded = false;
@@ -373,7 +373,7 @@ public class ManualCheckService extends Service {
             );
 
             progressMessage = checkingMessage;
-
+            progressStartTime = System.currentTimeMillis();
             pulseFrameIndex = 0;
             pulseExpanded = false;
 
@@ -476,32 +476,46 @@ public class ManualCheckService extends Service {
                             + finalStatus
                             + " — "
                             + finalMessage;
+             
+mainHandler.post(() -> {
 
-            mainHandler.post(() -> {
-
-                if (cancelled) {
-                    mainHandler.removeCallbacks(pulseRunnable);
-                    isRunning = false;
-                    return;
-                }
-
-                mainHandler.removeCallbacks(pulseRunnable);
-
-                isRunning = false;
-
-                stopForeground(true);
-
-                showFinalNotification(notificationMessage);
-
-                checkThread = null;
-
-                stopSelfResult(startId);
-            });
-
-        });
-
-        checkThread.start();
+    if (cancelled) {
+        mainHandler.removeCallbacks(pulseRunnable);
+        isRunning = false;
+        return;
     }
+
+    long elapsed =
+            System.currentTimeMillis() - progressStartTime;
+
+    long remaining =
+            Math.max(0L, 2000L - elapsed);
+
+    mainHandler.postDelayed(() -> {
+
+        if (cancelled) {
+            mainHandler.removeCallbacks(pulseRunnable);
+            isRunning = false;
+            return;
+        }
+
+        mainHandler.removeCallbacks(pulseRunnable);
+
+        isRunning = false;
+
+        stopForeground(true);
+
+        showFinalNotification(notificationMessage);
+
+        checkThread = null;
+
+        stopSelfResult(startId);
+
+    }, remaining);
+
+});
+
+            
 
 
     // =====================================================
