@@ -13,8 +13,8 @@ import android.os.Build;
 import android.os.Handler;
 import android.os.IBinder;
 import android.os.Looper;
-import android.text.SpannableStringBuilder;
 import android.text.SpannableString;
+import android.text.SpannableStringBuilder;
 import android.text.Spanned;
 import android.text.style.ForegroundColorSpan;
 import android.view.View;
@@ -67,7 +67,9 @@ public class ManualCheckService extends Service {
     private String progressMessage = "";
 
     private int pulseFrameIndex = 0;
+
     private boolean pulseExpanded = false;
+
     private final int[] pulseFrames = {
             R.drawable.notification_pulse_ring_1,
             R.drawable.notification_pulse_ring_2,
@@ -75,32 +77,37 @@ public class ManualCheckService extends Service {
             R.drawable.notification_pulse_ring_4
     };
 
+    // =====================================================
+    // PULSE ANIMATION
+    // =====================================================
+
     private final Runnable pulseRunnable = new Runnable() {
-    @Override
-    public void run() {
 
-        if (cancelled || !isRunning) {
-            return;
+        @Override
+        public void run() {
+
+            if (cancelled || !isRunning) {
+                return;
+            }
+
+            pulseFrameIndex =
+                    (pulseFrameIndex + 1) % pulseFrames.length;
+
+            pulseExpanded = !pulseExpanded;
+
+            NotificationManager manager =
+                    getSystemService(NotificationManager.class);
+
+            if (manager != null) {
+                manager.notify(
+                        NOTIFICATION_ID,
+                        buildProgressNotification(progressMessage)
+                );
+            }
+
+            mainHandler.postDelayed(this, 250);
         }
-
-        pulseFrameIndex =
-                (pulseFrameIndex + 1) % pulseFrames.length;
-
-        pulseExpanded = !pulseExpanded;
-
-        NotificationManager manager =
-                getSystemService(NotificationManager.class);
-
-        if (manager != null) {
-            manager.notify(
-                    NOTIFICATION_ID,
-                    buildProgressNotification(progressMessage)
-            );
-        }
-
-        mainHandler.postDelayed(this, 350);
-    }
-};
+    };
 
 
     // =====================================================
@@ -264,7 +271,6 @@ public class ManualCheckService extends Service {
 
         String action = intent.getAction();
 
-
         // =================================================
         // DISMISS
         // =================================================
@@ -284,7 +290,6 @@ public class ManualCheckService extends Service {
 
             return START_NOT_STICKY;
         }
-
 
         // =================================================
         // CANCEL
@@ -319,7 +324,6 @@ public class ManualCheckService extends Service {
 
             return START_NOT_STICKY;
         }
-
 
         // =================================================
         // START
@@ -369,7 +373,9 @@ public class ManualCheckService extends Service {
             );
 
             progressMessage = checkingMessage;
+
             pulseFrameIndex = 0;
+            pulseExpanded = false;
 
             mainHandler.removeCallbacks(pulseRunnable);
 
@@ -378,12 +384,9 @@ public class ManualCheckService extends Service {
                     buildProgressNotification(progressMessage)
             );
 
-            mainHandler.postDelayed(pulseRunnable, 700);
+            mainHandler.postDelayed(pulseRunnable, 250);
 
-            startManualCheck(
-                    center,
-                    startId
-            );
+            startManualCheck(center, startId);
         }
 
         return START_NOT_STICKY;
@@ -482,10 +485,8 @@ public class ManualCheckService extends Service {
                     return;
                 }
 
-                // MANUAL CHECK HAS FINISHED
                 mainHandler.removeCallbacks(pulseRunnable);
 
-                // Keep manual mode locked until the user presses STOP CHECK.
                 isRunning = false;
 
                 stopForeground(true);
@@ -521,22 +522,13 @@ public class ManualCheckService extends Service {
                 );
 
         prefs.edit()
-                .putString(
-                        KEY_STATUS,
-                        status
-                )
+                .putString(KEY_STATUS, status)
                 .putString(
                         KEY_MESSAGE,
                         message == null ? "" : message
                 )
-                .putLong(
-                        KEY_DURATION,
-                        duration
-                )
-                .putBoolean(
-                        KEY_FINISHED,
-                        finished
-                )
+                .putLong(KEY_DURATION, duration)
+                .putBoolean(KEY_FINISHED, finished)
                 .apply();
     }
 
@@ -577,13 +569,11 @@ public class ManualCheckService extends Service {
                 "Visa Slot Tracker"
         );
 
-        // Progress description
         remoteViews.setTextViewText(
                 R.id.notification_description,
                 "Checking appointment portal"
         );
 
-        // ACTIVE appears only once during the progress notification.
         remoteViews.setTextViewText(
                 R.id.notification_active,
                 "ACTIVE"
@@ -594,38 +584,34 @@ public class ManualCheckService extends Service {
                 View.VISIBLE
         );
 
-        // Animated green pulse beside ACTIVE.
+        // Animated light rings
         remoteViews.setImageViewResource(
                 R.id.notification_pulse_ring,
                 pulseFrames[pulseFrameIndex]
         );
 
+        remoteViews.setViewVisibility(
+                R.id.notification_pulse_ring,
+                View.VISIBLE
+        );
+
+        // Small green center dot
         remoteViews.setImageViewResource(
                 R.id.notification_pulse_dot,
                 R.drawable.notification_pulse_dot
         );
 
-        float pulseScale = pulseExpanded ? 1.35f : 0.75f;
-float pulseAlpha = pulseExpanded ? 1.0f : 0.45f;
+        remoteViews.setInt(
+                R.id.notification_pulse_dot,
+                "setImageAlpha",
+                pulseExpanded ? 255 : 125
+        );
 
-remoteViews.setFloat(
-        R.id.notification_pulse_dot,
-        "setScaleX",
-        pulseScale
-);
+        remoteViews.setViewVisibility(
+                R.id.notification_pulse_dot,
+                View.VISIBLE
+        );
 
-remoteViews.setFloat(
-        R.id.notification_pulse_dot,
-        "setScaleY",
-        pulseScale
-);
-
-remoteViews.setFloat(
-        R.id.notification_pulse_dot,
-        "setAlpha",
-        pulseAlpha
-);
-        
         remoteViews.setViewVisibility(
                 R.id.notification_pulse_container,
                 View.VISIBLE
@@ -644,6 +630,7 @@ remoteViews.setFloat(
                         android.R.drawable.stat_notify_sync
                 )
                 .setCustomContentView(remoteViews)
+                .setCustomBigContentView(remoteViews)
                 .setCustomHeadsUpContentView(remoteViews)
                 .setContentTitle("Visa Slot Tracker")
                 .setContentText(message)
@@ -664,9 +651,7 @@ remoteViews.setFloat(
     // SHOW FINAL NOTIFICATION
     // =====================================================
 
-    private void showFinalNotification(
-            String message
-    ) {
+    private void showFinalNotification(String message) {
 
         NotificationManager manager =
                 getSystemService(NotificationManager.class);
@@ -682,33 +667,26 @@ remoteViews.setFloat(
                 );
 
         String status =
-                prefs.getString(
-                        KEY_STATUS,
-                        "UNKNOWN"
-                );
+                prefs.getString(KEY_STATUS, "UNKNOWN");
 
         String description;
 
         switch (status) {
 
             case "WEBSITE_OK":
-                description =
-                        "Appointment portal is reachable";
+                description = "Appointment portal is reachable";
                 break;
 
             case "NO_APPOINTMENT":
-                description =
-                        "No appointment was detected";
+                description = "No appointment was detected";
                 break;
 
             case "ACCESS_BLOCKED":
-                description =
-                        "Portal access is blocked";
+                description = "Portal access is blocked";
                 break;
 
             case "TOO_MANY_REQUESTS":
-                description =
-                        "Please wait before trying again";
+                description = "Please wait before trying again";
                 break;
 
             case "WEBSITE_UNAVAILABLE":
@@ -718,13 +696,11 @@ remoteViews.setFloat(
                 break;
 
             case "CONNECTION_ERROR":
-                description =
-                        "Check your internet connection";
+                description = "Check your internet connection";
                 break;
 
             case "ERROR":
-                description =
-                        "Appointment portal check failed";
+                description = "Appointment portal check failed";
                 break;
 
             default:
@@ -733,14 +709,12 @@ remoteViews.setFloat(
                 break;
         }
 
-        // CHECK TIME
         String checkTime =
                 new SimpleDateFormat(
                         "HH:mm:ss",
                         Locale.getDefault()
                 ).format(new Date());
 
-        // INFORMATION TEXT
         SpannableStringBuilder statusInfo =
                 new SpannableStringBuilder();
 
@@ -750,8 +724,7 @@ remoteViews.setFloat(
         int valueColor =
                 Color.rgb(0, 255, 255);
 
-        int start =
-                statusInfo.length();
+        int start = statusInfo.length();
 
         statusInfo.append("Last check: ");
 
@@ -773,7 +746,6 @@ remoteViews.setFloat(
                 Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
         );
 
-        // REMOTE VIEWS
         RemoteViews remoteViews =
                 new RemoteViews(
                         getPackageName(),
@@ -790,8 +762,7 @@ remoteViews.setFloat(
                 "Visa Slot Tracker"
         );
 
-        // Keep the final notification's original static status text.
-        // Hide the separate progress ACTIVE and animated pulse views.
+        // Hide progress animation in final notification
         remoteViews.setViewVisibility(
                 R.id.notification_active,
                 View.GONE
@@ -799,6 +770,11 @@ remoteViews.setFloat(
 
         remoteViews.setViewVisibility(
                 R.id.notification_pulse_container,
+                View.GONE
+        );
+
+        remoteViews.setViewVisibility(
+                R.id.notification_pulse_ring,
                 View.GONE
         );
 
@@ -846,7 +822,7 @@ remoteViews.setFloat(
                 statusInfo
         );
 
-        // OPEN SELECTED COUNTRY PORTAL
+        // Open selected country portal when notification is tapped
         String portalUrl =
                 MainActivity.getVisaPortalUrl(selectedCountry);
 
@@ -869,52 +845,22 @@ remoteViews.setFloat(
                                 | PendingIntent.FLAG_IMMUTABLE
                 );
 
-        // DISMISS INTENT
-        Intent dismissIntent =
-                new Intent(
-                        this,
-                        ManualCheckService.class
-                );
-
-        dismissIntent.setAction(ACTION_DISMISS);
-
-        PendingIntent dismissPendingIntent =
-                PendingIntent.getService(
-                        this,
-                        2011,
-                        dismissIntent,
-                        PendingIntent.FLAG_UPDATE_CURRENT
-                                | PendingIntent.FLAG_IMMUTABLE
-                );
-
-        // FINAL NOTIFICATION
         Notification notification =
-                new Notification.Builder(
-                        this,
-                        CHANNEL_ID
-                )
+                new Notification.Builder(this, CHANNEL_ID)
                         .setSmallIcon(
                                 android.R.drawable.stat_notify_sync
                         )
                         .setCustomContentView(remoteViews)
+                        .setCustomBigContentView(remoteViews)
                         .setCustomHeadsUpContentView(remoteViews)
                         .setContentTitle("Visa Slot Tracker")
                         .setContentText(
                                 description + " · " + getCountryDisplay()
                         )
                         .setContentIntent(openPendingIntent)
-                        .addAction(
-                                android.R.drawable.ic_menu_view,
-                                "Open Portal",
-                                openPendingIntent
-                        )
-                        .addAction(
-                                android.R.drawable.ic_menu_close_clear_cancel,
-                                "Dismiss",
-                                dismissPendingIntent
-                        )
                         .setAutoCancel(true)
                         .setOngoing(false)
+                        .setOnlyAlertOnce(true)
                         .setPriority(Notification.PRIORITY_HIGH)
                         .build();
 
