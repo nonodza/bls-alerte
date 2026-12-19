@@ -645,232 +645,226 @@ public class ManualCheckService extends Service {
 
         return builder.build();
     }
-
-
+    
     // =====================================================
     // SHOW FINAL NOTIFICATION
     // =====================================================
+    
+private void showFinalNotification(String message) {
 
-    private void showFinalNotification(String message) {
+    NotificationManager manager =
+            getSystemService(NotificationManager.class);
 
-        NotificationManager manager =
-                getSystemService(NotificationManager.class);
-
-        if (manager == null) {
-            return;
-        }
-
-        SharedPreferences prefs =
-                getSharedPreferences(
-                        PREFS_NAME,
-                        MODE_PRIVATE
-                );
-
-        String status =
-                prefs.getString(KEY_STATUS, "UNKNOWN");
-
-        String description;
-
-        switch (status) {
-
-            case "WEBSITE_OK":
-                description = "Appointment portal is reachable";
-                break;
-
-            case "NO_APPOINTMENT":
-                description = "No appointment was detected";
-                break;
-
-            case "ACCESS_BLOCKED":
-                description = "Portal access is blocked";
-                break;
-
-            case "TOO_MANY_REQUESTS":
-                description = "Please wait before trying again";
-                break;
-
-            case "WEBSITE_UNAVAILABLE":
-            case "SERVER_ERROR":
-                description =
-                        "Appointment portal is temporarily unavailable";
-                break;
-
-            case "CONNECTION_ERROR":
-                description = "Check your internet connection";
-                break;
-
-            case "ERROR":
-                description = "Appointment portal check failed";
-                break;
-
-            default:
-                description =
-                        "Your appointment portal check has finished";
-                break;
-        }
-
-        String checkTime =
-                new SimpleDateFormat(
-                        "HH:mm:ss",
-                        Locale.getDefault()
-                ).format(new Date());
-
-        SpannableStringBuilder statusInfo =
-                new SpannableStringBuilder();
-
-        int labelColor =
-                Color.rgb(220, 235, 255);
-
-        int valueColor =
-                Color.rgb(0, 255, 255);
-
-        int start = statusInfo.length();
-
-        statusInfo.append("Last check: ");
-
-        statusInfo.setSpan(
-                new ForegroundColorSpan(labelColor),
-                start,
-                statusInfo.length(),
-                Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
-        );
-
-        start = statusInfo.length();
-
-        statusInfo.append(checkTime);
-
-        statusInfo.setSpan(
-                new ForegroundColorSpan(valueColor),
-                start,
-                statusInfo.length(),
-                Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
-        );
-
-        RemoteViews remoteViews =
-                new RemoteViews(
-                        getPackageName(),
-                        R.layout.notification_manual_check
-                );
-
-        remoteViews.setImageViewResource(
-                R.id.notification_rv,
-                R.drawable.rv_premium_logo
-        );
-
-        remoteViews.setTextViewText(
-                R.id.notification_title,
-                "Visa Slot Tracker"
-        );
-
-        // Hide progress animation in final notification
-        remoteViews.setViewVisibility(
-                R.id.notification_active,
-                View.GONE
-        );
-
-        remoteViews.setViewVisibility(
-                R.id.notification_pulse_container,
-                View.GONE
-        );
-
-        remoteViews.setViewVisibility(
-                R.id.notification_pulse_ring,
-                View.GONE
-        );
-
-        String statusLine =
-                description
-                        + "  ● ACTIVE  ·  "
-                        + getCountryDisplay();
-
-        SpannableString statusText =
-                new SpannableString(statusLine);
-
-        int dotStart = statusLine.indexOf("●");
-
-        if (dotStart >= 0) {
-            statusText.setSpan(
-                    new ForegroundColorSpan(
-                            Color.rgb(53, 230, 170)
-                    ),
-                    dotStart,
-                    dotStart + 1,
-                    Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
-            );
-        }
-
-        int activeStart = statusLine.indexOf("ACTIVE");
-
-        if (activeStart >= 0) {
-            statusText.setSpan(
-                    new ForegroundColorSpan(
-                            Color.rgb(53, 208, 127)
-                    ),
-                    activeStart,
-                    activeStart + "ACTIVE".length(),
-                    Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
-            );
-        }
-
-        remoteViews.setTextViewText(
-                R.id.notification_description,
-                statusText
-        );
-
-        remoteViews.setTextViewText(
-                R.id.notification_info,
-                statusInfo
-        );
-
-        // Open selected country portal when notification is tapped
-        String portalUrl =
-                MainActivity.getVisaPortalUrl(selectedCountry);
-
-        if (portalUrl == null || portalUrl.trim().isEmpty()) {
-            portalUrl = "https://www.google.com";
-        }
-
-        Intent openIntent =
-                new Intent(
-                        Intent.ACTION_VIEW,
-                        Uri.parse(portalUrl)
-                );
-
-        PendingIntent openPendingIntent =
-                PendingIntent.getActivity(
-                        this,
-                        2010,
-                        openIntent,
-                        PendingIntent.FLAG_UPDATE_CURRENT
-                                | PendingIntent.FLAG_IMMUTABLE
-                );
-
-        Notification notification =
-                new Notification.Builder(this, CHANNEL_ID)
-                        .setSmallIcon(
-                                android.R.drawable.stat_notify_sync
-                        )
-                        .setCustomContentView(remoteViews)
-                        .setCustomBigContentView(remoteViews)
-                        .setCustomHeadsUpContentView(remoteViews)
-                        .setContentTitle("Visa Slot Tracker")
-                        .setContentText(
-                                description + " · " + getCountryDisplay()
-                        )
-                        .setContentIntent(openPendingIntent)
-                        .setAutoCancel(true)
-                        .setOngoing(false)
-                        .setOnlyAlertOnce(true)
-                        .setPriority(Notification.PRIORITY_HIGH)
-                        .build();
-
-        manager.notify(
-                NOTIFICATION_ID,
-                notification
-        );
+    if (manager == null) {
+        return;
     }
 
+    SharedPreferences prefs =
+            getSharedPreferences(
+                    PREFS_NAME,
+                    MODE_PRIVATE
+            );
 
+    String status =
+            prefs.getString(KEY_STATUS, "UNKNOWN");
+
+    String description;
+
+    switch (status) {
+
+        case "WEBSITE_OK":
+            description = "Appointment portal is reachable";
+            break;
+
+        case "NO_APPOINTMENT":
+            description = "No appointment was detected";
+            break;
+
+        case "ACCESS_BLOCKED":
+            description = "Portal access is blocked";
+            break;
+
+        case "TOO_MANY_REQUESTS":
+            description = "Please wait before trying again";
+            break;
+
+        case "WEBSITE_UNAVAILABLE":
+        case "SERVER_ERROR":
+            description =
+                    "Appointment portal is temporarily unavailable";
+            break;
+
+        case "CONNECTION_ERROR":
+            description = "Check your internet connection";
+            break;
+
+        case "ERROR":
+            description = "Appointment portal check failed";
+            break;
+
+        default:
+            description =
+                    "Your appointment portal check has finished";
+            break;
+    }
+
+    String checkTime =
+            new SimpleDateFormat(
+                    "HH:mm:ss",
+                    Locale.getDefault()
+            ).format(new Date());
+
+    SpannableStringBuilder statusInfo =
+            new SpannableStringBuilder();
+
+    int labelColor =
+            Color.rgb(220, 235, 255);
+
+    int valueColor =
+            Color.rgb(0, 255, 255);
+
+    int start = statusInfo.length();
+
+    statusInfo.append("Last check: ");
+
+    statusInfo.setSpan(
+            new ForegroundColorSpan(labelColor),
+            start,
+            statusInfo.length(),
+            Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
+    );
+
+    start = statusInfo.length();
+
+    statusInfo.append(checkTime);
+
+    statusInfo.setSpan(
+            new ForegroundColorSpan(valueColor),
+            start,
+            statusInfo.length(),
+            Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
+    );
+
+    RemoteViews remoteViews =
+            new RemoteViews(
+                    getPackageName(),
+                    R.layout.notification_manual_check
+            );
+
+    remoteViews.setImageViewResource(
+            R.id.notification_rv,
+            R.drawable.rv_premium_logo
+    );
+
+    remoteViews.setTextViewText(
+            R.id.notification_title,
+            "Visa Slot Tracker"
+    );
+
+    // Final description
+    remoteViews.setTextViewText(
+            R.id.notification_description,
+            description
+    );
+
+    // Keep ACTIVE visible
+    remoteViews.setTextViewText(
+            R.id.notification_active,
+            "ACTIVE"
+    );
+
+    remoteViews.setViewVisibility(
+            R.id.notification_active,
+            View.VISIBLE
+    );
+
+    // Stop animation and show static glowing rings
+    remoteViews.setImageViewResource(
+            R.id.notification_pulse_ring,
+            R.drawable.notification_pulse_ring_2
+    );
+
+    remoteViews.setViewVisibility(
+            R.id.notification_pulse_ring,
+            View.VISIBLE
+    );
+
+    // Small green center dot
+    remoteViews.setImageViewResource(
+            R.id.notification_pulse_dot,
+            R.drawable.notification_pulse_dot
+    );
+
+    remoteViews.setInt(
+            R.id.notification_pulse_dot,
+            "setImageAlpha",
+            255
+    );
+
+    remoteViews.setViewVisibility(
+            R.id.notification_pulse_dot,
+            View.VISIBLE
+    );
+
+    remoteViews.setViewVisibility(
+            R.id.notification_pulse_container,
+            View.VISIBLE
+    );
+
+    remoteViews.setTextViewText(
+            R.id.notification_info,
+            statusInfo
+    );
+
+    // Open selected country portal when notification is tapped
+    String portalUrl =
+            MainActivity.getVisaPortalUrl(selectedCountry);
+
+    if (portalUrl == null || portalUrl.trim().isEmpty()) {
+        portalUrl = "https://www.google.com";
+    }
+
+    Intent openIntent =
+            new Intent(
+                    Intent.ACTION_VIEW,
+                    Uri.parse(portalUrl)
+            );
+
+    PendingIntent openPendingIntent =
+            PendingIntent.getActivity(
+                    this,
+                    2010,
+                    openIntent,
+                    PendingIntent.FLAG_UPDATE_CURRENT
+                            | PendingIntent.FLAG_IMMUTABLE
+            );
+
+    Notification notification =
+            new Notification.Builder(this, CHANNEL_ID)
+                    .setSmallIcon(
+                            android.R.drawable.stat_notify_sync
+                    )
+                    .setCustomContentView(remoteViews)
+                    .setCustomBigContentView(remoteViews)
+                    .setCustomHeadsUpContentView(remoteViews)
+                    .setContentTitle("Visa Slot Tracker")
+                    .setContentText(
+                            description + " · " + getCountryDisplay()
+                    )
+                    .setContentIntent(openPendingIntent)
+                    .setAutoCancel(true)
+                    .setOngoing(false)
+                    .setOnlyAlertOnce(true)
+                    .setPriority(Notification.PRIORITY_HIGH)
+                    .build();
+
+    manager.notify(
+            NOTIFICATION_ID,
+            notification
+    );
+}
+
+    
     // =====================================================
     // NOTIFICATION CHANNEL
     // =====================================================
