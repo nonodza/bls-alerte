@@ -392,129 +392,132 @@ public class ManualCheckService extends Service {
         return START_NOT_STICKY;
     }
 
-
-    // =====================================================
+   // =====================================================
     // START MANUAL CHECK
     // =====================================================
+   
+private void startManualCheck(
+        String center,
+        int startId
+) {
 
-    private void startManualCheck(
-            String center,
-            int startId
-    ) {
+    final String selectedCenter = center;
 
-        final String selectedCenter = center;
+    checkThread = new Thread(() -> {
 
-        checkThread = new Thread(() -> {
+        long startTime =
+                System.currentTimeMillis();
 
-            long startTime =
-                    System.currentTimeMillis();
+        String finalStatus;
+        String finalMessage;
+        long duration;
 
-            String finalStatus;
-            String finalMessage;
+        try {
 
-            long duration;
+            BLSMonitor monitor =
+                    new BLSMonitor();
 
-            try {
+            BLSMonitor.Result result =
+                    monitor.check(selectedCenter);
 
-                BLSMonitor monitor =
-                        new BLSMonitor();
-
-                BLSMonitor.Result result =
-                        monitor.check(selectedCenter);
-
-                duration =
-                        System.currentTimeMillis()
-                                - startTime;
-
-                if (cancelled ||
-                        Thread.currentThread().isInterrupted()) {
-                    return;
-                }
-
-                finalStatus =
-                        result.getStatus().name();
-
-                finalMessage =
-                        result.getMessage();
-
-                if (finalMessage == null ||
-                        finalMessage.trim().isEmpty()) {
-                    finalMessage = "Check finished.";
-                }
-
-            } catch (Exception e) {
-
-                if (cancelled ||
-                        Thread.currentThread().isInterrupted()) {
-                    return;
-                }
-
-                duration =
-                        System.currentTimeMillis()
-                                - startTime;
-
-                finalStatus = "ERROR";
-
-                finalMessage =
-                        "Appointment portal check failed. Please try again.";
-            }
+            duration =
+                    System.currentTimeMillis()
+                            - startTime;
 
             if (cancelled ||
                     Thread.currentThread().isInterrupted()) {
                 return;
             }
 
-            saveResult(
-                    finalStatus,
-                    finalMessage,
-                    duration,
-                    true
-            );
+            finalStatus =
+                    result.getStatus().name();
 
-            final String notificationMessage =
-                    "Result: "
-                            + finalStatus
-                            + " — "
-                            + finalMessage;
-             
-mainHandler.post(() -> {
+            finalMessage =
+                    result.getMessage();
 
-    if (cancelled) {
-        mainHandler.removeCallbacks(pulseRunnable);
-        isRunning = false;
-        return;
-    }
+            if (finalMessage == null ||
+                    finalMessage.trim().isEmpty()) {
+                finalMessage = "Check finished.";
+            }
 
-    long elapsed =
-            System.currentTimeMillis() - progressStartTime;
+        } catch (Exception e) {
 
-    long remaining =
-            Math.max(0L, 2000L - elapsed);
+            if (cancelled ||
+                    Thread.currentThread().isInterrupted()) {
+                return;
+            }
 
-    mainHandler.postDelayed(() -> {
+            duration =
+                    System.currentTimeMillis()
+                            - startTime;
 
-        if (cancelled) {
-            mainHandler.removeCallbacks(pulseRunnable);
-            isRunning = false;
+            finalStatus = "ERROR";
+
+            finalMessage =
+                    "Appointment portal check failed. Please try again.";
+        }
+
+        if (cancelled ||
+                Thread.currentThread().isInterrupted()) {
             return;
         }
 
-        mainHandler.removeCallbacks(pulseRunnable);
+        saveResult(
+                finalStatus,
+                finalMessage,
+                duration,
+                true
+        );
 
-        isRunning = false;
+        final String notificationMessage =
+                "Result: "
+                        + finalStatus
+                        + " — "
+                        + finalMessage;
 
-        stopForeground(true);
+        mainHandler.post(() -> {
 
-        showFinalNotification(notificationMessage);
+            if (cancelled) {
+                mainHandler.removeCallbacks(pulseRunnable);
+                isRunning = false;
+                return;
+            }
 
-        checkThread = null;
+            long elapsed =
+                    System.currentTimeMillis() - progressStartTime;
 
-        stopSelfResult(startId);
+            long remaining =
+                    Math.max(0L, 2000L - elapsed);
 
-    }, remaining);
+            mainHandler.postDelayed(() -> {
 
-});
-}        
+                if (cancelled) {
+                    mainHandler.removeCallbacks(pulseRunnable);
+                    isRunning = false;
+                    return;
+                }
+
+                mainHandler.removeCallbacks(pulseRunnable);
+
+                isRunning = false;
+
+                stopForeground(true);
+
+                showFinalNotification(notificationMessage);
+
+                checkThread = null;
+
+                stopSelfResult(startId);
+
+            }, remaining);
+
+        });
+
+    });
+
+    checkThread.start();
+}
+      
 
     // =====================================================
     // SAVE RESULT
