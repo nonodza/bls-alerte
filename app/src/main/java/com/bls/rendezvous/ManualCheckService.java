@@ -595,11 +595,10 @@ public class ManualCheckService extends Service {
                         .putBoolean(KEY_START_BLOCKED, false)
                         .apply();
 
-                stopForeground(true);
+                // Keep the ACTIVE notification visible.
+// Do not remove the foreground notification here.
 
-                checkThread = null;
-
-                stopSelfResult(startId);
+checkThread = null;
             });
 
         });
