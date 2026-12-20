@@ -597,15 +597,14 @@ mainHandler.post(() -> {
             .putBoolean(KEY_START_BLOCKED, true)
             .apply();
 
-    // Do not stop pulseRunnable.
-    // Do not stop foreground service.
-    // Keep ACTIVE notification visible.
-
-    checkThread = null;
+        checkThread = null;
 });
-        }).start();
 
-    }
+});
+
+checkThread.start();
+
+}
             
     // =====================================================
     // SAVE RESULT
