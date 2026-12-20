@@ -35,7 +35,11 @@
 
         </activity>
 
-                <service
+        <activity
+            android:name=".DemoAppointmentMonitor"
+            android:exported="false" />
+
+        <service
             android:name=".AppointmentMonitoringService"
             android:exported="false"
             android:foregroundServiceType="dataSync" />
@@ -44,6 +48,7 @@
             android:name=".ManualCheckService"
             android:exported="false"
             android:foregroundServiceType="dataSync" />
+
     </application>
 
 </manifest>
