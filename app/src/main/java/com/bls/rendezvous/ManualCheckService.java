@@ -52,8 +52,8 @@ public class ManualCheckService extends Service {
 
     private static final int NOTIFICATION_ID = 2001;
 
-    // Minimum time before showing final notification
-    private static final long MIN_PROGRESS_TIME = 15000L;
+    // Five-second countdown before the real check starts
+    private static final long COUNTDOWN_TIME = 5000L;
 
     private final Handler mainHandler =
             new Handler(Looper.getMainLooper());
@@ -75,6 +75,10 @@ public class ManualCheckService extends Service {
     private boolean pulseExpanded = false;
 
     private boolean pulseStarted = false;
+
+    private boolean checkStarted = false;
+
+    private int currentStartId = 0;
 
     private final int[] pulseFrames = {
             R.drawable.notification_pulse_ring_1,
@@ -119,7 +123,7 @@ public class ManualCheckService extends Service {
 
 
     // =====================================================
-    // PROGRESS TIMER
+    // COUNTDOWN TIMER
     // =====================================================
 
     private final Runnable progressTickerRunnable = new Runnable() {
@@ -127,19 +131,18 @@ public class ManualCheckService extends Service {
         @Override
         public void run() {
 
-            if (cancelled || !isRunning) {
+            if (cancelled || !isRunning || checkStarted) {
                 return;
             }
 
             long elapsed =
                     System.currentTimeMillis() - progressStartTime;
 
-            // Start pulse only after 15 seconds
-            if (elapsed >= MIN_PROGRESS_TIME && !pulseStarted) {
+            if (elapsed >= COUNTDOWN_TIME) {
 
-                pulseStarted = true;
+                startRealCheck();
 
-                mainHandler.post(pulseRunnable);
+                return;
             }
 
             NotificationManager manager =
@@ -339,6 +342,7 @@ public class ManualCheckService extends Service {
                 manager.cancel(NOTIFICATION_ID);
             }
 
+            stopForeground(true);
             stopSelf(startId);
 
             return START_NOT_STICKY;
@@ -387,12 +391,14 @@ public class ManualCheckService extends Service {
 
         if (ACTION_START.equals(action)) {
 
-            if (checkThread != null &&
-                    checkThread.isAlive()) {
+            if (isRunning) {
                 return START_NOT_STICKY;
             }
 
             isRunning = true;
+            cancelled = false;
+            checkStarted = false;
+            currentStartId = startId;
 
             String center =
                     intent.getStringExtra("center");
@@ -409,8 +415,6 @@ public class ManualCheckService extends Service {
                     selectedCountry.trim().isEmpty()) {
                 selectedCountry = "Unknown country";
             }
-
-            cancelled = false;
 
             String checkingMessage =
                     "Checking appointment portal · "
@@ -445,17 +449,52 @@ public class ManualCheckService extends Service {
                     buildProgressNotification(progressMessage)
             );
 
-            // Start elapsed-time counter
-            // Pulse will begin after 15 seconds
-            mainHandler.postDelayed(
-                    progressTickerRunnable,
-                    1000
-            );
+            // Start countdown immediately
+            mainHandler.post(progressTickerRunnable);
 
-            startManualCheck(center, startId);
+            // Save selected center for the delayed check
+            selectedCenter = center;
         }
 
         return START_NOT_STICKY;
+    }
+
+
+    private String selectedCenter = "Algiers";
+
+
+    // =====================================================
+    // START REAL CHECK AFTER COUNTDOWN
+    // =====================================================
+
+    private void startRealCheck() {
+
+        if (cancelled || !isRunning || checkStarted) {
+            return;
+        }
+
+        checkStarted = true;
+
+        mainHandler.removeCallbacks(progressTickerRunnable);
+
+        // Hide countdown and show ACTIVE with pulse
+        pulseStarted = true;
+
+        NotificationManager manager =
+                getSystemService(NotificationManager.class);
+
+        if (manager != null) {
+
+            manager.notify(
+                    NOTIFICATION_ID,
+                    buildProgressNotification(progressMessage)
+            );
+        }
+
+        mainHandler.removeCallbacks(pulseRunnable);
+        mainHandler.post(pulseRunnable);
+
+        startManualCheck(selectedCenter, currentStartId);
     }
 
 
@@ -468,7 +507,7 @@ public class ManualCheckService extends Service {
             int startId
     ) {
 
-        final String selectedCenter = center;
+        final String selectedCenterValue = center;
 
         checkThread = new Thread(() -> {
 
@@ -485,7 +524,7 @@ public class ManualCheckService extends Service {
                         new BLSMonitor();
 
                 BLSMonitor.Result result =
-                        monitor.check(selectedCenter);
+                        monitor.check(selectedCenterValue);
 
                 duration =
                         System.currentTimeMillis()
@@ -536,58 +575,31 @@ public class ManualCheckService extends Service {
                     true
             );
 
-            final String notificationMessage =
-                    "Result: "
-                            + finalStatus
-                            + " — "
-                            + finalMessage;
+            // No final notification for now.
+            // The final notification will be enabled
+            // after the real checking system is completed.
 
             mainHandler.post(() -> {
 
                 if (cancelled) {
-
-                    mainHandler.removeCallbacks(pulseRunnable);
-                    mainHandler.removeCallbacks(progressTickerRunnable);
-
-                    isRunning = false;
                     return;
                 }
 
-                long elapsed =
-                        System.currentTimeMillis() - progressStartTime;
+                mainHandler.removeCallbacks(pulseRunnable);
+                mainHandler.removeCallbacks(progressTickerRunnable);
 
-                long remaining =
-                        Math.max(
-                                0L,
-                                MIN_PROGRESS_TIME - elapsed
-                        );
+                isRunning = false;
 
-                mainHandler.postDelayed(() -> {
+                getSharedPreferences(PREFS_NAME, MODE_PRIVATE)
+                        .edit()
+                        .putBoolean(KEY_START_BLOCKED, false)
+                        .apply();
 
-                    if (cancelled) {
+                stopForeground(true);
 
-                        mainHandler.removeCallbacks(pulseRunnable);
-                        mainHandler.removeCallbacks(progressTickerRunnable);
+                checkThread = null;
 
-                        isRunning = false;
-                        return;
-                    }
-
-                    mainHandler.removeCallbacks(pulseRunnable);
-                    mainHandler.removeCallbacks(progressTickerRunnable);
-
-                    isRunning = false;
-
-                    stopForeground(true);
-
-                    showFinalNotification(notificationMessage);
-
-                    checkThread = null;
-
-                    stopSelfResult(startId);
-
-                }, remaining);
-
+                stopSelfResult(startId);
             });
 
         });
@@ -666,41 +678,51 @@ public class ManualCheckService extends Service {
                 "Checking appointment portal"
         );
 
-        // Elapsed time counter
-        long elapsed =
-                Math.max(
-                        0L,
-                        System.currentTimeMillis() - progressStartTime
-                );
+        // Countdown: 5s, 4s, 3s, 2s, 1s
+        if (!pulseStarted) {
 
-        long totalSeconds = elapsed / 1000L;
+            long elapsed =
+                    Math.max(
+                            0L,
+                            System.currentTimeMillis() - progressStartTime
+                    );
 
-        long minutes = totalSeconds / 60L;
-        long seconds = totalSeconds % 60L;
+            long remainingMillis =
+                    Math.max(0L, COUNTDOWN_TIME - elapsed);
 
-        String timerText =
-                String.format(
-                        Locale.getDefault(),
-                        "%02d:%02d",
-                        minutes,
-                        seconds
-                );
+            long remainingSeconds =
+                    (remainingMillis + 999L) / 1000L;
 
-        remoteViews.setTextViewText(
-                R.id.notification_active,
-                timerText
-        );
+            String timerText =
+                    remainingSeconds + "s";
 
-        remoteViews.setViewVisibility(
-                R.id.notification_active,
-                View.VISIBLE
-        );
+            remoteViews.setTextViewText(
+                    R.id.notification_active,
+                    timerText
+            );
 
-        // Pulse appears only after 15 seconds
-        boolean showPulse =
-                elapsed >= MIN_PROGRESS_TIME;
+            remoteViews.setViewVisibility(
+                    R.id.notification_active,
+                    View.VISIBLE
+            );
 
-        // Animated light rings
+        } else {
+
+            // Countdown disappears; ACTIVE appears
+            remoteViews.setTextViewText(
+                    R.id.notification_active,
+                    "ACTIVE"
+            );
+
+            remoteViews.setViewVisibility(
+                    R.id.notification_active,
+                    View.VISIBLE
+            );
+        }
+
+        // Pulse appears only after countdown finishes
+        boolean showPulse = pulseStarted;
+
         if (showPulse) {
 
             remoteViews.setImageViewResource(
@@ -713,7 +735,6 @@ public class ManualCheckService extends Service {
                     View.VISIBLE
             );
 
-            // Small green center dot
             remoteViews.setImageViewResource(
                     R.id.notification_pulse_dot,
                     R.drawable.notification_pulse_dot
@@ -785,6 +806,7 @@ public class ManualCheckService extends Service {
 
     // =====================================================
     // SHOW FINAL NOTIFICATION
+    // Kept for future use - currently not called
     // =====================================================
 
     private void showFinalNotification(String message) {
@@ -903,7 +925,6 @@ public class ManualCheckService extends Service {
                 description
         );
 
-        // Keep final ACTIVE label
         remoteViews.setTextViewText(
                 R.id.notification_active,
                 "ACTIVE"
@@ -914,7 +935,6 @@ public class ManualCheckService extends Service {
                 View.VISIBLE
         );
 
-        // Static glowing ring
         remoteViews.setImageViewResource(
                 R.id.notification_pulse_ring,
                 R.drawable.notification_pulse_ring_2
@@ -925,7 +945,6 @@ public class ManualCheckService extends Service {
                 View.VISIBLE
         );
 
-        // Static green center dot
         remoteViews.setImageViewResource(
                 R.id.notification_pulse_dot,
                 R.drawable.notification_pulse_dot
@@ -952,7 +971,6 @@ public class ManualCheckService extends Service {
                 statusInfo
         );
 
-        // Open selected country portal when tapped
         String portalUrl =
                 MainActivity.getVisaPortalUrl(selectedCountry);
 
@@ -1065,6 +1083,10 @@ public class ManualCheckService extends Service {
                     true
             );
         }
+
+        prefs.edit()
+                .putBoolean(KEY_START_BLOCKED, false)
+                .apply();
 
         isRunning = false;
 
