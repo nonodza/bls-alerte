@@ -13,7 +13,6 @@ import android.os.Build;
 import android.os.Handler;
 import android.os.IBinder;
 import android.os.Looper;
-import android.text.SpannableString;
 import android.text.SpannableStringBuilder;
 import android.text.Spanned;
 import android.text.style.ForegroundColorSpan;
@@ -53,6 +52,9 @@ public class ManualCheckService extends Service {
 
     private static final int NOTIFICATION_ID = 2001;
 
+    // Minimum time before showing final notification
+    private static final long MIN_PROGRESS_TIME = 15000L;
+
     private final Handler mainHandler =
             new Handler(Looper.getMainLooper());
 
@@ -65,10 +67,14 @@ public class ManualCheckService extends Service {
     private Thread checkThread;
 
     private String progressMessage = "";
+
     private long progressStartTime = 0L;
+
     private int pulseFrameIndex = 0;
 
     private boolean pulseExpanded = false;
+
+    private boolean pulseStarted = false;
 
     private final int[] pulseFrames = {
             R.drawable.notification_pulse_ring_1,
@@ -76,6 +82,7 @@ public class ManualCheckService extends Service {
             R.drawable.notification_pulse_ring_3,
             R.drawable.notification_pulse_ring_4
     };
+
 
     // =====================================================
     // PULSE ANIMATION
@@ -86,7 +93,7 @@ public class ManualCheckService extends Service {
         @Override
         public void run() {
 
-            if (cancelled || !isRunning) {
+            if (cancelled || !isRunning || !pulseStarted) {
                 return;
             }
 
@@ -99,6 +106,7 @@ public class ManualCheckService extends Service {
                     getSystemService(NotificationManager.class);
 
             if (manager != null) {
+
                 manager.notify(
                         NOTIFICATION_ID,
                         buildProgressNotification(progressMessage)
@@ -106,6 +114,46 @@ public class ManualCheckService extends Service {
             }
 
             mainHandler.postDelayed(this, 250);
+        }
+    };
+
+
+    // =====================================================
+    // PROGRESS TIMER
+    // =====================================================
+
+    private final Runnable progressTickerRunnable = new Runnable() {
+
+        @Override
+        public void run() {
+
+            if (cancelled || !isRunning) {
+                return;
+            }
+
+            long elapsed =
+                    System.currentTimeMillis() - progressStartTime;
+
+            // Start pulse only after 15 seconds
+            if (elapsed >= MIN_PROGRESS_TIME && !pulseStarted) {
+
+                pulseStarted = true;
+
+                mainHandler.post(pulseRunnable);
+            }
+
+            NotificationManager manager =
+                    getSystemService(NotificationManager.class);
+
+            if (manager != null) {
+
+                manager.notify(
+                        NOTIFICATION_ID,
+                        buildProgressNotification(progressMessage)
+                );
+            }
+
+            mainHandler.postDelayed(this, 1000);
         }
     };
 
@@ -271,13 +319,18 @@ public class ManualCheckService extends Service {
 
         String action = intent.getAction();
 
+
         // =================================================
         // DISMISS
         // =================================================
 
         if (ACTION_DISMISS.equals(action)) {
 
+            cancelled = true;
+            isRunning = false;
+
             mainHandler.removeCallbacks(pulseRunnable);
+            mainHandler.removeCallbacks(progressTickerRunnable);
 
             NotificationManager manager =
                     getSystemService(NotificationManager.class);
@@ -291,6 +344,7 @@ public class ManualCheckService extends Service {
             return START_NOT_STICKY;
         }
 
+
         // =================================================
         // CANCEL
         // =================================================
@@ -301,6 +355,7 @@ public class ManualCheckService extends Service {
             isRunning = false;
 
             mainHandler.removeCallbacks(pulseRunnable);
+            mainHandler.removeCallbacks(progressTickerRunnable);
 
             getSharedPreferences(PREFS_NAME, MODE_PRIVATE)
                     .edit()
@@ -324,6 +379,7 @@ public class ManualCheckService extends Service {
 
             return START_NOT_STICKY;
         }
+
 
         // =================================================
         // START
@@ -373,18 +429,28 @@ public class ManualCheckService extends Service {
             );
 
             progressMessage = checkingMessage;
-            progressStartTime = System.currentTimeMillis();
+
+            progressStartTime =
+                    System.currentTimeMillis();
+
             pulseFrameIndex = 0;
             pulseExpanded = false;
+            pulseStarted = false;
 
             mainHandler.removeCallbacks(pulseRunnable);
+            mainHandler.removeCallbacks(progressTickerRunnable);
 
             startForeground(
                     NOTIFICATION_ID,
                     buildProgressNotification(progressMessage)
             );
 
-            mainHandler.postDelayed(pulseRunnable, 250);
+            // Start elapsed-time counter
+            // Pulse will begin after 15 seconds
+            mainHandler.postDelayed(
+                    progressTickerRunnable,
+                    1000
+            );
 
             startManualCheck(center, startId);
         }
@@ -392,132 +458,143 @@ public class ManualCheckService extends Service {
         return START_NOT_STICKY;
     }
 
-   // =====================================================
+
+    // =====================================================
     // START MANUAL CHECK
     // =====================================================
-   
-private void startManualCheck(
-        String center,
-        int startId
-) {
 
-    final String selectedCenter = center;
+    private void startManualCheck(
+            String center,
+            int startId
+    ) {
 
-    checkThread = new Thread(() -> {
+        final String selectedCenter = center;
 
-        long startTime =
-                System.currentTimeMillis();
+        checkThread = new Thread(() -> {
 
-        String finalStatus;
-        String finalMessage;
-        long duration;
+            long startTime =
+                    System.currentTimeMillis();
 
-        try {
+            String finalStatus;
+            String finalMessage;
+            long duration;
 
-            BLSMonitor monitor =
-                    new BLSMonitor();
+            try {
 
-            BLSMonitor.Result result =
-                    monitor.check(selectedCenter);
+                BLSMonitor monitor =
+                        new BLSMonitor();
 
-            duration =
-                    System.currentTimeMillis()
-                            - startTime;
+                BLSMonitor.Result result =
+                        monitor.check(selectedCenter);
+
+                duration =
+                        System.currentTimeMillis()
+                                - startTime;
+
+                if (cancelled ||
+                        Thread.currentThread().isInterrupted()) {
+                    return;
+                }
+
+                finalStatus =
+                        result.getStatus().name();
+
+                finalMessage =
+                        result.getMessage();
+
+                if (finalMessage == null ||
+                        finalMessage.trim().isEmpty()) {
+                    finalMessage = "Check finished.";
+                }
+
+            } catch (Exception e) {
+
+                if (cancelled ||
+                        Thread.currentThread().isInterrupted()) {
+                    return;
+                }
+
+                duration =
+                        System.currentTimeMillis()
+                                - startTime;
+
+                finalStatus = "ERROR";
+
+                finalMessage =
+                        "Appointment portal check failed. Please try again.";
+            }
 
             if (cancelled ||
                     Thread.currentThread().isInterrupted()) {
                 return;
             }
 
-            finalStatus =
-                    result.getStatus().name();
+            saveResult(
+                    finalStatus,
+                    finalMessage,
+                    duration,
+                    true
+            );
 
-            finalMessage =
-                    result.getMessage();
+            final String notificationMessage =
+                    "Result: "
+                            + finalStatus
+                            + " — "
+                            + finalMessage;
 
-            if (finalMessage == null ||
-                    finalMessage.trim().isEmpty()) {
-                finalMessage = "Check finished.";
-            }
-
-        } catch (Exception e) {
-
-            if (cancelled ||
-                    Thread.currentThread().isInterrupted()) {
-                return;
-            }
-
-            duration =
-                    System.currentTimeMillis()
-                            - startTime;
-
-            finalStatus = "ERROR";
-
-            finalMessage =
-                    "Appointment portal check failed. Please try again.";
-        }
-
-        if (cancelled ||
-                Thread.currentThread().isInterrupted()) {
-            return;
-        }
-
-        saveResult(
-                finalStatus,
-                finalMessage,
-                duration,
-                true
-        );
-
-        final String notificationMessage =
-                "Result: "
-                        + finalStatus
-                        + " — "
-                        + finalMessage;
-
-        mainHandler.post(() -> {
-
-            if (cancelled) {
-                mainHandler.removeCallbacks(pulseRunnable);
-                isRunning = false;
-                return;
-            }
-
-            long elapsed =
-                    System.currentTimeMillis() - progressStartTime;
-
-            long remaining =
-                    Math.max(0L, 2000L - elapsed);
-
-            mainHandler.postDelayed(() -> {
+            mainHandler.post(() -> {
 
                 if (cancelled) {
+
                     mainHandler.removeCallbacks(pulseRunnable);
+                    mainHandler.removeCallbacks(progressTickerRunnable);
+
                     isRunning = false;
                     return;
                 }
 
-                mainHandler.removeCallbacks(pulseRunnable);
+                long elapsed =
+                        System.currentTimeMillis() - progressStartTime;
 
-                isRunning = false;
+                long remaining =
+                        Math.max(
+                                0L,
+                                MIN_PROGRESS_TIME - elapsed
+                        );
 
-                stopForeground(true);
+                mainHandler.postDelayed(() -> {
 
-                showFinalNotification(notificationMessage);
+                    if (cancelled) {
 
-                checkThread = null;
+                        mainHandler.removeCallbacks(pulseRunnable);
+                        mainHandler.removeCallbacks(progressTickerRunnable);
 
-                stopSelfResult(startId);
+                        isRunning = false;
+                        return;
+                    }
 
-            }, remaining);
+                    mainHandler.removeCallbacks(pulseRunnable);
+                    mainHandler.removeCallbacks(progressTickerRunnable);
+
+                    isRunning = false;
+
+                    stopForeground(true);
+
+                    showFinalNotification(notificationMessage);
+
+                    checkThread = null;
+
+                    stopSelfResult(startId);
+
+                }, remaining);
+
+            });
 
         });
 
-    });
+        checkThread.start();
+    }
 
-    checkThread.start();
-}
-      
 
     // =====================================================
     // SAVE RESULT
@@ -589,9 +666,29 @@ private void startManualCheck(
                 "Checking appointment portal"
         );
 
+        // Elapsed time counter
+        long elapsed =
+                Math.max(
+                        0L,
+                        System.currentTimeMillis() - progressStartTime
+                );
+
+        long totalSeconds = elapsed / 1000L;
+
+        long minutes = totalSeconds / 60L;
+        long seconds = totalSeconds % 60L;
+
+        String timerText =
+                String.format(
+                        Locale.getDefault(),
+                        "%02d:%02d",
+                        minutes,
+                        seconds
+                );
+
         remoteViews.setTextViewText(
                 R.id.notification_active,
-                "ACTIVE"
+                timerText
         );
 
         remoteViews.setViewVisibility(
@@ -599,38 +696,62 @@ private void startManualCheck(
                 View.VISIBLE
         );
 
+        // Pulse appears only after 15 seconds
+        boolean showPulse =
+                elapsed >= MIN_PROGRESS_TIME;
+
         // Animated light rings
-        remoteViews.setImageViewResource(
-                R.id.notification_pulse_ring,
-                pulseFrames[pulseFrameIndex]
-        );
+        if (showPulse) {
 
-        remoteViews.setViewVisibility(
-                R.id.notification_pulse_ring,
-                View.VISIBLE
-        );
+            remoteViews.setImageViewResource(
+                    R.id.notification_pulse_ring,
+                    pulseFrames[pulseFrameIndex]
+            );
 
-        // Small green center dot
-        remoteViews.setImageViewResource(
-                R.id.notification_pulse_dot,
-                R.drawable.notification_pulse_dot
-        );
+            remoteViews.setViewVisibility(
+                    R.id.notification_pulse_ring,
+                    View.VISIBLE
+            );
 
-        remoteViews.setInt(
-                R.id.notification_pulse_dot,
-                "setImageAlpha",
-                pulseExpanded ? 255 : 125
-        );
+            // Small green center dot
+            remoteViews.setImageViewResource(
+                    R.id.notification_pulse_dot,
+                    R.drawable.notification_pulse_dot
+            );
 
-        remoteViews.setViewVisibility(
-                R.id.notification_pulse_dot,
-                View.VISIBLE
-        );
+            remoteViews.setInt(
+                    R.id.notification_pulse_dot,
+                    "setImageAlpha",
+                    pulseExpanded ? 255 : 125
+            );
 
-        remoteViews.setViewVisibility(
-                R.id.notification_pulse_container,
-                View.VISIBLE
-        );
+            remoteViews.setViewVisibility(
+                    R.id.notification_pulse_dot,
+                    View.VISIBLE
+            );
+
+            remoteViews.setViewVisibility(
+                    R.id.notification_pulse_container,
+                    View.VISIBLE
+            );
+
+        } else {
+
+            remoteViews.setViewVisibility(
+                    R.id.notification_pulse_ring,
+                    View.GONE
+            );
+
+            remoteViews.setViewVisibility(
+                    R.id.notification_pulse_dot,
+                    View.GONE
+            );
+
+            remoteViews.setViewVisibility(
+                    R.id.notification_pulse_container,
+                    View.GONE
+            );
+        }
 
         remoteViews.setTextViewText(
                 R.id.notification_info,
@@ -660,226 +781,226 @@ private void startManualCheck(
 
         return builder.build();
     }
-    
+
+
     // =====================================================
     // SHOW FINAL NOTIFICATION
     // =====================================================
-    
-private void showFinalNotification(String message) {
 
-    NotificationManager manager =
-            getSystemService(NotificationManager.class);
+    private void showFinalNotification(String message) {
 
-    if (manager == null) {
-        return;
+        NotificationManager manager =
+                getSystemService(NotificationManager.class);
+
+        if (manager == null) {
+            return;
+        }
+
+        SharedPreferences prefs =
+                getSharedPreferences(
+                        PREFS_NAME,
+                        MODE_PRIVATE
+                );
+
+        String status =
+                prefs.getString(KEY_STATUS, "UNKNOWN");
+
+        String description;
+
+        switch (status) {
+
+            case "WEBSITE_OK":
+                description = "Appointment portal is reachable";
+                break;
+
+            case "NO_APPOINTMENT":
+                description = "No appointment was detected";
+                break;
+
+            case "ACCESS_BLOCKED":
+                description = "Portal access is blocked";
+                break;
+
+            case "TOO_MANY_REQUESTS":
+                description = "Please wait before trying again";
+                break;
+
+            case "WEBSITE_UNAVAILABLE":
+            case "SERVER_ERROR":
+                description =
+                        "Appointment portal is temporarily unavailable";
+                break;
+
+            case "CONNECTION_ERROR":
+                description = "Check your internet connection";
+                break;
+
+            case "ERROR":
+                description = "Appointment portal check failed";
+                break;
+
+            default:
+                description =
+                        "Your appointment portal check has finished";
+                break;
+        }
+
+        String checkTime =
+                new SimpleDateFormat(
+                        "HH:mm:ss",
+                        Locale.getDefault()
+                ).format(new Date());
+
+        SpannableStringBuilder statusInfo =
+                new SpannableStringBuilder();
+
+        int labelColor =
+                Color.rgb(220, 235, 255);
+
+        int valueColor =
+                Color.rgb(0, 255, 255);
+
+        int start = statusInfo.length();
+
+        statusInfo.append("Last check: ");
+
+        statusInfo.setSpan(
+                new ForegroundColorSpan(labelColor),
+                start,
+                statusInfo.length(),
+                Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
+        );
+
+        start = statusInfo.length();
+
+        statusInfo.append(checkTime);
+
+        statusInfo.setSpan(
+                new ForegroundColorSpan(valueColor),
+                start,
+                statusInfo.length(),
+                Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
+        );
+
+        RemoteViews remoteViews =
+                new RemoteViews(
+                        getPackageName(),
+                        R.layout.notification_manual_check
+                );
+
+        remoteViews.setImageViewResource(
+                R.id.notification_rv,
+                R.drawable.rv_premium_logo
+        );
+
+        remoteViews.setTextViewText(
+                R.id.notification_title,
+                "Visa Slot Tracker"
+        );
+
+        remoteViews.setTextViewText(
+                R.id.notification_description,
+                description
+        );
+
+        // Keep final ACTIVE label
+        remoteViews.setTextViewText(
+                R.id.notification_active,
+                "ACTIVE"
+        );
+
+        remoteViews.setViewVisibility(
+                R.id.notification_active,
+                View.VISIBLE
+        );
+
+        // Static glowing ring
+        remoteViews.setImageViewResource(
+                R.id.notification_pulse_ring,
+                R.drawable.notification_pulse_ring_2
+        );
+
+        remoteViews.setViewVisibility(
+                R.id.notification_pulse_ring,
+                View.VISIBLE
+        );
+
+        // Static green center dot
+        remoteViews.setImageViewResource(
+                R.id.notification_pulse_dot,
+                R.drawable.notification_pulse_dot
+        );
+
+        remoteViews.setInt(
+                R.id.notification_pulse_dot,
+                "setImageAlpha",
+                255
+        );
+
+        remoteViews.setViewVisibility(
+                R.id.notification_pulse_dot,
+                View.VISIBLE
+        );
+
+        remoteViews.setViewVisibility(
+                R.id.notification_pulse_container,
+                View.VISIBLE
+        );
+
+        remoteViews.setTextViewText(
+                R.id.notification_info,
+                statusInfo
+        );
+
+        // Open selected country portal when tapped
+        String portalUrl =
+                MainActivity.getVisaPortalUrl(selectedCountry);
+
+        if (portalUrl == null || portalUrl.trim().isEmpty()) {
+            portalUrl = "https://www.google.com";
+        }
+
+        Intent openIntent =
+                new Intent(
+                        Intent.ACTION_VIEW,
+                        Uri.parse(portalUrl)
+                );
+
+        PendingIntent openPendingIntent =
+                PendingIntent.getActivity(
+                        this,
+                        2010,
+                        openIntent,
+                        PendingIntent.FLAG_UPDATE_CURRENT
+                                | PendingIntent.FLAG_IMMUTABLE
+                );
+
+        Notification notification =
+                new Notification.Builder(this, CHANNEL_ID)
+                        .setSmallIcon(
+                                android.R.drawable.stat_notify_sync
+                        )
+                        .setCustomContentView(remoteViews)
+                        .setCustomBigContentView(remoteViews)
+                        .setCustomHeadsUpContentView(remoteViews)
+                        .setContentTitle("Visa Slot Tracker")
+                        .setContentText(
+                                description + " · " + getCountryDisplay()
+                        )
+                        .setContentIntent(openPendingIntent)
+                        .setAutoCancel(true)
+                        .setOngoing(false)
+                        .setOnlyAlertOnce(true)
+                        .setPriority(Notification.PRIORITY_HIGH)
+                        .build();
+
+        manager.notify(
+                NOTIFICATION_ID,
+                notification
+        );
     }
 
-    SharedPreferences prefs =
-            getSharedPreferences(
-                    PREFS_NAME,
-                    MODE_PRIVATE
-            );
 
-    String status =
-            prefs.getString(KEY_STATUS, "UNKNOWN");
-
-    String description;
-
-    switch (status) {
-
-        case "WEBSITE_OK":
-            description = "Appointment portal is reachable";
-            break;
-
-        case "NO_APPOINTMENT":
-            description = "No appointment was detected";
-            break;
-
-        case "ACCESS_BLOCKED":
-            description = "Portal access is blocked";
-            break;
-
-        case "TOO_MANY_REQUESTS":
-            description = "Please wait before trying again";
-            break;
-
-        case "WEBSITE_UNAVAILABLE":
-        case "SERVER_ERROR":
-            description =
-                    "Appointment portal is temporarily unavailable";
-            break;
-
-        case "CONNECTION_ERROR":
-            description = "Check your internet connection";
-            break;
-
-        case "ERROR":
-            description = "Appointment portal check failed";
-            break;
-
-        default:
-            description =
-                    "Your appointment portal check has finished";
-            break;
-    }
-
-    String checkTime =
-            new SimpleDateFormat(
-                    "HH:mm:ss",
-                    Locale.getDefault()
-            ).format(new Date());
-
-    SpannableStringBuilder statusInfo =
-            new SpannableStringBuilder();
-
-    int labelColor =
-            Color.rgb(220, 235, 255);
-
-    int valueColor =
-            Color.rgb(0, 255, 255);
-
-    int start = statusInfo.length();
-
-    statusInfo.append("Last check: ");
-
-    statusInfo.setSpan(
-            new ForegroundColorSpan(labelColor),
-            start,
-            statusInfo.length(),
-            Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
-    );
-
-    start = statusInfo.length();
-
-    statusInfo.append(checkTime);
-
-    statusInfo.setSpan(
-            new ForegroundColorSpan(valueColor),
-            start,
-            statusInfo.length(),
-            Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
-    );
-
-    RemoteViews remoteViews =
-            new RemoteViews(
-                    getPackageName(),
-                    R.layout.notification_manual_check
-            );
-
-    remoteViews.setImageViewResource(
-            R.id.notification_rv,
-            R.drawable.rv_premium_logo
-    );
-
-    remoteViews.setTextViewText(
-            R.id.notification_title,
-            "Visa Slot Tracker"
-    );
-
-    // Final description
-    remoteViews.setTextViewText(
-            R.id.notification_description,
-            description
-    );
-
-    // Keep ACTIVE visible
-    remoteViews.setTextViewText(
-            R.id.notification_active,
-            "ACTIVE"
-    );
-
-    remoteViews.setViewVisibility(
-            R.id.notification_active,
-            View.VISIBLE
-    );
-
-    // Stop animation and show static glowing rings
-    remoteViews.setImageViewResource(
-            R.id.notification_pulse_ring,
-            R.drawable.notification_pulse_ring_2
-    );
-
-    remoteViews.setViewVisibility(
-            R.id.notification_pulse_ring,
-            View.VISIBLE
-    );
-
-    // Small green center dot
-    remoteViews.setImageViewResource(
-            R.id.notification_pulse_dot,
-            R.drawable.notification_pulse_dot
-    );
-
-    remoteViews.setInt(
-            R.id.notification_pulse_dot,
-            "setImageAlpha",
-            255
-    );
-
-    remoteViews.setViewVisibility(
-            R.id.notification_pulse_dot,
-            View.VISIBLE
-    );
-
-    remoteViews.setViewVisibility(
-            R.id.notification_pulse_container,
-            View.VISIBLE
-    );
-
-    remoteViews.setTextViewText(
-            R.id.notification_info,
-            statusInfo
-    );
-
-    // Open selected country portal when notification is tapped
-    String portalUrl =
-            MainActivity.getVisaPortalUrl(selectedCountry);
-
-    if (portalUrl == null || portalUrl.trim().isEmpty()) {
-        portalUrl = "https://www.google.com";
-    }
-
-    Intent openIntent =
-            new Intent(
-                    Intent.ACTION_VIEW,
-                    Uri.parse(portalUrl)
-            );
-
-    PendingIntent openPendingIntent =
-            PendingIntent.getActivity(
-                    this,
-                    2010,
-                    openIntent,
-                    PendingIntent.FLAG_UPDATE_CURRENT
-                            | PendingIntent.FLAG_IMMUTABLE
-            );
-
-    Notification notification =
-            new Notification.Builder(this, CHANNEL_ID)
-                    .setSmallIcon(
-                            android.R.drawable.stat_notify_sync
-                    )
-                    .setCustomContentView(remoteViews)
-                    .setCustomBigContentView(remoteViews)
-                    .setCustomHeadsUpContentView(remoteViews)
-                    .setContentTitle("Visa Slot Tracker")
-                    .setContentText(
-                            description + " · " + getCountryDisplay()
-                    )
-                    .setContentIntent(openPendingIntent)
-                    .setAutoCancel(true)
-                    .setOngoing(false)
-                    .setOnlyAlertOnce(true)
-                    .setPriority(Notification.PRIORITY_HIGH)
-                    .build();
-
-    manager.notify(
-            NOTIFICATION_ID,
-            notification
-    );
-}
-
-    
     // =====================================================
     // NOTIFICATION CHANNEL
     // =====================================================
@@ -924,6 +1045,7 @@ private void showFinalNotification(String message) {
         cancelled = true;
 
         mainHandler.removeCallbacks(pulseRunnable);
+        mainHandler.removeCallbacks(progressTickerRunnable);
 
         SharedPreferences prefs =
                 getSharedPreferences(
@@ -935,6 +1057,7 @@ private void showFinalNotification(String message) {
                 prefs.getBoolean(KEY_FINISHED, true);
 
         if (!finished) {
+
             saveResult(
                     "CANCELLED",
                     "Manual check was interrupted.",
