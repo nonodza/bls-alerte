@@ -3,335 +3,188 @@ package com.bls.rendezvous;
 import android.app.Activity;
 import android.os.Bundle;
 import android.graphics.Color;
+import android.graphics.Typeface;
+import android.graphics.drawable.GradientDrawable;
 import android.view.Gravity;
-import android.view.ViewGroup;
-import android.webkit.JavascriptInterface;
-import android.webkit.WebChromeClient;
-import android.webkit.WebView;
-import android.webkit.WebViewClient;
+import android.view.View;
 import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
 
-import org.json.JSONArray;
-import org.json.JSONObject;
-
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.List;
-
 public class DemoAppointmentMonitor extends Activity {
 
-    private WebView webView;
     private TextView statusText;
     private TextView resultText;
-    private Button scanButton;
+    private Button startButton;
+    private Button stopButton;
 
-    private static final String DEMO_URL =
-            "https://demo.easyappointments.org/";
+    private int dp(float value) {
+        return (int) (value * getResources()
+                .getDisplayMetrics().density);
+    }
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
         createScreen();
-        configureWebView();
+    }
 
-        webView.loadUrl(DEMO_URL);
+    private GradientDrawable makeBackground(
+            int color,
+            int radius
+    ) {
+        GradientDrawable bg = new GradientDrawable();
+        bg.setColor(color);
+        bg.setCornerRadius(dp(radius));
+        return bg;
+    }
+
+    private TextView makeText(
+            String value,
+            int size,
+            int color
+    ) {
+        TextView text = new TextView(this);
+        text.setText(value);
+        text.setTextSize(size);
+        text.setTextColor(color);
+        return text;
     }
 
     private void createScreen() {
 
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
-        root.setPadding(16, 16, 16, 16);
+        root.setPadding(dp(18), dp(18), dp(18), dp(18));
         root.setBackgroundColor(Color.rgb(246, 247, 252));
 
-        TextView title = new TextView(this);
-        title.setText("Easy!Appointments Monitor");
-        title.setTextSize(21);
-        title.setTextColor(Color.rgb(45, 25, 110));
+        TextView title = makeText(
+                "Appointment Monitor",
+                23,
+                Color.rgb(45, 25, 110)
+        );
+
+        title.setTypeface(null, Typeface.BOLD);
         title.setGravity(Gravity.CENTER);
-        title.setPadding(8, 12, 8, 16);
+        title.setPadding(0, dp(18), 0, dp(22));
 
         root.addView(title);
 
-        statusText = new TextView(this);
-        statusText.setText("جاري فتح موقع التجربة...");
-        statusText.setTextSize(14);
-        statusText.setTextColor(Color.DKGRAY);
-        statusText.setPadding(8, 8, 8, 12);
-
-        root.addView(statusText);
-
-        scanButton = new Button(this);
-        scanButton.setText("فحص أيام ديسمبر 2026");
-        scanButton.setEnabled(false);
-
-        root.addView(scanButton);
-
-        resultText = new TextView(this);
-        resultText.setText(
-                "اختر الخدمة ومقدم الخدمة أولاً، ثم افتح شهر ديسمبر."
+        LinearLayout statusCard = new LinearLayout(this);
+        statusCard.setOrientation(LinearLayout.VERTICAL);
+        statusCard.setPadding(dp(18), dp(18), dp(18), dp(18));
+        statusCard.setBackground(
+                makeBackground(Color.WHITE, 16)
         );
-        resultText.setTextSize(16);
-        resultText.setTextColor(Color.rgb(35, 45, 65));
-        resultText.setPadding(12, 16, 12, 16);
 
-        ScrollView resultScroll = new ScrollView(this);
-        resultScroll.addView(resultText);
+        TextView statusLabel = makeText(
+                "MONITORING STATUS",
+                12,
+                Color.GRAY
+        );
 
-        LinearLayout.LayoutParams resultParams =
+        statusCard.addView(statusLabel);
+
+        statusText = makeText(
+                "Monitoring is stopped",
+                18,
+                Color.rgb(90, 100, 120)
+        );
+
+        statusText.setTypeface(null, Typeface.BOLD);
+        statusText.setPadding(0, dp(10), 0, 0);
+
+        statusCard.addView(statusText);
+
+        root.addView(statusCard);
+
+        TextView monthTitle = makeText(
+                "TARGET: DECEMBER 2026",
+                14,
+                Color.rgb(45, 25, 110)
+        );
+
+        monthTitle.setTypeface(null, Typeface.BOLD);
+        monthTitle.setPadding(dp(4), dp(24), 0, dp(12));
+
+        root.addView(monthTitle);
+
+        startButton = new Button(this);
+        startButton.setText("START MONITORING");
+        startButton.setTextColor(Color.WHITE);
+        startButton.setBackground(
+                makeBackground(Color.rgb(22, 163, 110), 13)
+        );
+
+        root.addView(
+                startButton,
                 new LinearLayout.LayoutParams(
-                        ViewGroup.LayoutParams.MATCH_PARENT,
+                        -1,
+                        dp(52)
+                )
+        );
+
+        stopButton = new Button(this);
+        stopButton.setText("STOP MONITORING");
+        stopButton.setTextColor(Color.WHITE);
+        stopButton.setBackground(
+                makeBackground(Color.rgb(75, 85, 105), 13)
+        );
+
+        LinearLayout.LayoutParams stopParams =
+                new LinearLayout.LayoutParams(-1, dp(52));
+
+        stopParams.topMargin = dp(10);
+
+        root.addView(stopButton, stopParams);
+
+        TextView resultTitle = makeText(
+                "SCAN RESULTS",
+                14,
+                Color.rgb(45, 25, 110)
+        );
+
+        resultTitle.setTypeface(null, Typeface.BOLD);
+        resultTitle.setPadding(dp(4), dp(25), 0, dp(12));
+
+        root.addView(resultTitle);
+
+        resultText = makeText(
+                "No scan results yet.",
+                15,
+                Color.rgb(55, 65, 85)
+        );
+
+        resultText.setPadding(dp(16), dp(18), dp(16), dp(18));
+        resultText.setBackground(
+                makeBackground(Color.WHITE, 14)
+        );
+
+        ScrollView scroll = new ScrollView(this);
+        scroll.addView(resultText);
+
+        root.addView(
+                scroll,
+                new LinearLayout.LayoutParams(
+                        -1,
                         0,
                         1
-                );
-
-        root.addView(resultScroll, resultParams);
-
-        webView = new WebView(this);
-
-        LinearLayout.LayoutParams webParams =
-                new LinearLayout.LayoutParams(
-                        ViewGroup.LayoutParams.MATCH_PARENT,
-                        0,
-                        3
-                );
-
-        root.addView(webView, webParams);
+                )
+        );
 
         setContentView(root);
 
-        scanButton.setOnClickListener(v -> scanDecember());
-    }
-
-    private void configureWebView() {
-
-        webView.getSettings().setJavaScriptEnabled(true);
-        webView.getSettings().setDomStorageEnabled(true);
-        webView.getSettings().setLoadWithOverviewMode(true);
-        webView.getSettings().setUseWideViewPort(true);
-
-        webView.addJavascriptInterface(
-                new MonitorBridge(),
-                "DemoMonitor"
-        );
-
-        webView.setWebChromeClient(new WebChromeClient());
-
-        webView.setWebViewClient(new WebViewClient() {
-
-            @Override
-            public void onPageFinished(
-                    WebView view,
-                    String url
-            ) {
-                statusText.setText(
-                        "الموقع جاهز. اختر Shift و Exécutant."
-                );
-
-                scanButton.setEnabled(true);
-            }
+        startButton.setOnClickListener(v -> {
+            statusText.setText("Preparing monitor...");
+            resultText.setText(
+                    "The scanning engine is not connected yet."
+            );
         });
-    }
 
-    private void scanDecember() {
-
-        statusText.setText("جاري فحص التقويم...");
-
-        resultText.setText("");
-
-        String script =
-                "(function() {" +
-
-                "try {" +
-
-                "var inputs = document.querySelectorAll('input');" +
-                "var fp = null;" +
-
-                "for (var i = 0; i < inputs.length; i++) {" +
-                " if (inputs[i]._flatpickr) {" +
-                "   fp = inputs[i]._flatpickr;" +
-                "   break;" +
-                " }" +
-                "}" +
-
-                "if (!fp) {" +
-                " DemoMonitor.onResult(" +
-                " JSON.stringify({error:'CALENDAR_NOT_FOUND'})" +
-                " ); return;" +
-                "}" +
-
-                "if (fp.currentYear !== 2026 || fp.currentMonth !== 11) {" +
-                " DemoMonitor.onResult(" +
-                " JSON.stringify({" +
-                " error:'WRONG_MONTH'," +
-                " year:fp.currentYear," +
-                " month:fp.currentMonth + 1" +
-                "}) ); return;" +
-                "}" +
-
-                "var days = [];" +
-
-                "var cells = fp.calendarContainer.querySelectorAll(" +
-                "'.flatpickr-day'" +
-                ");" +
-
-                "cells.forEach(function(day) {" +
-
-                " if (!day.dateObj) return;" +
-
-                " var d = day.dateObj;" +
-
-                " if (d.getFullYear() !== 2026 || d.getMonth() !== 11) return;" +
-
-                " if (day.classList.contains('flatpickr-disabled')) return;" +
-
-                " if (day.classList.contains('prevMonthDay')) return;" +
-
-                " if (day.classList.contains('nextMonthDay')) return;" +
-
-                " days.push(d.getDate());" +
-
-                "});" +
-
-                "days.sort(function(a,b){return a-b;});" +
-
-                "DemoMonitor.onResult(JSON.stringify({" +
-                "year:2026, month:12, days:days" +
-                "}));" +
-
-                "} catch(e) {" +
-
-                "DemoMonitor.onResult(JSON.stringify({" +
-                "error:String(e)" +
-                "}));" +
-
-                "}" +
-
-                "})();";
-
-        webView.evaluateJavascript(script, null);
-    }
-
-    private class MonitorBridge {
-
-        @JavascriptInterface
-        public void onResult(String json) {
-
-            runOnUiThread(() -> displayResult(json));
-        }
-    }
-
-    private void displayResult(String json) {
-
-        try {
-
-            JSONObject data = new JSONObject(json);
-
-            if (data.has("error")) {
-
-                String error = data.getString("error");
-
-                if (error.equals("CALENDAR_NOT_FOUND")) {
-
-                    statusText.setText(
-                            "لم يتم العثور على التقويم بعد."
-                    );
-
-                    resultText.setText(
-                            "اختر الخدمة ومقدم الخدمة وافتح التقويم، ثم أعد الفحص."
-                    );
-
-                } else if (error.equals("WRONG_MONTH")) {
-
-                    statusText.setText(
-                            "الشهر المعروض ليس ديسمبر 2026."
-                    );
-
-                    resultText.setText(
-                            "الشهر الحالي: " +
-                            data.optInt("month") + "/" +
-                            data.optInt("year") +
-                            "\nانتقل إلى ديسمبر 2026 ثم أعد الفحص."
-                    );
-
-                } else {
-
-                    statusText.setText("تعذر قراءة التقويم.");
-
-                    resultText.setText(error);
-                }
-
-                return;
-            }
-
-            JSONArray days = data.getJSONArray("days");
-
-            if (days.length() == 0) {
-
-                statusText.setText(
-                        "لم يتم العثور على أيام متاحة."
-                );
-
-                resultText.setText(
-                        "قد تكون الأيام كلها غير متاحة، أو أن طريقة عرض التقويم تحتاج إلى ضبط."
-                );
-
-                return;
-            }
-
-            StringBuilder output = new StringBuilder();
-
-            output.append("December 2026\n\n");
-            output.append("Available days:\n");
-
-            for (int i = 0; i < days.length(); i++) {
-
-                output.append("• ");
-                output.append(days.getInt(i));
-                output.append("\n");
-            }
-
-            output.append("\nTotal: ");
-            output.append(days.length());
-
-            statusText.setText("اكتمل فحص التقويم.");
-
-            resultText.setText(output.toString());
-
-        } catch (Exception e) {
-
-            statusText.setText("خطأ في قراءة النتيجة.");
-
-            resultText.setText(e.getMessage());
-        }
-    }
-
-    @Override
-    public void onBackPressed() {
-
-        if (webView != null && webView.canGoBack()) {
-
-            webView.goBack();
-
-        } else {
-
-            super.onBackPressed();
-        }
-    }
-
-    @Override
-    protected void onDestroy() {
-
-        if (webView != null) {
-
-            webView.removeJavascriptInterface("DemoMonitor");
-            webView.destroy();
-        }
-
-        super.onDestroy();
+        stopButton.setOnClickListener(v -> {
+            statusText.setText("Monitoring is stopped");
+        });
     }
 }
