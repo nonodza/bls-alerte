@@ -585,27 +585,31 @@ public class ManualCheckService extends Service {
                     return;
                 }
 
-                mainHandler.removeCallbacks(pulseRunnable);
-                mainHandler.removeCallbacks(progressTickerRunnable);
+                
+mainHandler.post(() -> {
 
-                isRunning = false;
-
-                getSharedPreferences(PREFS_NAME, MODE_PRIVATE)
-                        .edit()
-                        .putBoolean(KEY_START_BLOCKED, false)
-                        .apply();
-
-                // Keep the ACTIVE notification visible.
-// Do not remove the foreground notification here.
-
-checkThread = null;
-            });
-
-        });
-
-        checkThread.start();
+    if (cancelled) {
+        return;
     }
 
+    // Stop countdown updates only.
+    // Keep pulse animation running.
+    mainHandler.removeCallbacks(progressTickerRunnable);
+
+    // Keep service active while notification is visible.
+    isRunning = true;
+
+    getSharedPreferences(PREFS_NAME, MODE_PRIVATE)
+            .edit()
+            .putBoolean(KEY_START_BLOCKED, true)
+            .apply();
+
+    // Do not stop pulseRunnable.
+    // Do not stop foreground service.
+    // Keep ACTIVE notification visible.
+
+    checkThread = null;
+});
 
     // =====================================================
     // SAVE RESULT
