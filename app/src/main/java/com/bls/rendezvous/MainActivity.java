@@ -762,7 +762,64 @@ LinearLayout.LayoutParams containerParams = new LinearLayout.LayoutParams(
         LinearLayout.LayoutParams.MATCH_PARENT, dp(88) );
 containerParams.setMargins(dp(6), dp(6), dp(8), dp(12));
 content.addView(heroContainer, containerParams);
-        
+  
+// =====================================================
+// DEMO APPOINTMENT TEST BUTTON
+// =====================================================
+
+TextView demoButton =
+        text(
+                "DEMO APPOINTMENT TEST",
+                13,
+                Color.WHITE
+        );
+
+demoButton.setGravity(Gravity.CENTER);
+demoButton.setTypeface(Typeface.DEFAULT_BOLD);
+
+GradientDrawable demoButtonBg =
+        new GradientDrawable(
+                GradientDrawable.Orientation.LEFT_RIGHT,
+                new int[]{
+                        Color.parseColor("#263B82"),
+                        Color.parseColor("#5266C8"),
+                        Color.parseColor("#238FB5")
+                }
+        );
+
+demoButtonBg.setCornerRadius(dp(13));
+
+demoButton.setBackground(demoButtonBg);
+
+LinearLayout.LayoutParams demoButtonParams =
+        new LinearLayout.LayoutParams(
+                -1,
+                dp(46)
+        );
+
+demoButtonParams.setMargins(
+        dp(6),
+        dp(0),
+        dp(8),
+        dp(12)
+);
+
+content.addView(
+        demoButton,
+        demoButtonParams
+);
+
+demoButton.setOnClickListener(v -> {
+
+    Intent intent =
+            new Intent(
+                    MainActivity.this,
+                    DemoAppointmentMonitor.class
+            );
+
+    startActivity(intent);
+});
+      
 // =====================================================
 // CURRENT APPLICATION TOP
 // =====================================================
