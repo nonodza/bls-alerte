@@ -578,14 +578,7 @@ public class ManualCheckService extends Service {
             // No final notification for now.
             // The final notification will be enabled
             // after the real checking system is completed.
-
-            mainHandler.post(() -> {
-
-                if (cancelled) {
-                    return;
-                }
-
-                
+            
 mainHandler.post(() -> {
 
     if (cancelled) {
