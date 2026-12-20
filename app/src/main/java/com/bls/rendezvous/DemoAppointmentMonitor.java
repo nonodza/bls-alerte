@@ -3,188 +3,203 @@ package com.bls.rendezvous;
 import android.app.Activity;
 import android.os.Bundle;
 import android.graphics.Color;
-import android.graphics.Typeface;
-import android.graphics.drawable.GradientDrawable;
 import android.view.Gravity;
-import android.view.View;
-import android.widget.Button;
+import android.webkit.JavascriptInterface;
+import android.webkit.WebView;
+import android.webkit.WebViewClient;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
 
+import org.json.JSONArray;
+import org.json.JSONObject;
+
 public class DemoAppointmentMonitor extends Activity {
 
-    private TextView statusText;
+    private WebView webView;
     private TextView resultText;
-    private Button startButton;
-    private Button stopButton;
 
-    private int dp(float value) {
-        return (int) (value * getResources()
-                .getDisplayMetrics().density);
-    }
+    private static final String URL =
+            "https://demo.easyappointments.org/";
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
-        createScreen();
-    }
-
-    private GradientDrawable makeBackground(
-            int color,
-            int radius
-    ) {
-        GradientDrawable bg = new GradientDrawable();
-        bg.setColor(color);
-        bg.setCornerRadius(dp(radius));
-        return bg;
-    }
-
-    private TextView makeText(
-            String value,
-            int size,
-            int color
-    ) {
-        TextView text = new TextView(this);
-        text.setText(value);
-        text.setTextSize(size);
-        text.setTextColor(color);
-        return text;
-    }
-
-    private void createScreen() {
-
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
-        root.setPadding(dp(18), dp(18), dp(18), dp(18));
-        root.setBackgroundColor(Color.rgb(246, 247, 252));
+        root.setPadding(12, 12, 12, 12);
 
-        TextView title = makeText(
-                "Appointment Monitor",
-                23,
-                Color.rgb(45, 25, 110)
-        );
-
-        title.setTypeface(null, Typeface.BOLD);
+        TextView title = new TextView(this);
+        title.setText("Calendar Diagnostic");
+        title.setTextSize(20);
+        title.setTextColor(Color.rgb(45, 25, 110));
         title.setGravity(Gravity.CENTER);
-        title.setPadding(0, dp(18), 0, dp(22));
-
         root.addView(title);
 
-        LinearLayout statusCard = new LinearLayout(this);
-        statusCard.setOrientation(LinearLayout.VERTICAL);
-        statusCard.setPadding(dp(18), dp(18), dp(18), dp(18));
-        statusCard.setBackground(
-                makeBackground(Color.WHITE, 16)
+        resultText = new TextView(this);
+        resultText.setText(
+                "افتح التقويم واختر Shift و Exécutant ثم اضغط زر الفحص."
         );
-
-        TextView statusLabel = makeText(
-                "MONITORING STATUS",
-                12,
-                Color.GRAY
-        );
-
-        statusCard.addView(statusLabel);
-
-        statusText = makeText(
-                "Monitoring is stopped",
-                18,
-                Color.rgb(90, 100, 120)
-        );
-
-        statusText.setTypeface(null, Typeface.BOLD);
-        statusText.setPadding(0, dp(10), 0, 0);
-
-        statusCard.addView(statusText);
-
-        root.addView(statusCard);
-
-        TextView monthTitle = makeText(
-                "TARGET: DECEMBER 2026",
-                14,
-                Color.rgb(45, 25, 110)
-        );
-
-        monthTitle.setTypeface(null, Typeface.BOLD);
-        monthTitle.setPadding(dp(4), dp(24), 0, dp(12));
-
-        root.addView(monthTitle);
-
-        startButton = new Button(this);
-        startButton.setText("START MONITORING");
-        startButton.setTextColor(Color.WHITE);
-        startButton.setBackground(
-                makeBackground(Color.rgb(22, 163, 110), 13)
-        );
-
-        root.addView(
-                startButton,
-                new LinearLayout.LayoutParams(
-                        -1,
-                        dp(52)
-                )
-        );
-
-        stopButton = new Button(this);
-        stopButton.setText("STOP MONITORING");
-        stopButton.setTextColor(Color.WHITE);
-        stopButton.setBackground(
-                makeBackground(Color.rgb(75, 85, 105), 13)
-        );
-
-        LinearLayout.LayoutParams stopParams =
-                new LinearLayout.LayoutParams(-1, dp(52));
-
-        stopParams.topMargin = dp(10);
-
-        root.addView(stopButton, stopParams);
-
-        TextView resultTitle = makeText(
-                "SCAN RESULTS",
-                14,
-                Color.rgb(45, 25, 110)
-        );
-
-        resultTitle.setTypeface(null, Typeface.BOLD);
-        resultTitle.setPadding(dp(4), dp(25), 0, dp(12));
-
-        root.addView(resultTitle);
-
-        resultText = makeText(
-                "No scan results yet.",
-                15,
-                Color.rgb(55, 65, 85)
-        );
-
-        resultText.setPadding(dp(16), dp(18), dp(16), dp(18));
-        resultText.setBackground(
-                makeBackground(Color.WHITE, 14)
-        );
+        resultText.setTextSize(14);
+        resultText.setTextColor(Color.DKGRAY);
+        resultText.setPadding(8, 12, 8, 12);
 
         ScrollView scroll = new ScrollView(this);
         scroll.addView(resultText);
 
         root.addView(
                 scroll,
-                new LinearLayout.LayoutParams(
-                        -1,
-                        0,
-                        1
-                )
+                new LinearLayout.LayoutParams(-1, dp(180))
+        );
+
+        TextView scanButton = new TextView(this);
+        scanButton.setText("DIAGNOSE CALENDAR");
+        scanButton.setTextColor(Color.WHITE);
+        scanButton.setTextSize(15);
+        scanButton.setGravity(Gravity.CENTER);
+        scanButton.setPadding(8, 14, 8, 14);
+        scanButton.setBackgroundColor(Color.rgb(45, 65, 150));
+
+        root.addView(scanButton);
+
+        webView = new WebView(this);
+        webView.getSettings().setJavaScriptEnabled(true);
+        webView.getSettings().setDomStorageEnabled(true);
+
+        webView.addJavascriptInterface(
+                new Bridge(),
+                "CalendarBridge"
+        );
+
+        webView.setWebViewClient(new WebViewClient());
+
+        root.addView(
+                webView,
+                new LinearLayout.LayoutParams(-1, 0, 1)
         );
 
         setContentView(root);
 
-        startButton.setOnClickListener(v -> {
-            statusText.setText("Preparing monitor...");
-            resultText.setText(
-                    "The scanning engine is not connected yet."
-            );
-        });
+        scanButton.setOnClickListener(v -> diagnose());
 
-        stopButton.setOnClickListener(v -> {
-            statusText.setText("Monitoring is stopped");
-        });
+        webView.loadUrl(URL);
+    }
+
+    private int dp(int value) {
+        return (int) (value *
+                getResources().getDisplayMetrics().density);
+    }
+
+    private void diagnose() {
+
+        resultText.setText("جاري تشخيص التقويم...");
+
+        String js =
+                "(function() {" +
+                "var out = {" +
+                "url: location.href," +
+                "title: document.title," +
+                "inputs: []," +
+                "calendarElements: []," +
+                "buttons: []" +
+                "};" +
+
+                "document.querySelectorAll('input').forEach(function(e) {" +
+                "out.inputs.push({" +
+                "type:e.type," +
+                "name:e.name," +
+                "id:e.id," +
+                "class:e.className" +
+                "});" +
+                "});" +
+
+                "document.querySelectorAll(" +
+                "'[class*=day], [class*=date], [class*=calendar]'" +
+                ").forEach(function(e) {" +
+
+                "if(out.calendarElements.length >= 100) return;" +
+
+                "var s=getComputedStyle(e);" +
+
+                "out.calendarElements.push({" +
+                "tag:e.tagName," +
+                "text:(e.innerText||'').trim().substring(0,30)," +
+                "class:e.className," +
+                "aria:e.getAttribute('aria-label')," +
+                "disabled:e.getAttribute('aria-disabled')," +
+                "color:s.color," +
+                "background:s.backgroundColor," +
+                "opacity:s.opacity" +
+                "});" +
+                "});" +
+
+                "document.querySelectorAll('button').forEach(function(e) {" +
+                "if(out.buttons.length >= 30) return;" +
+                "out.buttons.push({" +
+                "text:(e.innerText||'').trim()," +
+                "class:e.className," +
+                "disabled:e.disabled" +
+                "});" +
+                "});" +
+
+                "CalendarBridge.onResult(JSON.stringify(out));" +
+                "})();";
+
+        webView.evaluateJavascript(js, null);
+    }
+
+    private class Bridge {
+
+        @JavascriptInterface
+        public void onResult(String json) {
+            runOnUiThread(() -> {
+                try {
+                    JSONObject data = new JSONObject(json);
+
+                    StringBuilder text = new StringBuilder();
+
+                    text.append("PAGE: ")
+                            .append(data.optString("title"))
+                            .append("\n\n");
+
+                    text.append("INPUTS:\n")
+                            .append(data.optJSONArray("inputs"))
+                            .append("\n\n");
+
+                    text.append("CALENDAR ELEMENTS:\n");
+
+                    JSONArray elements =
+                            data.optJSONArray("calendarElements");
+
+                    if (elements != null) {
+                        for (int i = 0; i < elements.length(); i++) {
+                            text.append(elements.getJSONObject(i)
+                                    .toString(2))
+                                    .append("\n");
+                        }
+                    }
+
+                    text.append("\nBUTTONS:\n")
+                            .append(data.optJSONArray("buttons"));
+
+                    resultText.setText(text.toString());
+
+                } catch (Exception e) {
+                    resultText.setText(
+                            "Diagnostic error: " + e.getMessage()
+                    );
+                }
+            });
+        }
+    }
+
+    @Override
+    protected void onDestroy() {
+        if (webView != null) {
+            webView.removeJavascriptInterface("CalendarBridge");
+            webView.destroy();
+        }
+        super.onDestroy();
     }
 }
