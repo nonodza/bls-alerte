@@ -8886,6 +8886,15 @@ checkButton.setOnClickListener(v -> {
 
         return;
     }
+   // =============================================
+// GET SELECTED CENTER
+// =============================================
+
+String center = selectedCenter;
+
+if (center == null || center.trim().isEmpty()) {
+    center = "Algiers";
+} 
 // =============================================
 // PREVENT MANUAL CHECK DURING MONITORING
 // =============================================
