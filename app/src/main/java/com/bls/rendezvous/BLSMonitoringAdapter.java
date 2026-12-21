@@ -1,33 +1,28 @@
 package com.bls.rendezvous;
 
-public class UniversalMonitoringEngine {
+public class BLSMonitoringAdapter implements MonitoringAdapter {
 
-    private final MonitoringAdapter adapter;
-
-    public UniversalMonitoringEngine(MonitoringAdapter adapter) {
-        this.adapter = adapter;
-    }
-
+    @Override
     public MonitoringResult check(String target) {
 
-        if (adapter == null) {
-            return new MonitoringResult(
-                    MonitoringResult.Status.UNKNOWN_ERROR,
-                    -1,
-                    "Monitoring adapter is not configured",
-                    0
+        BLSMonitor.Result result =
+                new BLSMonitor().check(target);
+
+        MonitoringResult.Status status;
+
+        try {
+            status = MonitoringResult.Status.valueOf(
+                    result.getStatus().name()
             );
+        } catch (Exception e) {
+            status = MonitoringResult.Status.UNKNOWN_ERROR;
         }
 
-        if (target == null || target.trim().isEmpty()) {
-            return new MonitoringResult(
-                    MonitoringResult.Status.UNKNOWN_ERROR,
-                    -1,
-                    "Monitoring target is empty",
-                    0
-            );
-        }
-
-        return adapter.check(target);
+        return new MonitoringResult(
+                status,
+                result.getHttpCode(),
+                result.getMessage(),
+                result.getResponseTime()
+        );
     }
 }
