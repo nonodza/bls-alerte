@@ -8907,7 +8907,11 @@ boolean monitoringActive =
                 AppointmentMonitoringService.KEY_MONITORING_ACTIVE,
                 false
         );
+
 if (monitoringActive) {
+    showCheckingConfirmation(center);
+    return;
+}
 
     Dialog alertDialog = new Dialog(MainActivity.this);
 
