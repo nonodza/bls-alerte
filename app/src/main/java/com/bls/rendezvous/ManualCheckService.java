@@ -520,26 +520,28 @@ public class ManualCheckService extends Service {
 
             try {
 
-                BLSMonitor monitor =
-                        new BLSMonitor();
+                UniversalMonitoringEngine engine =
+        new UniversalMonitoringEngine(
+                new BLSMonitoringAdapter()
+        );
 
-                BLSMonitor.Result result =
-                        monitor.check(selectedCenterValue);
+MonitoringResult result =
+        engine.check(selectedCenterValue);
 
-                duration =
-                        System.currentTimeMillis()
-                                - startTime;
+duration =
+        System.currentTimeMillis()
+                - startTime;
 
-                if (cancelled ||
-                        Thread.currentThread().isInterrupted()) {
-                    return;
-                }
+if (cancelled ||
+        Thread.currentThread().isInterrupted()) {
+    return;
+}
 
-                finalStatus =
-                        result.getStatus().name();
+finalStatus =
+        result.getStatus().name();
 
-                finalMessage =
-                        result.getMessage();
+finalMessage =
+        result.getMessage();
 
                 if (finalMessage == null ||
                         finalMessage.trim().isEmpty()) {
