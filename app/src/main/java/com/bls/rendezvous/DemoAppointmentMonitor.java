@@ -153,6 +153,7 @@ public class DemoAppointmentMonitor extends Activity {
     // =====================================================
 
     
+
 private void diagnose() {
 
     if (webView == null || !pageLoaded) {
@@ -160,31 +161,103 @@ private void diagnose() {
         return;
     }
 
-    resultText.setText("Testing JavaScript Bridge...");
+    resultText.setText("جاري فحص التقويم والتاريخ والساعات...");
 
     String js =
             "(function() {" +
-            "var result = {" +
+            "try {" +
+
+            "var out = {" +
             "test: 'BRIDGE_OK'," +
             "title: document.title," +
-            "days: document.querySelectorAll('.flatpickr-day').length," +
-            "hours: document.querySelectorAll('button.available-hour').length" +
+            "url: location.href," +
+            "currentDate: ''," +
+            "calendarMonth: ''," +
+            "calendarDays: []," +
+            "availableHours: []," +
+            "availableCount: 0" +
             "};" +
-            "CalendarBridge.onResult(JSON.stringify(result));" +
-            "return 'CALL_SENT';" +
+
+            // Selected calendar day
+            "var selected = document.querySelectorAll(" +
+            "'.flatpickr-day.selected, " +
+            ".datepicker-days .active, " +
+            ".ui-datepicker-current-day, " +
+            "[aria-selected=true]');" +
+
+            "selected.forEach(function(el) {" +
+            "var r = el.getBoundingClientRect();" +
+            "if(r.width && r.height) {" +
+            "var value = el.getAttribute('aria-label') || " +
+            "el.getAttribute('data-date') || " +
+            "el.textContent || '';" +
+            "if(value.trim()) {" +
+            "out.currentDate = value.trim();" +
+            "}" +
+            "}" +
+            "});" +
+
+            // Calendar month
+            "var months = document.querySelectorAll(" +
+            "'.flatpickr-current-month, " +
+            ".datepicker-switch, " +
+            ".ui-datepicker-title');" +
+
+            "months.forEach(function(el) {" +
+            "var r = el.getBoundingClientRect();" +
+            "if(r.width && r.height) {" +
+            "out.calendarMonth = el.textContent.trim();" +
+            "}" +
+            "});" +
+
+            // Calendar days
+            "document.querySelectorAll('.flatpickr-day').forEach(function(el) {" +
+            "var r = el.getBoundingClientRect();" +
+            "if(!r.width || !r.height) return;" +
+
+            "out.calendarDays.push({" +
+            "day: el.textContent.trim()," +
+            "className: String(el.className)," +
+            "disabled: el.classList.contains('flatpickr-disabled')," +
+            "selected: el.classList.contains('selected')," +
+            "today: el.classList.contains('today')," +
+            "dateLabel: el.getAttribute('aria-label') || ''" +
+            "});" +
+            "});" +
+
+            // Available appointment hours
+            "document.querySelectorAll('button.available-hour').forEach(function(el) {" +
+            "var r = el.getBoundingClientRect();" +
+            "if(!r.width || !r.height) return;" +
+
+            "out.availableHours.push({" +
+            "time: el.textContent.trim()," +
+            "selected: el.classList.contains('selected-hour')" +
+            "});" +
+            "});" +
+
+            "out.availableCount = out.availableHours.length;" +
+
+            "CalendarBridge.onResult(JSON.stringify(out));" +
+
+            "} catch(e) {" +
+            "CalendarBridge.onError(String(e));" +
+            "}" +
             "})()";
 
     webView.evaluateJavascript(js, value -> {
 
-        runOnUiThread(() -> {
-
-            resultText.append(
-                    "\n\nJAVASCRIPT RETURN: " +
-                    String.valueOf(value)
-            );
-        });
+        if (value == null) {
+            runOnUiThread(() -> {
+                resultText.append(
+                        "\n\nملاحظة: لم يرجع JavaScript قيمة مباشرة، " +
+                        "ننتظر نتيجة Bridge."
+                );
+            });
+        }
     });
 }
+
 
 
     // =====================================================
@@ -203,113 +276,114 @@ private void diagnose() {
             });
         }
 
-        @JavascriptInterface
-        public void onResult(String json) {
+        
+@JavascriptInterface
+public void onResult(String json) {
 
-            runOnUiThread(() -> {
-       if (json.contains("\"test\":\"BRIDGE_OK\"")) {
-    resultText.setText(
-            "SUCCESS: BRIDGE WORKS\n\n" + json
-    );
-    return;
-}
-                // Handle plain-text bridge test messages
-                if ("BRIDGE_TEST_SUCCESS".equals(json)) {
+    runOnUiThread(() -> {
 
-                    resultText.setText(
-                            "BRIDGE TEST SUCCESS\n" +
-                            "JavaScript connected to Android successfully."
-                    );
+        try {
 
-                    return;
-                }
+            JSONObject data = new JSONObject(json);
 
-                try {
+            StringBuilder text = new StringBuilder();
 
-                    JSONObject data = new JSONObject(json);
+            text.append("DIAGNOSTIC STATUS: SUCCESS\n\n");
 
-                    StringBuilder text = new StringBuilder();
+            text.append("PAGE:\n")
+                    .append(data.optString("title"))
+                    .append("\n\n");
 
-                    text.append("PAGE: ")
-                            .append(data.optString("title"))
-                            .append("\n\n");
+            text.append("SELECTED DATE:\n")
+                    .append(data.optString(
+                            "currentDate",
+                            "Not detected"
+                    ))
+                    .append("\n\n");
 
-                    text.append("SELECTED DATE: ")
-                            .append(data.optString(
-                                    "currentDate",
-                                    "Not detected"
-                            ))
+            text.append("CALENDAR MONTH:\n")
+                    .append(data.optString(
+                            "calendarMonth",
+                            "Not detected"
+                    ))
+                    .append("\n\n");
+
+            // Calendar days
+            text.append("CALENDAR DAYS:\n");
+
+            JSONArray days =
+                    data.optJSONArray("calendarDays");
+
+            if (days != null && days.length() > 0) {
+
+                for (int i = 0; i < days.length(); i++) {
+
+                    JSONObject day = days.getJSONObject(i);
+
+                    text.append("Day: ")
+                            .append(day.optString("day"))
+                            .append(" | Disabled: ")
+                            .append(day.optBoolean("disabled"))
+                            .append(" | Selected: ")
+                            .append(day.optBoolean("selected"))
+                            .append(" | Today: ")
+                            .append(day.optBoolean("today"))
+                            .append(" | Class: ")
+                            .append(day.optString("className"))
                             .append("\n");
-
-                    text.append("CALENDAR MONTH: ")
-                            .append(data.optString(
-                                    "calendarMonth",
-                                    "Not detected"
-                            ))
-                            .append("\n\n");
-
-                    text.append("CALENDAR DAYS:\n");
-
-                    JSONArray days =
-                            data.optJSONArray("calendarDays");
-
-                    if (days != null && days.length() > 0) {
-
-                        for (int i = 0; i < days.length(); i++) {
-
-                            text.append(
-                                    days.getJSONObject(i).toString(2)
-                            ).append("\n");
-                        }
-
-                    } else {
-
-                        text.append(
-                                "No calendar day elements found.\n"
-                        );
-                    }
-
-                    text.append("\nAVAILABLE HOURS COUNT: ")
-                            .append(data.optInt("availableCount"))
-                            .append("\n\n");
-
-                    text.append("AVAILABLE HOURS:\n");
-
-                    JSONArray hours =
-                            data.optJSONArray("availableHours");
-
-                    if (hours != null && hours.length() > 0) {
-
-                        for (int i = 0; i < hours.length(); i++) {
-
-                            text.append(
-                                    hours.getJSONObject(i).toString(2)
-                            ).append("\n");
-                        }
-
-                    } else {
-
-                        text.append(
-                                "No available hours found.\n"
-                        );
-                    }
-
-                    text.append("\nPAGE URL:\n")
-                            .append(data.optString("url"));
-
-                    resultText.setText(text.toString());
-
-                } catch (Exception e) {
-
-                    resultText.setText(
-                            "Diagnostic parsing error:\n" +
-                            e.getMessage() +
-                            "\n\nReceived:\n" + json
-                    );
                 }
-            });
+
+            } else {
+
+                text.append("No calendar day elements found.\n");
+            }
+
+            // Available hours
+            text.append("\nAVAILABLE HOURS COUNT: ")
+                    .append(data.optInt("availableCount"))
+                    .append("\n\n");
+
+            text.append("AVAILABLE HOURS:\n");
+
+            JSONArray hours =
+                    data.optJSONArray("availableHours");
+
+            if (hours != null && hours.length() > 0) {
+
+                for (int i = 0; i < hours.length(); i++) {
+
+                    JSONObject hour = hours.getJSONObject(i);
+
+                    text.append(hour.optString("time"));
+
+                    if (hour.optBoolean("selected")) {
+                        text.append(" [SELECTED]");
+                    }
+
+                    text.append("\n");
+                }
+
+            } else {
+
+                text.append("No available hours found.\n");
+            }
+
+            text.append("\nPAGE URL:\n")
+                    .append(data.optString("url"));
+
+            resultText.setText(text.toString());
+
+        } catch (Exception e) {
+
+            resultText.setText(
+                    "Diagnostic parsing error:\n" +
+                    e.getMessage() +
+                    "\n\nReceived:\n" + json
+            );
         }
-    }
+    });
+}
+    } 
 
     // =====================================================
     // DESTROY
