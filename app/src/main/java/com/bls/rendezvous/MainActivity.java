@@ -9123,11 +9123,7 @@ dialogSubtitle.setGravity(Gravity.CENTER);
         return;
     }
 
-    String center = selectedCenter;
-
-    if (center == null || center.trim().isEmpty()) {
-        center = "Algiers";
-    }
+    
 
     android.content.SharedPreferences prefs =
             getSharedPreferences(
@@ -9151,7 +9147,7 @@ dialogSubtitle.setGravity(Gravity.CENTER);
                     0L
             )
             .putBoolean(
-                    ManualCheckService.KEY_FINISHED,
+                    ManualCheckervice.KEY_FINISHED,
                     false
             )
             .apply();
