@@ -12,7 +12,7 @@ public class UniversalMonitoringEngine {
 
         if (adapter == null) {
             return new MonitoringResult(
-                    "UNKNOWN_ERROR",
+                    MonitoringResult.Status.UNKNOWN_ERROR,
                     -1,
                     "Monitoring adapter is not configured",
                     0
@@ -21,7 +21,7 @@ public class UniversalMonitoringEngine {
 
         if (target == null || target.trim().isEmpty()) {
             return new MonitoringResult(
-                    "UNKNOWN_ERROR",
+                    MonitoringResult.Status.UNKNOWN_ERROR,
                     -1,
                     "Monitoring target is empty",
                     0
