@@ -11462,17 +11462,23 @@ private Button smallButton(String label) {
     }
 
 
+
 // =====================================================
 // OFFICIAL VISA PORTAL URL
 // =====================================================
 
 public static String getVisaPortalUrl(String selectedCountry) {
 
-    if (selectedCountry == null) {
+    if (selectedCountry == null || selectedCountry.trim().isEmpty()) {
         return null;
     }
 
-    switch (selectedCountry.trim()) {
+    // Normalize country value
+    String country = selectedCountry.trim();
+
+    switch (country) {
+
+        // ================= SCHENGEN COUNTRIES =================
 
         case "AT":
         case "Austria":
@@ -11591,24 +11597,40 @@ public static String getVisaPortalUrl(String selectedCountry) {
         case "Switzerland":
             return "https://www.eda.admin.ch/countries/algeria/en/home/visa/entry-ch.html";
 
+
+        // ================= AMERICAS =================
+
+        case "US":
         case "USA":
         case "United States":
             return "https://travel.state.gov/content/travel/en/us-visas.html";
 
+        case "CA":
         case "Canada":
             return "https://www.canada.ca/en/immigration-refugees-citizenship/services/visit-canada.html";
 
+
+        // ================= UNITED KINGDOM =================
+
+        case "GB":
+        case "UK":
         case "United Kingdom":
             return "https://www.gov.uk/standard-visitor";
 
+
+        // ================= AUSTRALIA =================
+
+        case "AU":
         case "Australia":
             return "https://immi.homeaffairs.gov.au/visas/getting-a-visa/visa-finder/visit";
+
+
+        // ================= UNKNOWN COUNTRY =================
 
         default:
             return null;
     }
-}
-       
+}       
             
 // =========================================================
 // OLD VISA METHODS — TEMPORARY
