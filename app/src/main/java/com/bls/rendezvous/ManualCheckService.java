@@ -23,8 +23,8 @@ import androidx.annotation.Nullable;
 
 import java.text.SimpleDateFormat;
 import java.util.Date;
-import java.util.Locale;
 import java.util.HashMap;
+import java.util.Locale;
 import java.util.Map;
 
 public class ManualCheckService extends Service {
@@ -52,7 +52,6 @@ public class ManualCheckService extends Service {
 
     private static final int NOTIFICATION_ID = 2001;
 
-    // Five-second countdown before the real check starts
     private static final long COUNTDOWN_TIME = 5000L;
 
     private final Handler mainHandler =
@@ -63,6 +62,8 @@ public class ManualCheckService extends Service {
     public static volatile boolean isRunning = false;
 
     private String selectedCountry = "Unknown country";
+
+    private String selectedCenter = "Algiers";
 
     private Thread checkThread;
 
@@ -86,7 +87,6 @@ public class ManualCheckService extends Service {
             R.drawable.notification_pulse_ring_3,
             R.drawable.notification_pulse_ring_4
     };
-
 
     // =====================================================
     // PULSE ANIMATION
@@ -120,7 +120,6 @@ public class ManualCheckService extends Service {
             mainHandler.postDelayed(this, 250);
         }
     };
-
 
     // =====================================================
     // COUNTDOWN TIMER
@@ -159,7 +158,6 @@ public class ManualCheckService extends Service {
             mainHandler.postDelayed(this, 1000);
         }
     };
-
 
     // =====================================================
     // COUNTRY DISPLAY
@@ -292,7 +290,6 @@ public class ManualCheckService extends Service {
         return "🌍 " + value;
     }
 
-
     // =====================================================
     // ON CREATE
     // =====================================================
@@ -302,7 +299,6 @@ public class ManualCheckService extends Service {
         super.onCreate();
         createNotificationChannel();
     }
-
 
     // =====================================================
     // ON START COMMAND
@@ -321,7 +317,6 @@ public class ManualCheckService extends Service {
         }
 
         String action = intent.getAction();
-
 
         // =================================================
         // DISMISS
@@ -347,7 +342,6 @@ public class ManualCheckService extends Service {
 
             return START_NOT_STICKY;
         }
-
 
         // =================================================
         // CANCEL
@@ -384,7 +378,6 @@ public class ManualCheckService extends Service {
             return START_NOT_STICKY;
         }
 
-
         // =================================================
         // START
         // =================================================
@@ -403,8 +396,7 @@ public class ManualCheckService extends Service {
             String center =
                     intent.getStringExtra("center");
 
-            if (center == null ||
-                    center.trim().isEmpty()) {
+            if (center == null || center.trim().isEmpty()) {
                 center = "Algiers";
             }
 
@@ -449,19 +441,13 @@ public class ManualCheckService extends Service {
                     buildProgressNotification(progressMessage)
             );
 
-            // Start countdown immediately
             mainHandler.post(progressTickerRunnable);
 
-            // Save selected center for the delayed check
             selectedCenter = center;
         }
 
         return START_NOT_STICKY;
     }
-
-
-    private String selectedCenter = "Algiers";
-
 
     // =====================================================
     // START REAL CHECK AFTER COUNTDOWN
@@ -477,7 +463,6 @@ public class ManualCheckService extends Service {
 
         mainHandler.removeCallbacks(progressTickerRunnable);
 
-        // Hide countdown and show ACTIVE with pulse
         pulseStarted = true;
 
         NotificationManager manager =
@@ -496,8 +481,6 @@ public class ManualCheckService extends Service {
 
         startManualCheck(selectedCenter, currentStartId);
     }
-
-
     // =====================================================
     // START MANUAL CHECK
     // =====================================================
@@ -520,28 +503,29 @@ public class ManualCheckService extends Service {
 
             try {
 
+                // Use the Universal Monitoring Engine
                 UniversalMonitoringEngine engine =
-        new UniversalMonitoringEngine(
-                new BLSMonitoringAdapter()
-        );
+                        new UniversalMonitoringEngine(
+                                new BLSMonitoringAdapter()
+                        );
 
-MonitoringResult result =
-        engine.check(selectedCenterValue);
+                MonitoringResult result =
+                        engine.check(selectedCenterValue);
 
-duration =
-        System.currentTimeMillis()
-                - startTime;
+                duration =
+                        System.currentTimeMillis()
+                                - startTime;
 
-if (cancelled ||
-        Thread.currentThread().isInterrupted()) {
-    return;
-}
+                if (cancelled ||
+                        Thread.currentThread().isInterrupted()) {
+                    return;
+                }
 
-finalStatus =
-        result.getStatus().name();
+                finalStatus =
+                        result.getStatus().name();
 
-finalMessage =
-        result.getMessage();
+                finalMessage =
+                        result.getMessage();
 
                 if (finalMessage == null ||
                         finalMessage.trim().isEmpty()) {
@@ -580,34 +564,33 @@ finalMessage =
             // No final notification for now.
             // The final notification will be enabled
             // after the real checking system is completed.
-            
-mainHandler.post(() -> {
 
-    if (cancelled) {
-        return;
+            mainHandler.post(() -> {
+
+                if (cancelled) {
+                    return;
+                }
+
+                // Stop countdown updates only.
+                // Keep pulse animation running.
+                mainHandler.removeCallbacks(progressTickerRunnable);
+
+                // Keep service active while notification is visible.
+                isRunning = true;
+
+                getSharedPreferences(PREFS_NAME, MODE_PRIVATE)
+                        .edit()
+                        .putBoolean(KEY_START_BLOCKED, true)
+                        .apply();
+
+                checkThread = null;
+            });
+
+        });
+
+        checkThread.start();
     }
 
-    // Stop countdown updates only.
-    // Keep pulse animation running.
-    mainHandler.removeCallbacks(progressTickerRunnable);
-
-    // Keep service active while notification is visible.
-    isRunning = true;
-
-    getSharedPreferences(PREFS_NAME, MODE_PRIVATE)
-            .edit()
-            .putBoolean(KEY_START_BLOCKED, true)
-            .apply();
-
-        checkThread = null;
-});
-
-});
-
-checkThread.start();
-
-}
-            
     // =====================================================
     // SAVE RESULT
     // =====================================================
@@ -635,7 +618,6 @@ checkThread.start();
                 .putBoolean(KEY_FINISHED, finished)
                 .apply();
     }
-
 
     // =====================================================
     // PROGRESS NOTIFICATION
@@ -802,8 +784,6 @@ checkThread.start();
 
         return builder.build();
     }
-
-
     // =====================================================
     // SHOW FINAL NOTIFICATION
     // Kept for future use - currently not called
@@ -1018,7 +998,6 @@ checkThread.start();
         );
     }
 
-
     // =====================================================
     // NOTIFICATION CHANNEL
     // =====================================================
@@ -1046,7 +1025,6 @@ checkThread.start();
             }
         }
     }
-
 
     // =====================================================
     // ON DESTROY
@@ -1098,7 +1076,6 @@ checkThread.start();
 
         super.onDestroy();
     }
-
 
     // =====================================================
     // BIND
