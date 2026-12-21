@@ -12893,8 +12893,62 @@ title.setTypeface(
 // DESTINATION NAVIGATION
 // =================================================
 
-if (selectedDestination[0] == 0) {
-    showSchengenCountries();
+
+switch (selectedDestination[0]) {
+
+    case 0:
+        // SCHENGEN
+        showSchengenCountries();
+        break;
+
+    case 1:
+        // UNITED STATES
+        selectedCountry = "US";
+        getSharedPreferences("RV_SETTINGS", MODE_PRIVATE)
+                .edit()
+                .putString("selected_country", "US")
+                .apply();
+        showApplicationCenters();
+        break;
+
+    case 2:
+        // UNITED KINGDOM
+        selectedCountry = "GB";
+        getSharedPreferences("RV_SETTINGS", MODE_PRIVATE)
+                .edit()
+                .putString("selected_country", "GB")
+                .apply();
+        showApplicationCenters();
+        break;
+
+    case 3:
+        // CANADA
+        selectedCountry = "CA";
+        getSharedPreferences("RV_SETTINGS", MODE_PRIVATE)
+                .edit()
+                .putString("selected_country", "CA")
+                .apply();
+        showApplicationCenters();
+        break;
+
+    case 4:
+        // AUSTRALIA
+        selectedCountry = "AU";
+        getSharedPreferences("RV_SETTINGS", MODE_PRIVATE)
+                .edit()
+                .putString("selected_country", "AU")
+                .apply();
+        showApplicationCenters();
+        break;
+
+    case 5:
+        // OTHER COUNTRIES
+        Toast.makeText(
+                this,
+                "More destinations coming soon.",
+                Toast.LENGTH_SHORT
+        ).show();
+        break;
 }
 });
       
