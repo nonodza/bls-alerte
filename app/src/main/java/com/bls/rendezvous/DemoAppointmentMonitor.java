@@ -267,7 +267,8 @@ public void onResult(String json) {
                     "Diagnostic error: " + e.getMessage()
             );
         }
-    });
+            });
+    }
 }
     @Override
     protected void onDestroy() {
