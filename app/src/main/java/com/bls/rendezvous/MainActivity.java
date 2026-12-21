@@ -9242,7 +9242,9 @@ manualCheckIntent.putExtra("country", selectedCountry);
                 false
         );
          
-        if (finished && !"CHECKING".equals(status)) {
+        if (finished
+        && !"CHECKING".equals(status)
+        && !manualServiceStillActive) {
 
             String message = prefs.getString(
                     ManualCheckService.KEY_MESSAGE,
