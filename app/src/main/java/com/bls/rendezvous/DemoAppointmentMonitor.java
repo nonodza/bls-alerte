@@ -7,6 +7,7 @@ import android.view.Gravity;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import android.webkit.WebChromeClient;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
@@ -21,6 +22,7 @@ public class DemoAppointmentMonitor extends Activity {
 
     private WebView webView;
     private TextView resultText;
+    private boolean pageLoaded = false;
 
     private static final String URL =
             "https://demo.easyappointments.org/";
@@ -52,21 +54,17 @@ public class DemoAppointmentMonitor extends Activity {
         copyButton.setText("COPY DIAGNOSTIC");
         copyButton.setTextSize(14);
         copyButton.setTextColor(Color.WHITE);
-        copyButton.setTypeface(
-                null,
-                android.graphics.Typeface.BOLD
-        );
+        copyButton.setTypeface(null,
+                android.graphics.Typeface.BOLD);
         copyButton.setGravity(Gravity.CENTER);
         copyButton.setPadding(8, 14, 8, 14);
-        copyButton.setBackgroundColor(
-                Color.rgb(45, 65, 150)
-        );
+        copyButton.setBackgroundColor(Color.rgb(45, 65, 150));
 
         copyButton.setOnClickListener(v -> {
 
             ClipboardManager clipboard =
                     (ClipboardManager)
-                            getSystemService(CLIPBOARD_SERVICE);
+                    getSystemService(CLIPBOARD_SERVICE);
 
             ClipData clip = ClipData.newPlainText(
                     "Calendar Diagnostic",
@@ -89,25 +87,18 @@ public class DemoAppointmentMonitor extends Activity {
 
         root.addView(
                 scroll,
-                new LinearLayout.LayoutParams(
-                        -1,
-                        dp(220)
-                )
+                new LinearLayout.LayoutParams(-1, dp(220))
         );
 
         TextView scanButton = new TextView(this);
         scanButton.setText("DIAGNOSE CALENDAR");
         scanButton.setTextColor(Color.WHITE);
         scanButton.setTextSize(15);
-        scanButton.setTypeface(
-                null,
-                android.graphics.Typeface.BOLD
-        );
+        scanButton.setTypeface(null,
+                android.graphics.Typeface.BOLD);
         scanButton.setGravity(Gravity.CENTER);
         scanButton.setPadding(8, 14, 8, 14);
-        scanButton.setBackgroundColor(
-                Color.rgb(45, 65, 150)
-        );
+        scanButton.setBackgroundColor(Color.rgb(45, 65, 150));
 
         root.addView(scanButton);
 
@@ -121,15 +112,26 @@ public class DemoAppointmentMonitor extends Activity {
                 "CalendarBridge"
         );
 
-        webView.setWebViewClient(new WebViewClient());
+        webView.setWebChromeClient(new WebChromeClient());
+
+        webView.setWebViewClient(new WebViewClient() {
+
+            @Override
+            public void onPageFinished(WebView view, String url) {
+                super.onPageFinished(view, url);
+
+                pageLoaded = true;
+
+                resultText.setText(
+                        "تم تحميل صفحة الحجز.\n" +
+                        "اختر اليوم المطلوب ثم اضغط DIAGNOSE CALENDAR."
+                );
+            }
+        });
 
         root.addView(
                 webView,
-                new LinearLayout.LayoutParams(
-                        -1,
-                        0,
-                        1
-                )
+                new LinearLayout.LayoutParams(-1, 0, 1)
         );
 
         setContentView(root);
@@ -152,6 +154,15 @@ public class DemoAppointmentMonitor extends Activity {
 
     private void diagnose() {
 
+        if (webView == null || !pageLoaded) {
+
+            resultText.setText(
+                    "الصفحة لم تكتمل بعد. انتظر تحميل التقويم."
+            );
+
+            return;
+        }
+
         resultText.setText(
                 "جاري فحص التاريخ والأيام والمواعيد..."
         );
@@ -159,13 +170,16 @@ public class DemoAppointmentMonitor extends Activity {
         String js =
                 "(function() {" +
 
+                "try {" +
+
                 "var out = {" +
                 "title: document.title," +
                 "currentDate: ''," +
                 "calendarMonth: ''," +
                 "calendarDays: []," +
                 "availableHours: []," +
-                "availableCount: 0" +
+                "availableCount: 0," +
+                "url: location.href" +
                 "};" +
 
                 // Selected date
@@ -173,34 +187,49 @@ public class DemoAppointmentMonitor extends Activity {
                 "'.flatpickr-day.selected'," +
                 "'.datepicker-days .active'," +
                 "'.ui-datepicker-current-day'," +
-                "[aria-selected='true']" +
+                "[aria-selected='true']," +
+                "[aria-pressed='true']" +
                 "];" +
 
                 "selectedSelectors.forEach(function(selector) {" +
                 "document.querySelectorAll(selector).forEach(function(el) {" +
                 "var r = el.getBoundingClientRect();" +
                 "if(r.width && r.height) {" +
-                "out.currentDate = (" +
-                "el.getAttribute('aria-label') || " +
+                "var value = el.getAttribute('aria-label') || " +
                 "el.getAttribute('data-date') || " +
-                "el.textContent || ''" +
-                ").trim();" +
+                "el.getAttribute('data-day') || " +
+                "el.textContent || '';" +
+                "if(value.trim()) out.currentDate = value.trim();" +
                 "}" +
                 "});" +
                 "});" +
 
                 // Calendar days
-                "document.querySelectorAll('.flatpickr-day').forEach(function(el) {" +
+                "var daySelectors = [" +
+                "'.flatpickr-day'," +
+                "'.datepicker-days td'," +
+                "'.ui-datepicker-calendar td'," +
+                "[data-date]" +
+                "];" +
+
+                "daySelectors.forEach(function(selector) {" +
+                "document.querySelectorAll(selector).forEach(function(el) {" +
                 "var r = el.getBoundingClientRect();" +
                 "if(!r.width || !r.height) return;" +
+                "if(el.children.length && !el.classList.contains('flatpickr-day')) return;" +
 
                 "out.calendarDays.push({" +
                 "text: el.textContent.trim()," +
-                "className: el.className," +
-                "disabled: el.classList.contains('flatpickr-disabled')," +
-                "selected: el.classList.contains('selected')," +
-                "today: el.classList.contains('today')," +
-                "dateLabel: el.getAttribute('aria-label') || ''" +
+                "className: String(el.className)," +
+                "disabled: el.classList.contains('flatpickr-disabled') || " +
+                "el.classList.contains('disabled') || " +
+                "el.getAttribute('aria-disabled') === 'true'," +
+                "selected: el.classList.contains('selected') || " +
+                "el.classList.contains('active') || " +
+                "el.getAttribute('aria-selected') === 'true'," +
+                "dateLabel: el.getAttribute('aria-label') || " +
+                "el.getAttribute('data-date') || ''" +
+                "});" +
                 "});" +
                 "});" +
 
@@ -218,22 +247,39 @@ public class DemoAppointmentMonitor extends Activity {
                 "out.availableCount = out.availableHours.length;" +
 
                 // Calendar month
-                "var monthCandidates = document.querySelectorAll(" +
-                "'.flatpickr-current-month, .datepicker-switch, .ui-datepicker-title'" +
-                ");" +
+                "var monthSelectors = [" +
+                "'.flatpickr-current-month'," +
+                "'.datepicker-switch'," +
+                "'.ui-datepicker-title'" +
+                "];" +
 
-                "monthCandidates.forEach(function(el) {" +
+                "monthSelectors.forEach(function(selector) {" +
+                "document.querySelectorAll(selector).forEach(function(el) {" +
                 "var r = el.getBoundingClientRect();" +
                 "if(r.width && r.height) {" +
                 "out.calendarMonth = el.textContent.trim();" +
                 "}" +
                 "});" +
+                "});" +
 
                 "CalendarBridge.onResult(JSON.stringify(out));" +
 
+                "} catch(error) {" +
+                "CalendarBridge.onError(String(error));" +
+                "}" +
+
                 "})();";
 
-        webView.evaluateJavascript(js, null);
+        webView.evaluateJavascript(js, value -> {
+
+            if (value == null || "null".equals(value)) {
+
+                resultText.setText(
+                        "لم يرجع JavaScript أي نتيجة.\n" +
+                        "أعد المحاولة وأرسل لي التشخيص."
+                );
+            }
+        });
     }
 
     // =====================================================
@@ -241,6 +287,16 @@ public class DemoAppointmentMonitor extends Activity {
     // =====================================================
 
     private class Bridge {
+
+        @JavascriptInterface
+        public void onError(String error) {
+
+            runOnUiThread(() -> {
+                resultText.setText(
+                        "JAVASCRIPT ERROR:\n" + error
+                );
+            });
+        }
 
         @JavascriptInterface
         public void onResult(String json) {
@@ -271,7 +327,6 @@ public class DemoAppointmentMonitor extends Activity {
                             ))
                             .append("\n\n");
 
-                    // Calendar days
                     text.append("CALENDAR DAYS:\n");
 
                     JSONArray days =
@@ -280,20 +335,15 @@ public class DemoAppointmentMonitor extends Activity {
                     if (days != null && days.length() > 0) {
 
                         for (int i = 0; i < days.length(); i++) {
-
                             text.append(
                                     days.getJSONObject(i).toString(2)
                             ).append("\n");
                         }
 
                     } else {
-
-                        text.append(
-                                "No calendar day elements found.\n"
-                        );
+                        text.append("No calendar day elements found.\n");
                     }
 
-                    // Available hours
                     text.append("\nAVAILABLE HOURS COUNT: ")
                             .append(data.optInt("availableCount"))
                             .append("\n\n");
@@ -306,25 +356,24 @@ public class DemoAppointmentMonitor extends Activity {
                     if (hours != null && hours.length() > 0) {
 
                         for (int i = 0; i < hours.length(); i++) {
-
                             text.append(
                                     hours.getJSONObject(i).toString(2)
                             ).append("\n");
                         }
 
                     } else {
-
-                        text.append(
-                                "No available hours found.\n"
-                        );
+                        text.append("No available hours found.\n");
                     }
+
+                    text.append("\nPAGE URL:\n")
+                            .append(data.optString("url"));
 
                     resultText.setText(text.toString());
 
                 } catch (Exception e) {
 
                     resultText.setText(
-                            "Diagnostic error: " +
+                            "Diagnostic parsing error:\n" +
                             e.getMessage()
                     );
                 }
