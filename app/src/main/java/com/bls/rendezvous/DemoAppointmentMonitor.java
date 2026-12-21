@@ -153,58 +153,38 @@ public class DemoAppointmentMonitor extends Activity {
     // =====================================================
 
     
+
 private void diagnose() {
 
     if (webView == null || !pageLoaded) {
-        resultText.setText("الصفحة لم تكتمل بعد.");
+        resultText.setText("Page is not loaded.");
         return;
     }
 
-    resultText.setText("TEST 1: جاري اختبار JavaScript...");
+    resultText.setText("Testing JavaScript and Android Bridge...");
 
     String js =
             "(function() {" +
-            "try {" +
-
-            "var bridgeExists = typeof CalendarBridge !== 'undefined';" +
-
-            "var info = {" +
-            "javascript: true," +
-            "bridge: bridgeExists," +
-            "title: document.title," +
-            "url: location.href," +
-            "dayElements: document.querySelectorAll('.flatpickr-day').length," +
-            "hourElements: document.querySelectorAll('button.available-hour').length" +
-            "};" +
-
-            "if (bridgeExists) {" +
-            "CalendarBridge.onResult(JSON.stringify(info));" +
-            "} else {" +
-            "console.log('CalendarBridge not found');" +
-            "}" +
-
-            "} catch(e) {" +
-            "if(typeof CalendarBridge !== 'undefined') {" +
-            "CalendarBridge.onError(String(e));" +
-            "}" +
-            "}" +
-            "})();";
+            "return 'JS_OK | TITLE=' + document.title +" +
+            "' | BRIDGE=' + (typeof CalendarBridge) +" +
+            "' | DAYS=' + document.querySelectorAll('.flatpickr-day').length +" +
+            "' | HOURS=' + document.querySelectorAll('button.available-hour').length;" +
+            "})()";
 
     webView.evaluateJavascript(js, value -> {
 
         runOnUiThread(() -> {
 
-            String returned = value == null ? "NULL" : value;
-
             resultText.setText(
-                    "JAVASCRIPT EXECUTION RESULT:\n" +
-                    returned +
-                    "\n\nWAITING FOR BRIDGE RESULT..."
+                    "JAVASCRIPT TEST:\n" +
+                    String.valueOf(value) +
+                    "\n\nANDROID BRIDGE TEST:\n" +
+                    "Waiting for separate bridge callback."
             );
+
         });
     });
 }
-
 
     // =====================================================
     // JAVASCRIPT BRIDGE
