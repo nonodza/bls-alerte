@@ -154,6 +154,7 @@ public class DemoAppointmentMonitor extends Activity {
 
     
 
+
 private void diagnose() {
 
     if (webView == null || !pageLoaded) {
@@ -161,27 +162,22 @@ private void diagnose() {
         return;
     }
 
-    resultText.setText("Testing JavaScript and Android Bridge...");
+    resultText.setText("Testing Android Bridge...");
 
     String js =
             "(function() {" +
-            "return 'JS_OK | TITLE=' + document.title +" +
-            "' | BRIDGE=' + (typeof CalendarBridge) +" +
-            "' | DAYS=' + document.querySelectorAll('.flatpickr-day').length +" +
-            "' | HOURS=' + document.querySelectorAll('button.available-hour').length;" +
+            "CalendarBridge.onResult('BRIDGE_TEST_SUCCESS');" +
+            "return 'JAVASCRIPT_CALL_SENT';" +
             "})()";
 
     webView.evaluateJavascript(js, value -> {
 
         runOnUiThread(() -> {
 
-            resultText.setText(
-                    "JAVASCRIPT TEST:\n" +
-                    String.valueOf(value) +
-                    "\n\nANDROID BRIDGE TEST:\n" +
-                    "Waiting for separate bridge callback."
+            resultText.append(
+                    "\n\nJAVASCRIPT RETURN:\n" +
+                    String.valueOf(value)
             );
-
         });
     });
 }
