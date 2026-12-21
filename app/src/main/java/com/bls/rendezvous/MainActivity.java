@@ -762,6 +762,57 @@ LinearLayout.LayoutParams containerParams = new LinearLayout.LayoutParams(
         LinearLayout.LayoutParams.MATCH_PARENT, dp(88) );
 containerParams.setMargins(dp(6), dp(6), dp(8), dp(12));
 content.addView(heroContainer, containerParams);
+
+// =====================================================
+// CALENDAR DIAGNOSTIC BUTTON
+// =====================================================
+
+TextView diagnosticButton = text(
+        "CALENDAR DIAGNOSTIC",
+        13,
+        Color.WHITE
+);
+
+diagnosticButton.setGravity(Gravity.CENTER);
+diagnosticButton.setTypeface(
+        Typeface.DEFAULT_BOLD
+);
+
+GradientDrawable diagnosticBg =
+        new GradientDrawable(
+                GradientDrawable.Orientation.LEFT_RIGHT,
+                new int[]{
+                        Color.parseColor("#263B82"),
+                        Color.parseColor("#5266C8"),
+                        Color.parseColor("#238FB5")
+                }
+        );
+
+diagnosticBg.setCornerRadius(dp(13));
+diagnosticButton.setBackground(diagnosticBg);
+
+LinearLayout.LayoutParams diagnosticParams =
+        new LinearLayout.LayoutParams(
+                -1,
+                dp(46)
+        );
+
+diagnosticParams.setMargins(
+        dp(6), 0, dp(8), dp(12)
+);
+
+content.addView(
+        diagnosticButton,
+        diagnosticParams
+);
+
+diagnosticButton.setOnClickListener(v -> {
+    Intent intent = new Intent(
+            MainActivity.this,
+            DemoAppointmentMonitor.class
+    );
+    startActivity(intent);
+});
   
 // =====================================================
 // CURRENT APPLICATION TOP
