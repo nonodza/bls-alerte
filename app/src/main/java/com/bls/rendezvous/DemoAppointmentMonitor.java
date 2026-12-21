@@ -44,6 +44,37 @@ public class DemoAppointmentMonitor extends Activity {
         resultText.setTextSize(14);
         resultText.setTextColor(Color.DKGRAY);
         resultText.setPadding(8, 12, 8, 12);
+        
+TextView copyButton = new TextView(this);
+copyButton.setText("COPY DIAGNOSTIC");
+copyButton.setTextSize(14);
+copyButton.setTextColor(Color.WHITE);
+copyButton.setTypeface(null, android.graphics.Typeface.BOLD);
+copyButton.setGravity(Gravity.CENTER);
+copyButton.setPadding(8, 14, 8, 14);
+copyButton.setBackgroundColor(Color.rgb(45, 65, 150));
+
+copyButton.setOnClickListener(v -> {
+    android.content.ClipboardManager clipboard =
+            (android.content.ClipboardManager)
+                    getSystemService(CLIPBOARD_SERVICE);
+
+    android.content.ClipData clip =
+            android.content.ClipData.newPlainText(
+                    "Calendar Diagnostic",
+                    resultText.getText().toString()
+            );
+
+    clipboard.setPrimaryClip(clip);
+
+    android.widget.Toast.makeText(
+            this,
+            "Diagnostic copied successfully",
+            android.widget.Toast.LENGTH_SHORT
+    ).show();
+});
+
+root.addView(copyButton);
 
         ScrollView scroll = new ScrollView(this);
         scroll.addView(resultText);
