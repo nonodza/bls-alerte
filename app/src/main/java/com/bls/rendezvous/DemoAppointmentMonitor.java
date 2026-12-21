@@ -123,9 +123,10 @@ root.addView(copyButton);
     }
 
     
+
 private void diagnose() {
 
-    resultText.setText("جاري فحص خصائص أيام التقويم...");
+    resultText.setText("جاري فحص التقويم والساعات المتاحة...");
 
     String js =
             "(function() {" +
@@ -133,7 +134,8 @@ private void diagnose() {
             "var out = {" +
             "title: document.title," +
             "flatpickrInstances: []," +
-            "days: []" +
+            "days: []," +
+            "hours: []" +
             "};" +
 
             // Find Flatpickr instances
@@ -148,11 +150,7 @@ private void diagnose() {
             "return fp.formatDate(d, 'Y-m-d');" +
             "})," +
             "currentMonth: fp.currentMonth + 1," +
-            "currentYear: fp.currentYear," +
-            "minDate: fp.config.minDate ? String(fp.config.minDate) : null," +
-            "maxDate: fp.config.maxDate ? String(fp.config.maxDate) : null," +
-            "disableRules: String(fp.config.disable)," +
-            "enableRules: String(fp.config.enable)" +
+            "currentYear: fp.currentYear" +
             "});" +
             "});" +
 
@@ -169,14 +167,40 @@ private void diagnose() {
             "String(d.getDate()).padStart(2,'0') : null," +
             "text: day.textContent.trim()," +
             "className: day.className," +
-            "disabledProperty: day.disabled === true," +
-            "disabledClass: day.classList.contains('flatpickr-disabled')," +
-            "ariaLabel: day.getAttribute('aria-label')," +
-            "tabIndex: day.getAttribute('tabindex')," +
-            "title: day.title," +
-            "color: s.color," +
+            "disabledClass: day.classList.contains('flatpickr-disabled')" +
+            "});" +
+            "});" +
+
+            // Read visible appointment hours
+            "var selectors = [" +
+            "'button'," +
+            "'a'," +
+            "'[role=button]'," +
+            "'input'," +
+            "'.available-hour'," +
+            "'.appointment-hour'," +
+            "'.hour'" +
+            "];" +
+
+            "var elements = document.querySelectorAll(selectors.join(','));" +
+
+            "elements.forEach(function(el) {" +
+
+            "var value = (el.innerText || el.value || el.textContent || '').trim();" +
+
+            "if(!value || !/(^|\\\\s)\\\\d{1,2}:\\\\d{2}(\\\\s|$)/.test(value)) return;" +
+
+            "var s = getComputedStyle(el);" +
+
+            "out.hours.push({" +
+            "tag: el.tagName," +
+            "text: value," +
+            "className: el.className," +
+            "disabledProperty: el.disabled === true," +
+            "ariaDisabled: el.getAttribute('aria-disabled')," +
             "background: s.backgroundColor," +
-            "opacity: s.opacity" +
+            "color: s.color," +
+            "parentClass: el.parentElement ? el.parentElement.className : ''" +
             "});" +
             "});" +
 
@@ -184,57 +208,67 @@ private void diagnose() {
             "})();";
 
     webView.evaluateJavascript(js, null);
-}
-    
+} 
     
 private class Bridge {
 
-    @JavascriptInterface
-    public void onResult(String json) {
-        runOnUiThread(() -> {
-            try {
-                JSONObject data = new JSONObject(json);
+@JavascriptInterface
+public void onResult(String json) {
+    runOnUiThread(() -> {
+        try {
+            JSONObject data = new JSONObject(json);
 
-                StringBuilder text = new StringBuilder();
+            StringBuilder text = new StringBuilder();
 
-                text.append("PAGE: ")
-                        .append(data.optString("title"))
-                        .append("\n\n");
+            text.append("PAGE: ")
+                    .append(data.optString("title"))
+                    .append("\n\n");
 
-                text.append("FLATPICKR INSTANCES:\n");
+            text.append("FLATPICKR INSTANCES:\n");
 
-                JSONArray instances =
-                        data.optJSONArray("flatpickrInstances");
+            JSONArray instances =
+                    data.optJSONArray("flatpickrInstances");
 
-                if (instances != null) {
-                    for (int i = 0; i < instances.length(); i++) {
-                        text.append(instances.getJSONObject(i).toString(2))
-                                .append("\n\n");
-                    }
+            if (instances != null) {
+                for (int i = 0; i < instances.length(); i++) {
+                    text.append(instances.getJSONObject(i).toString(2))
+                            .append("\n\n");
                 }
-
-                text.append("CALENDAR DAYS:\n");
-
-                JSONArray days = data.optJSONArray("days");
-
-                if (days != null) {
-                    for (int i = 0; i < days.length(); i++) {
-                        text.append(days.getJSONObject(i).toString(2))
-                                .append("\n");
-                    }
-                }
-
-                resultText.setText(text.toString());
-
-            } catch (Exception e) {
-                resultText.setText(
-                        "Diagnostic error: " + e.getMessage()
-                );
             }
-        });
-    }
-}
 
+            text.append("CALENDAR DAYS:\n");
+
+            JSONArray days = data.optJSONArray("days");
+
+            if (days != null) {
+                for (int i = 0; i < days.length(); i++) {
+                    text.append(days.getJSONObject(i).toString(2))
+                            .append("\n");
+                }
+            }
+
+            text.append("\nAPPOINTMENT HOURS:\n");
+
+            JSONArray hours = data.optJSONArray("hours");
+
+            if (hours != null && hours.length() > 0) {
+                for (int i = 0; i < hours.length(); i++) {
+                    text.append(hours.getJSONObject(i).toString(2))
+                            .append("\n");
+                }
+            } else {
+                text.append("No matching hour elements found.\n");
+            }
+
+            resultText.setText(text.toString());
+
+        } catch (Exception e) {
+            resultText.setText(
+                    "Diagnostic error: " + e.getMessage()
+            );
+        }
+    });
+}
     @Override
     protected void onDestroy() {
         if (webView != null) {
