@@ -8796,10 +8796,7 @@ refreshButton.setOnClickListener(v -> {
             .remove(ManualCheckService.KEY_MESSAGE)
             .remove(ManualCheckService.KEY_DURATION)
             .remove(ManualCheckService.KEY_FINISHED)
-.putBoolean(
-        ManualCheckService.KEY_START_BLOCKED,
-        false
-)
+
 .apply();
 
     // Restore initial status
