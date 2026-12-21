@@ -14070,6 +14070,7 @@ private class CountryIconView extends View {
     }
 }
     
+
 // =====================================================
 // CHECKING CONFIRMATION
 // =====================================================
@@ -14092,11 +14093,127 @@ private void showCheckingConfirmation(String center) {
             .setPositiveButton(
                     "Continue",
                     (dialog, which) -> {
+
+                        android.content.SharedPreferences monitorPrefs =
+                                getSharedPreferences(
+                                        AppointmentMonitoringService.MONITOR_PREFS,
+                                        MODE_PRIVATE
+                                );
+
+                        boolean wasMonitoringActive =
+                                monitorPrefs.getBoolean(
+                                        AppointmentMonitoringService.KEY_MONITORING_ACTIVE,
+                                        false
+                                );
+
+                        // Remember previous monitoring state
+                        monitorPrefs.edit()
+                                .putBoolean(
+                                        "resume_after_manual_check",
+                                        wasMonitoringActive
+                                )
+                                .putString(
+                                        "manual_check_resume_center",
+                                        center
+                                )
+                                .apply();
+
+                        // Start manual check directly if monitoring is inactive
+                        if (!wasMonitoringActive) {
+
+                            launchManualCheckAfterPause(center);
+                            return;
+                        }
+
+                        // Wait until automatic monitoring is fully paused
+                        android.content.BroadcastReceiver pauseReceiver =
+                                new android.content.BroadcastReceiver() {
+
+                            @Override
+                            public void onReceive(
+                                    android.content.Context context,
+                                    Intent intent
+                            ) {
+
+                                if (intent == null ||
+                                        !AppointmentMonitoringService.ACTION_MONITORING_PAUSED
+                                                .equals(intent.getAction())) {
+                                    return;
+                                }
+
+                                unregisterReceiver(this);
+
+                                launchManualCheckAfterPause(center);
+                            }
+                        };
+
+                        android.content.IntentFilter filter =
+                                new android.content.IntentFilter(
+                                        AppointmentMonitoringService.ACTION_MONITORING_PAUSED
+                                );
+
+                        if (Build.VERSION.SDK_INT >= 33) {
+                            registerReceiver(
+                                    pauseReceiver,
+                                    filter,
+                                    android.content.Context.RECEIVER_NOT_EXPORTED
+                            );
+                        } else {
+                            registerReceiver(pauseReceiver, filter);
+                        }
+
+                        // Request automatic monitoring pause
+                        Intent pauseIntent =
+                                new Intent(
+                                        MainActivity.this,
+                                        AppointmentMonitoringService.class
+                                );
+
+                        pauseIntent.setAction(
+                                AppointmentMonitoringService.ACTION_PAUSE_FOR_MANUAL_CHECK
+                        );
+
+                        startService(pauseIntent);
                     }
             )
             .setCancelable(true)
             .show();
-}   
+}
+
+// =====================================================
+// LAUNCH MANUAL CHECK AFTER MONITORING PAUSE
+// =====================================================
+
+private void launchManualCheckAfterPause(String center) {
+
+    String country = getSharedPreferences(
+            "RV_SETTINGS",
+            MODE_PRIVATE
+    ).getString("selected_country", "");
+
+    if (country.isEmpty()) {
+        country = selectedCountry;
+    }
+
+    Intent manualCheckIntent =
+            new Intent(
+                    MainActivity.this,
+                    ManualCheckService.class
+            );
+
+    manualCheckIntent.setAction(
+            ManualCheckService.ACTION_START
+    );
+
+    manualCheckIntent.putExtra("center", center);
+    manualCheckIntent.putExtra("country", country);
+
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+        startForegroundService(manualCheckIntent);
+    } else {
+        startService(manualCheckIntent);
+    }
+}
 // =====================================================
 // COUNTRY DISPLAY
 // =====================================================
