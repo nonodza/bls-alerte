@@ -9297,6 +9297,57 @@ manualCheckIntent.putExtra("country", selectedCountry);
             );
 
             availabilityLastCheck.setText(timeText);
+     
+            // =========================================
+            // RESUME AUTOMATIC MONITORING
+            // =========================================
+
+            android.content.SharedPreferences resumePrefs =
+                    getSharedPreferences(
+                            AppointmentMonitoringService.MONITOR_PREFS,
+                            MODE_PRIVATE
+                    );
+
+            boolean shouldResume =
+                    resumePrefs.getBoolean(
+                            "resume_after_manual_check",
+                            false
+                    );
+
+            String resumeCenter =
+                    resumePrefs.getString(
+                            "manual_check_resume_center",
+                            ""
+                    );
+
+            // Clear saved state first to prevent duplicate restart
+            resumePrefs.edit()
+                    .putBoolean(
+                            "resume_after_manual_check",
+                            false
+                    )
+                    .remove("manual_check_resume_center")
+                    .apply();
+
+            if (shouldResume && !resumeCenter.isEmpty()) {
+
+                Intent resumeIntent =
+                        new Intent(
+                                MainActivity.this,
+                                AppointmentMonitoringService.class
+                        );
+
+                resumeIntent.putExtra(
+                        "center",
+                        resumeCenter
+                );
+
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                    startForegroundService(resumeIntent);
+                } else {
+                    startService(resumeIntent);
+                }
+            }
 
         } else {
 
