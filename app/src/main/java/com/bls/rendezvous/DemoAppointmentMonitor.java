@@ -56,7 +56,6 @@ public class DemoAppointmentMonitor extends Activity {
         resultText.setTextColor(Color.DKGRAY);
         resultText.setPadding(8, 12, 8, 12);
 
-        // COPY DIAGNOSTIC
         TextView copyButton =
                 createButton("COPY DIAGNOSTIC",
                         Color.rgb(45, 65, 150));
@@ -64,7 +63,6 @@ public class DemoAppointmentMonitor extends Activity {
         root.addView(copyButton);
 
         copyButton.setOnClickListener(v -> {
-
             copyText(
                     "Calendar Diagnostic",
                     resultText.getText().toString(),
@@ -80,27 +78,22 @@ public class DemoAppointmentMonitor extends Activity {
                 new LinearLayout.LayoutParams(-1, dp(220))
         );
 
-        // DIAGNOSE CALENDAR
         TextView scanButton =
                 createButton("DIAGNOSE CALENDAR",
                         Color.rgb(45, 65, 150));
 
         root.addView(scanButton);
-
         scanButton.setOnClickListener(v -> diagnose());
 
-        // CAPTURE NETWORK
         TextView networkButton =
                 createButton("CAPTURE NETWORK",
                         Color.rgb(25, 125, 105));
 
         root.addView(networkButton);
-
         networkButton.setOnClickListener(
                 v -> captureNetworkRequests()
         );
 
-        // COPY NETWORK LOG
         TextView copyNetworkButton =
                 createButton("COPY NETWORK LOG",
                         Color.rgb(55, 75, 140));
@@ -127,7 +120,6 @@ public class DemoAppointmentMonitor extends Activity {
             );
         });
 
-        // WEBVIEW
         webView = new WebView(this);
 
         webView.getSettings().setJavaScriptEnabled(true);
@@ -353,7 +345,7 @@ public class DemoAppointmentMonitor extends Activity {
         resultText.setText(
                 "NETWORK CAPTURE ACTIVE\n\n" +
                 "اختر يومًا مختلفًا في التقويم.\n" +
-                "ثم اضغط COPY NETWORK LOG."
+                "سيتم تسجيل التاريخ وعدد الساعات بعد الاستجابة."
         );
 
         String js =
@@ -367,7 +359,7 @@ public class DemoAppointmentMonitor extends Activity {
 
                 "window.__slotTraceInstalled = true;" +
 
-                // Safe URL
+                // SAFE URL
                 "function safeUrl(raw) {" +
                 "try {" +
                 "var u = new URL(raw, location.href);" +
@@ -375,6 +367,37 @@ public class DemoAppointmentMonitor extends Activity {
                 "} catch(e) {" +
                 "return 'URL_UNAVAILABLE';" +
                 "}" +
+                "}" +
+
+                // SELECTED DATE
+                "function selectedDate() {" +
+                "var el = document.querySelector('.flatpickr-day.selected');" +
+                "if(!el) return 'DATE_NOT_DETECTED';" +
+                "return el.getAttribute('aria-label') || " +
+                "el.getAttribute('data-date') || " +
+                "el.textContent.trim() || 'DATE_NOT_DETECTED';" +
+                "}" +
+
+                // VISIBLE HOURS COUNT
+                "function visibleHoursCount() {" +
+                "var count = 0;" +
+                "document.querySelectorAll('button.available-hour').forEach(function(el) {" +
+                "var r = el.getBoundingClientRect();" +
+                "if(r.width > 0 && r.height > 0) count++;" +
+                "});" +
+                "return count;" +
+                "}" +
+
+                // HOURS SNAPSHOT
+                "function recordHoursSnapshot() {" +
+                "try {" +
+                "var date = selectedDate();" +
+                "var count = visibleHoursCount();" +
+                "CalendarBridge.onNetworkRequest(" +
+                "'HOURS SNAPSHOT | DATE: ' + date + " +
+                "' | COUNT: ' + count," +
+                "'Visible appointment-hour buttons');" +
+                "} catch(e) {}" +
                 "}" +
 
                 // FETCH
@@ -398,8 +421,7 @@ public class DemoAppointmentMonitor extends Activity {
 
                 "try {" +
                 "CalendarBridge.onNetworkRequest(" +
-                "'FETCH ' + method," +
-                "cleanUrl);" +
+                "'FETCH ' + method, cleanUrl);" +
                 "} catch(e) {}" +
 
                 "return originalFetch.apply(this, arguments)" +
@@ -407,8 +429,7 @@ public class DemoAppointmentMonitor extends Activity {
 
                 "try {" +
                 "CalendarBridge.onNetworkRequest(" +
-                "'FETCH RESPONSE ' + response.status," +
-                "cleanUrl);" +
+                "'FETCH RESPONSE ' + response.status, cleanUrl);" +
                 "} catch(e) {}" +
 
                 "return response;" +
@@ -417,8 +438,7 @@ public class DemoAppointmentMonitor extends Activity {
 
                 "try {" +
                 "CalendarBridge.onNetworkRequest(" +
-                "'FETCH ERROR'," +
-                "cleanUrl);" +
+                "'FETCH ERROR', cleanUrl);" +
                 "} catch(e) {}" +
 
                 "throw error;" +
@@ -443,12 +463,40 @@ public class DemoAppointmentMonitor extends Activity {
                 "XMLHttpRequest.prototype.send = function() {" +
 
                 "var xhr = this;" +
+                "var isHoursRequest = " +
+                "(xhr.__slotUrl || '').indexOf('get_available_hours') !== -1;" +
 
                 "try {" +
                 "CalendarBridge.onNetworkRequest(" +
                 "'XHR ' + (xhr.__slotMethod || 'UNKNOWN')," +
                 "xhr.__slotUrl || 'URL_UNAVAILABLE');" +
                 "} catch(e) {}" +
+
+                "if(isHoursRequest) {" +
+                "xhr.addEventListener('load', function() {" +
+
+                "try {" +
+                "CalendarBridge.onNetworkRequest(" +
+                "'XHR RESPONSE ' + xhr.status," +
+                "xhr.__slotUrl || 'URL_UNAVAILABLE');" +
+                "} catch(e) {}" +
+
+                // Wait for page JavaScript to update the hours UI.
+                "setTimeout(function() {" +
+                "recordHoursSnapshot();" +
+                "}, 500);" +
+
+                "});" +
+
+                "xhr.addEventListener('error', function() {" +
+                "try {" +
+                "CalendarBridge.onNetworkRequest(" +
+                "'XHR ERROR'," +
+                "xhr.__slotUrl || 'URL_UNAVAILABLE');" +
+                "} catch(e) {}" +
+                "});" +
+
+                "} else {" +
 
                 "xhr.addEventListener('load', function() {" +
                 "try {" +
@@ -465,6 +513,8 @@ public class DemoAppointmentMonitor extends Activity {
                 "xhr.__slotUrl || 'URL_UNAVAILABLE');" +
                 "} catch(e) {}" +
                 "});" +
+
+                "}" +
 
                 "return originalSend.apply(this, arguments);" +
                 "};" +
@@ -560,7 +610,6 @@ public class DemoAppointmentMonitor extends Activity {
                             ))
                             .append("\n\n");
 
-                    // Calendar days
                     text.append("CALENDAR DAYS:\n");
 
                     JSONArray days =
@@ -593,7 +642,6 @@ public class DemoAppointmentMonitor extends Activity {
                         );
                     }
 
-                    // Available hours
                     text.append("\nAVAILABLE HOURS COUNT: ")
                             .append(data.optInt("availableCount"))
                             .append("\n\n");
