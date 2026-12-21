@@ -101,7 +101,25 @@ public class DemoAppointmentMonitor extends Activity {
         scanButton.setBackgroundColor(Color.rgb(45, 65, 150));
 
         root.addView(scanButton);
+        TextView networkButton = new TextView(this);
+networkButton.setText("CAPTURE NETWORK");
+networkButton.setTextColor(Color.WHITE);
+networkButton.setTextSize(15);
+networkButton.setTypeface(null,
+        android.graphics.Typeface.BOLD);
+networkButton.setGravity(Gravity.CENTER);
+networkButton.setPadding(8, 14, 8, 14);
+networkButton.setBackgroundColor(Color.rgb(25, 125, 105));
 
+root.addView(
+        networkButton,
+        new LinearLayout.LayoutParams(
+                -1,
+                dp(48)
+        )
+);
+
+networkButton.setOnClickListener(v -> captureNetworkRequests());
         webView = new WebView(this);
 
         webView.getSettings().setJavaScriptEnabled(true);
@@ -258,14 +276,120 @@ private void diagnose() {
     });
 }
 
+// =====================================================
+// NETWORK REQUEST CAPTURE
+// =====================================================
 
+private void captureNetworkRequests() {
+
+    if (webView == null || !pageLoaded) {
+        resultText.setText("Page is not loaded.");
+        return;
+    }
+
+    resultText.setText(
+            "NETWORK CAPTURE ACTIVE\n\n" +
+            "اختر يومًا مختلفًا في التقويم.\n" +
+            "سنراقب طلبات Fetch و XHR."
+    );
+
+    String js =
+            "(function() {" +
+
+            "if(window.__slotTraceInstalled) {" +
+            "CalendarBridge.onNetworkRequest(" +
+            "'INFO','Network capture is already active');" +
+            "return;" +
+            "}" +
+
+            "window.__slotTraceInstalled = true;" +
+
+            // Safe URL: keep path and parameter names only
+            "function safeUrl(raw) {" +
+            "try {" +
+            "var u = new URL(raw, location.href);" +
+            "var keys = [];" +
+            "u.searchParams.forEach(function(v,k) {" +
+            "if(keys.indexOf(k) === -1) keys.push(k);" +
+            "});" +
+            "return u.origin + u.pathname +" +
+            "(keys.length ? '?params=' + keys.join(',') : '');" +
+            "} catch(e) {" +
+            "return 'URL_UNAVAILABLE';" +
+            "}" +
+            "}" +
+
+            // Capture Fetch
+            "if(window.fetch) {" +
+            "var originalFetch = window.fetch;" +
+            "window.fetch = function() {" +
+            "try {" +
+            "var input = arguments[0];" +
+            "var method = 'GET';" +
+            "var url = input;" +
+            "if(input && typeof input === 'object') {" +
+            "url = input.url || input;" +
+            "}" +
+            "if(arguments[1] && arguments[1].method) {" +
+            "method = arguments[1].method;" +
+            "}" +
+            "CalendarBridge.onNetworkRequest(" +
+            "'FETCH ' + method," +
+            "safeUrl(String(url)));" +
+            "} catch(e) {}" +
+            "return originalFetch.apply(this, arguments);" +
+            "};" +
+            "}" +
+
+            // Capture XMLHttpRequest
+            "if(window.XMLHttpRequest) {" +
+            "var originalOpen = XMLHttpRequest.prototype.open;" +
+            "XMLHttpRequest.prototype.open = function(method,url) {" +
+            "this.__slotMethod = method;" +
+            "this.__slotUrl = url;" +
+            "return originalOpen.apply(this, arguments);" +
+            "};" +
+
+            "var originalSend = XMLHttpRequest.prototype.send;" +
+            "XMLHttpRequest.prototype.send = function() {" +
+            "try {" +
+            "CalendarBridge.onNetworkRequest(" +
+            "'XHR ' + (this.__slotMethod || 'UNKNOWN')," +
+            "safeUrl(String(this.__slotUrl || '')));" +
+            "} catch(e) {}" +
+            "return originalSend.apply(this, arguments);" +
+            "};" +
+            "}" +
+
+            "CalendarBridge.onNetworkRequest(" +
+            "'STATUS','Network capture installed');" +
+
+            "})();";
+
+    webView.evaluateJavascript(js, null);
+}
 
     // =====================================================
     // JAVASCRIPT BRIDGE
     // =====================================================
 
     private class Bridge {
+@JavascriptInterface
+public void onNetworkRequest(String method, String url) {
 
+    runOnUiThread(() -> {
+
+        if (resultText == null) return;
+
+        String current = resultText.getText().toString();
+
+        resultText.setText(
+                current +
+                "\n\n" + method +
+                "\n" + url
+        );
+    });
+}
         @JavascriptInterface
         public void onError(String error) {
 
