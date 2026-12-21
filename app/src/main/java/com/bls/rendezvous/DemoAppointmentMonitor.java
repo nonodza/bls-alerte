@@ -24,6 +24,10 @@ public class DemoAppointmentMonitor extends Activity {
     private TextView resultText;
     private boolean pageLoaded = false;
 
+    // Independent network log
+    private StringBuilder networkLog = new StringBuilder();
+    private boolean networkCaptureActive = false;
+
     private static final String URL =
             "https://demo.easyappointments.org/";
 
@@ -50,6 +54,7 @@ public class DemoAppointmentMonitor extends Activity {
         resultText.setTextColor(Color.DKGRAY);
         resultText.setPadding(8, 12, 8, 12);
 
+        // COPY DIAGNOSTIC
         TextView copyButton = new TextView(this);
         copyButton.setText("COPY DIAGNOSTIC");
         copyButton.setTextSize(14);
@@ -90,6 +95,7 @@ public class DemoAppointmentMonitor extends Activity {
                 new LinearLayout.LayoutParams(-1, dp(220))
         );
 
+        // DIAGNOSE CALENDAR
         TextView scanButton = new TextView(this);
         scanButton.setText("DIAGNOSE CALENDAR");
         scanButton.setTextColor(Color.WHITE);
@@ -100,26 +106,76 @@ public class DemoAppointmentMonitor extends Activity {
         scanButton.setPadding(8, 14, 8, 14);
         scanButton.setBackgroundColor(Color.rgb(45, 65, 150));
 
-        root.addView(scanButton);
+        root.addView(
+                scanButton,
+                new LinearLayout.LayoutParams(-1, dp(48))
+        );
+
+        // CAPTURE NETWORK
         TextView networkButton = new TextView(this);
-networkButton.setText("CAPTURE NETWORK");
-networkButton.setTextColor(Color.WHITE);
-networkButton.setTextSize(15);
-networkButton.setTypeface(null,
-        android.graphics.Typeface.BOLD);
-networkButton.setGravity(Gravity.CENTER);
-networkButton.setPadding(8, 14, 8, 14);
-networkButton.setBackgroundColor(Color.rgb(25, 125, 105));
+        networkButton.setText("CAPTURE NETWORK");
+        networkButton.setTextColor(Color.WHITE);
+        networkButton.setTextSize(15);
+        networkButton.setTypeface(null,
+                android.graphics.Typeface.BOLD);
+        networkButton.setGravity(Gravity.CENTER);
+        networkButton.setPadding(8, 14, 8, 14);
+        networkButton.setBackgroundColor(Color.rgb(25, 125, 105));
 
-root.addView(
-        networkButton,
-        new LinearLayout.LayoutParams(
-                -1,
-                dp(48)
-        )
-);
+        root.addView(
+                networkButton,
+                new LinearLayout.LayoutParams(-1, dp(48))
+        );
 
-networkButton.setOnClickListener(v -> captureNetworkRequests());
+        networkButton.setOnClickListener(
+                v -> captureNetworkRequests()
+        );
+
+        // COPY NETWORK LOG
+        TextView copyNetworkButton = new TextView(this);
+        copyNetworkButton.setText("COPY NETWORK LOG");
+        copyNetworkButton.setTextColor(Color.WHITE);
+        copyNetworkButton.setTextSize(15);
+        copyNetworkButton.setTypeface(null,
+                android.graphics.Typeface.BOLD);
+        copyNetworkButton.setGravity(Gravity.CENTER);
+        copyNetworkButton.setPadding(8, 14, 8, 14);
+        copyNetworkButton.setBackgroundColor(Color.rgb(55, 75, 140));
+
+        root.addView(
+                copyNetworkButton,
+                new LinearLayout.LayoutParams(-1, dp(48))
+        );
+
+        copyNetworkButton.setOnClickListener(v -> {
+
+            String log = networkLog.toString();
+
+            if (log.trim().isEmpty()) {
+                Toast.makeText(
+                        this,
+                        "No network requests captured.",
+                        Toast.LENGTH_SHORT
+                ).show();
+                return;
+            }
+
+            ClipboardManager clipboard =
+                    (ClipboardManager)
+                    getSystemService(CLIPBOARD_SERVICE);
+
+            clipboard.setPrimaryClip(
+                    ClipData.newPlainText("Network Log", log)
+            );
+
+            Toast.makeText(
+                    this,
+                    "Network log copied.",
+                    Toast.LENGTH_SHORT
+            ).show();
+        });
+
+        // WEBVIEW
         webView = new WebView(this);
 
         webView.getSettings().setJavaScriptEnabled(true);
@@ -170,226 +226,240 @@ networkButton.setOnClickListener(v -> captureNetworkRequests());
     // CALENDAR DIAGNOSTIC
     // =====================================================
 
-    
+    private void diagnose() {
 
-private void diagnose() {
-
-    if (webView == null || !pageLoaded) {
-        resultText.setText("Page is not loaded.");
-        return;
-    }
-
-    resultText.setText("جاري فحص التقويم والتاريخ والساعات...");
-
-    String js =
-            "(function() {" +
-            "try {" +
-
-            "var out = {" +
-            "test: 'BRIDGE_OK'," +
-            "title: document.title," +
-            "url: location.href," +
-            "currentDate: ''," +
-            "calendarMonth: ''," +
-            "calendarDays: []," +
-            "availableHours: []," +
-            "availableCount: 0" +
-            "};" +
-
-            // Selected calendar day
-            "var selected = document.querySelectorAll(" +
-            "'.flatpickr-day.selected, " +
-            ".datepicker-days .active, " +
-            ".ui-datepicker-current-day, " +
-            "[aria-selected=true]');" +
-
-            "selected.forEach(function(el) {" +
-            "var r = el.getBoundingClientRect();" +
-            "if(r.width && r.height) {" +
-            "var value = el.getAttribute('aria-label') || " +
-            "el.getAttribute('data-date') || " +
-            "el.textContent || '';" +
-            "if(value.trim()) {" +
-            "out.currentDate = value.trim();" +
-            "}" +
-            "}" +
-            "});" +
-
-            // Calendar month
-            "var months = document.querySelectorAll(" +
-            "'.flatpickr-current-month, " +
-            ".datepicker-switch, " +
-            ".ui-datepicker-title');" +
-
-            "months.forEach(function(el) {" +
-            "var r = el.getBoundingClientRect();" +
-            "if(r.width && r.height) {" +
-            "out.calendarMonth = el.textContent.trim();" +
-            "}" +
-            "});" +
-
-            // Calendar days
-            "document.querySelectorAll('.flatpickr-day').forEach(function(el) {" +
-            "var r = el.getBoundingClientRect();" +
-            "if(!r.width || !r.height) return;" +
-
-            "out.calendarDays.push({" +
-            "day: el.textContent.trim()," +
-            "className: String(el.className)," +
-            "disabled: el.classList.contains('flatpickr-disabled')," +
-            "selected: el.classList.contains('selected')," +
-            "today: el.classList.contains('today')," +
-            "dateLabel: el.getAttribute('aria-label') || ''" +
-            "});" +
-            "});" +
-
-            // Available appointment hours
-            "document.querySelectorAll('button.available-hour').forEach(function(el) {" +
-            "var r = el.getBoundingClientRect();" +
-            "if(!r.width || !r.height) return;" +
-
-            "out.availableHours.push({" +
-            "time: el.textContent.trim()," +
-            "selected: el.classList.contains('selected-hour')" +
-            "});" +
-            "});" +
-
-            "out.availableCount = out.availableHours.length;" +
-
-            "CalendarBridge.onResult(JSON.stringify(out));" +
-
-            "} catch(e) {" +
-            "CalendarBridge.onError(String(e));" +
-            "}" +
-            "})()";
-
-    webView.evaluateJavascript(js, value -> {
-
-        if (value == null) {
-            runOnUiThread(() -> {
-                resultText.append(
-                        "\n\nملاحظة: لم يرجع JavaScript قيمة مباشرة، " +
-                        "ننتظر نتيجة Bridge."
-                );
-            });
+        if (webView == null || !pageLoaded) {
+            resultText.setText("Page is not loaded.");
+            return;
         }
-    });
-}
 
-// =====================================================
-// NETWORK REQUEST CAPTURE
-// =====================================================
+        resultText.setText(
+                "جاري فحص التقويم والتاريخ والساعات..."
+        );
 
-private void captureNetworkRequests() {
+        String js =
+                "(function() {" +
+                "try {" +
 
-    if (webView == null || !pageLoaded) {
-        resultText.setText("Page is not loaded.");
-        return;
+                "var out = {" +
+                "test: 'BRIDGE_OK'," +
+                "title: document.title," +
+                "url: location.href," +
+                "currentDate: ''," +
+                "calendarMonth: ''," +
+                "calendarDays: []," +
+                "availableHours: []," +
+                "availableCount: 0" +
+                "};" +
+
+                // Selected calendar day
+                "var selected = document.querySelectorAll(" +
+                "'.flatpickr-day.selected, " +
+                ".datepicker-days .active, " +
+                ".ui-datepicker-current-day, " +
+                "[aria-selected=true]');" +
+
+                "selected.forEach(function(el) {" +
+                "var r = el.getBoundingClientRect();" +
+                "if(r.width && r.height) {" +
+                "var value = el.getAttribute('aria-label') || " +
+                "el.getAttribute('data-date') || " +
+                "el.textContent || '';" +
+                "if(value.trim()) {" +
+                "out.currentDate = value.trim();" +
+                "}" +
+                "}" +
+                "});" +
+
+                // Calendar month
+                "var months = document.querySelectorAll(" +
+                "'.flatpickr-current-month, " +
+                ".datepicker-switch, " +
+                ".ui-datepicker-title');" +
+
+                "months.forEach(function(el) {" +
+                "var r = el.getBoundingClientRect();" +
+                "if(r.width && r.height) {" +
+                "out.calendarMonth = el.textContent.trim();" +
+                "}" +
+                "});" +
+
+                // Calendar days
+                "document.querySelectorAll('.flatpickr-day').forEach(function(el) {" +
+                "var r = el.getBoundingClientRect();" +
+                "if(!r.width || !r.height) return;" +
+
+                "out.calendarDays.push({" +
+                "day: el.textContent.trim()," +
+                "className: String(el.className)," +
+                "disabled: el.classList.contains('flatpickr-disabled')," +
+                "selected: el.classList.contains('selected')," +
+                "today: el.classList.contains('today')," +
+                "dateLabel: el.getAttribute('aria-label') || ''" +
+                "});" +
+                "});" +
+
+                // Available appointment hours
+                "document.querySelectorAll('button.available-hour').forEach(function(el) {" +
+                "var r = el.getBoundingClientRect();" +
+                "if(!r.width || !r.height) return;" +
+
+                "out.availableHours.push({" +
+                "time: el.textContent.trim()," +
+                "selected: el.classList.contains('selected-hour')" +
+                "});" +
+                "});" +
+
+                "out.availableCount = out.availableHours.length;" +
+
+                "CalendarBridge.onResult(JSON.stringify(out));" +
+
+                "} catch(e) {" +
+                "CalendarBridge.onError(String(e));" +
+                "}" +
+                "})()";
+
+        webView.evaluateJavascript(js, value -> {
+
+            if (value == null) {
+                runOnUiThread(() -> {
+                    resultText.append(
+                            "\n\nملاحظة: لم يرجع JavaScript قيمة مباشرة، " +
+                            "ننتظر نتيجة Bridge."
+                    );
+                });
+            }
+        });
     }
 
-    resultText.setText(
-            "NETWORK CAPTURE ACTIVE\n\n" +
-            "اختر يومًا مختلفًا في التقويم.\n" +
-            "سنراقب طلبات Fetch و XHR."
-    );
+    // =====================================================
+    // NETWORK REQUEST CAPTURE
+    // =====================================================
 
-    String js =
-            "(function() {" +
+    private void captureNetworkRequests() {
 
-            "if(window.__slotTraceInstalled) {" +
-            "CalendarBridge.onNetworkRequest(" +
-            "'INFO','Network capture is already active');" +
-            "return;" +
-            "}" +
+        if (webView == null || !pageLoaded) {
+            resultText.setText("Page is not loaded.");
+            return;
+        }
 
-            "window.__slotTraceInstalled = true;" +
+        // Reset independent network log
+        networkLog.setLength(0);
+        networkCaptureActive = true;
 
-            // Safe URL: keep path and parameter names only
-            "function safeUrl(raw) {" +
-            "try {" +
-            "var u = new URL(raw, location.href);" +
-            "var keys = [];" +
-            "u.searchParams.forEach(function(v,k) {" +
-            "if(keys.indexOf(k) === -1) keys.push(k);" +
-            "});" +
-            "return u.origin + u.pathname +" +
-            "(keys.length ? '?params=' + keys.join(',') : '');" +
-            "} catch(e) {" +
-            "return 'URL_UNAVAILABLE';" +
-            "}" +
-            "}" +
+        resultText.setText(
+                "NETWORK CAPTURE ACTIVE\n\n" +
+                "اختر يومًا مختلفًا في التقويم.\n" +
+                "بعد ذلك اضغط COPY NETWORK LOG."
+        );
 
-            // Capture Fetch
-            "if(window.fetch) {" +
-            "var originalFetch = window.fetch;" +
-            "window.fetch = function() {" +
-            "try {" +
-            "var input = arguments[0];" +
-            "var method = 'GET';" +
-            "var url = input;" +
-            "if(input && typeof input === 'object') {" +
-            "url = input.url || input;" +
-            "}" +
-            "if(arguments[1] && arguments[1].method) {" +
-            "method = arguments[1].method;" +
-            "}" +
-            "CalendarBridge.onNetworkRequest(" +
-            "'FETCH ' + method," +
-            "safeUrl(String(url)));" +
-            "} catch(e) {}" +
-            "return originalFetch.apply(this, arguments);" +
-            "};" +
-            "}" +
+        String js =
+                "(function() {" +
 
-            // Capture XMLHttpRequest
-            "if(window.XMLHttpRequest) {" +
-            "var originalOpen = XMLHttpRequest.prototype.open;" +
-            "XMLHttpRequest.prototype.open = function(method,url) {" +
-            "this.__slotMethod = method;" +
-            "this.__slotUrl = url;" +
-            "return originalOpen.apply(this, arguments);" +
-            "};" +
+                "if(window.__slotTraceInstalled) {" +
+                "CalendarBridge.onNetworkRequest(" +
+                "'INFO','Network capture is already active');" +
+                "return;" +
+                "}" +
 
-            "var originalSend = XMLHttpRequest.prototype.send;" +
-            "XMLHttpRequest.prototype.send = function() {" +
-            "try {" +
-            "CalendarBridge.onNetworkRequest(" +
-            "'XHR ' + (this.__slotMethod || 'UNKNOWN')," +
-            "safeUrl(String(this.__slotUrl || '')));" +
-            "} catch(e) {}" +
-            "return originalSend.apply(this, arguments);" +
-            "};" +
-            "}" +
+                "window.__slotTraceInstalled = true;" +
 
-            "CalendarBridge.onNetworkRequest(" +
-            "'STATUS','Network capture installed');" +
+                // Safe URL: keep path and parameter names only
+                "function safeUrl(raw) {" +
+                "try {" +
+                "var u = new URL(raw, location.href);" +
+                "var keys = [];" +
+                "u.searchParams.forEach(function(v,k) {" +
+                "if(keys.indexOf(k) === -1) keys.push(k);" +
+                "});" +
+                "return u.origin + u.pathname +" +
+                "(keys.length ? '?params=' + keys.join(',') : '');" +
+                "} catch(e) {" +
+                "return 'URL_UNAVAILABLE';" +
+                "}" +
+                "}" +
 
-            "})();";
+                // Capture Fetch
+                "if(window.fetch) {" +
+                "var originalFetch = window.fetch;" +
+                "window.fetch = function() {" +
+                "try {" +
+                "var input = arguments[0];" +
+                "var method = 'GET';" +
+                "var url = input;" +
+                "if(input && typeof input === 'object') {" +
+                "url = input.url || input;" +
+                "}" +
+                "if(arguments[1] && arguments[1].method) {" +
+                "method = arguments[1].method;" +
+                "}" +
+                "CalendarBridge.onNetworkRequest(" +
+                "'FETCH ' + method," +
+                "safeUrl(String(url)));" +
+                "} catch(e) {}" +
+                "return originalFetch.apply(this, arguments);" +
+                "};" +
+                "}" +
 
-    webView.evaluateJavascript(js, null);
-}
+                // Capture XMLHttpRequest
+                "if(window.XMLHttpRequest) {" +
+                "var originalOpen = XMLHttpRequest.prototype.open;" +
+                "XMLHttpRequest.prototype.open = function(method,url) {" +
+                "this.__slotMethod = method;" +
+                "this.__slotUrl = url;" +
+                "return originalOpen.apply(this, arguments);" +
+                "};" +
+
+                "var originalSend = XMLHttpRequest.prototype.send;" +
+                "XMLHttpRequest.prototype.send = function() {" +
+                "try {" +
+                "CalendarBridge.onNetworkRequest(" +
+                "'XHR ' + (this.__slotMethod || 'UNKNOWN')," +
+                "safeUrl(String(this.__slotUrl || '')));" +
+                "} catch(e) {}" +
+                "return originalSend.apply(this, arguments);" +
+                "};" +
+                "}" +
+
+                "CalendarBridge.onNetworkRequest(" +
+                "'STATUS','Network capture installed');" +
+
+                "})();";
+
+        webView.evaluateJavascript(js, null);
+    }
 
     // =====================================================
     // JAVASCRIPT BRIDGE
     // =====================================================
 
     private class Bridge {
-@JavascriptInterface
-public void onNetworkRequest(String method, String url) {
 
-    runOnUiThread(() -> {
+        @JavascriptInterface
+        public void onNetworkRequest(String method, String url) {
 
-        if (resultText == null) return;
+            runOnUiThread(() -> {
 
-        String current = resultText.getText().toString();
+                if (!networkCaptureActive || networkLog == null) {
+                    return;
+                }
 
-        resultText.setText(
-                current +
-                "\n\n" + method +
-                "\n" + url
-        );
-    });
-}
+                // Limit log size
+                if (networkLog.length() > 30000) {
+                    networkLog.delete(
+                            0,
+                            networkLog.length() - 20000
+                    );
+                }
+
+                networkLog.append("\n")
+                        .append(method)
+                        .append("\n")
+                        .append(url)
+                        .append("\n");
+            });
+        }
+
         @JavascriptInterface
         public void onError(String error) {
 
@@ -400,114 +470,117 @@ public void onNetworkRequest(String method, String url) {
             });
         }
 
-        
-@JavascriptInterface
-public void onResult(String json) {
+        @JavascriptInterface
+        public void onResult(String json) {
 
-    runOnUiThread(() -> {
+            runOnUiThread(() -> {
 
-        try {
+                try {
 
-            JSONObject data = new JSONObject(json);
+                    JSONObject data = new JSONObject(json);
 
-            StringBuilder text = new StringBuilder();
+                    StringBuilder text = new StringBuilder();
 
-            text.append("DIAGNOSTIC STATUS: SUCCESS\n\n");
+                    text.append("DIAGNOSTIC STATUS: SUCCESS\n\n");
 
-            text.append("PAGE:\n")
-                    .append(data.optString("title"))
-                    .append("\n\n");
+                    text.append("PAGE:\n")
+                            .append(data.optString("title"))
+                            .append("\n\n");
 
-            text.append("SELECTED DATE:\n")
-                    .append(data.optString(
-                            "currentDate",
-                            "Not detected"
-                    ))
-                    .append("\n\n");
+                    text.append("SELECTED DATE:\n")
+                            .append(data.optString(
+                                    "currentDate",
+                                    "Not detected"
+                            ))
+                            .append("\n\n");
 
-            text.append("CALENDAR MONTH:\n")
-                    .append(data.optString(
-                            "calendarMonth",
-                            "Not detected"
-                    ))
-                    .append("\n\n");
+                    text.append("CALENDAR MONTH:\n")
+                            .append(data.optString(
+                                    "calendarMonth",
+                                    "Not detected"
+                            ))
+                            .append("\n\n");
 
-            // Calendar days
-            text.append("CALENDAR DAYS:\n");
+                    // Calendar days
+                    text.append("CALENDAR DAYS:\n");
 
-            JSONArray days =
-                    data.optJSONArray("calendarDays");
+                    JSONArray days =
+                            data.optJSONArray("calendarDays");
 
-            if (days != null && days.length() > 0) {
+                    if (days != null && days.length() > 0) {
 
-                for (int i = 0; i < days.length(); i++) {
+                        for (int i = 0; i < days.length(); i++) {
 
-                    JSONObject day = days.getJSONObject(i);
+                            JSONObject day = days.getJSONObject(i);
 
-                    text.append("Day: ")
-                            .append(day.optString("day"))
-                            .append(" | Disabled: ")
-                            .append(day.optBoolean("disabled"))
-                            .append(" | Selected: ")
-                            .append(day.optBoolean("selected"))
-                            .append(" | Today: ")
-                            .append(day.optBoolean("today"))
-                            .append(" | Class: ")
-                            .append(day.optString("className"))
-                            .append("\n");
-                }
+                            text.append("Day: ")
+                                    .append(day.optString("day"))
+                                    .append(" | Disabled: ")
+                                    .append(day.optBoolean("disabled"))
+                                    .append(" | Selected: ")
+                                    .append(day.optBoolean("selected"))
+                                    .append(" | Today: ")
+                                    .append(day.optBoolean("today"))
+                                    .append(" | Class: ")
+                                    .append(day.optString("className"))
+                                    .append("\n");
+                        }
 
-            } else {
+                    } else {
 
-                text.append("No calendar day elements found.\n");
-            }
-
-            // Available hours
-            text.append("\nAVAILABLE HOURS COUNT: ")
-                    .append(data.optInt("availableCount"))
-                    .append("\n\n");
-
-            text.append("AVAILABLE HOURS:\n");
-
-            JSONArray hours =
-                    data.optJSONArray("availableHours");
-
-            if (hours != null && hours.length() > 0) {
-
-                for (int i = 0; i < hours.length(); i++) {
-
-                    JSONObject hour = hours.getJSONObject(i);
-
-                    text.append(hour.optString("time"));
-
-                    if (hour.optBoolean("selected")) {
-                        text.append(" [SELECTED]");
+                        text.append(
+                                "No calendar day elements found.\n"
+                        );
                     }
 
-                    text.append("\n");
+                    // Available hours
+                    text.append("\nAVAILABLE HOURS COUNT: ")
+                            .append(data.optInt("availableCount"))
+                            .append("\n\n");
+
+                    text.append("AVAILABLE HOURS:\n");
+
+                    JSONArray hours =
+                            data.optJSONArray("availableHours");
+
+                    if (hours != null && hours.length() > 0) {
+
+                        for (int i = 0; i < hours.length(); i++) {
+
+                            JSONObject hour = hours.getJSONObject(i);
+
+                            text.append(hour.optString("time"));
+
+                            if (hour.optBoolean("selected")) {
+                                text.append(" [SELECTED]");
+                            }
+
+                            text.append("\n");
+                        }
+
+                    } else {
+
+                        text.append(
+                                "No available hours found.\n"
+                        );
+                    }
+
+                    text.append("\nPAGE URL:\n")
+                            .append(data.optString("url"));
+
+                    resultText.setText(text.toString());
+
+                } catch (Exception e) {
+
+                    resultText.setText(
+                            "Diagnostic parsing error:\n" +
+                            e.getMessage() +
+                            "\n\nReceived:\n" + json
+                    );
                 }
-
-            } else {
-
-                text.append("No available hours found.\n");
-            }
-
-            text.append("\nPAGE URL:\n")
-                    .append(data.optString("url"));
-
-            resultText.setText(text.toString());
-
-        } catch (Exception e) {
-
-            resultText.setText(
-                    "Diagnostic parsing error:\n" +
-                    e.getMessage() +
-                    "\n\nReceived:\n" + json
-            );
+            });
         }
-    });
-}
-    } 
+    }
 
     // =====================================================
     // DESTROY
@@ -515,6 +588,8 @@ public void onResult(String json) {
 
     @Override
     protected void onDestroy() {
+
+        networkCaptureActive = false;
 
         if (webView != null) {
 
