@@ -9231,8 +9231,17 @@ manualCheckIntent.putExtra("country", selectedCountry);
                 ManualCheckService.KEY_FINISHED,
                 false
         );
-
-
+        
+        boolean manualServiceStillActive =
+        ManualCheckService.isRunning
+        || getSharedPreferences(
+                ManualCheckService.PREFS_NAME,
+                MODE_PRIVATE
+        ).getBoolean(
+                ManualCheckService.KEY_START_BLOCKED,
+                false
+        );
+         
         if (finished && !"CHECKING".equals(status)) {
 
             String message = prefs.getString(
