@@ -154,22 +154,33 @@ private void diagnose() {
             "});" +
             "});" +
 
-            // Read calendar days
-            "document.querySelectorAll('.flatpickr-calendar .flatpickr-day')" +
-            ".forEach(function(day) {" +
+            
+// Read all visible elements containing time text
+"document.querySelectorAll('body *').forEach(function(el) {" +
 
-            "var d = day.dateObj;" +
-            "var s = getComputedStyle(day);" +
+"if(el.children.length > 0) return;" +
 
-            "out.days.push({" +
-            "date: d ? d.getFullYear() + '-' +" +
-            "String(d.getMonth()+1).padStart(2,'0') + '-' +" +
-            "String(d.getDate()).padStart(2,'0') : null," +
-            "text: day.textContent.trim()," +
-            "className: day.className," +
-            "disabledClass: day.classList.contains('flatpickr-disabled')" +
-            "});" +
-            "});" +
+"var value = (el.innerText || el.textContent || '').trim();" +
+
+"if(!value || !/\\b\\d{1,2}:\\d{2}\\b/.test(value)) return;" +
+
+"var s = getComputedStyle(el);" +
+
+"var rect = el.getBoundingClientRect();" +
+
+"if(rect.width === 0 || rect.height === 0) return;" +
+
+"out.hours.push({" +
+"tag: el.tagName," +
+"text: value," +
+"className: typeof el.className === 'string' ? el.className : ''," +
+"id: el.id," +
+"background: s.backgroundColor," +
+"color: s.color," +
+"parentTag: el.parentElement ? el.parentElement.tagName : ''," +
+"parentClass: el.parentElement && typeof el.parentElement.className === 'string' ? el.parentElement.className : ''" +
+"});" +
+"});" +
 
             // Read visible appointment hours
             "var selectors = [" +
