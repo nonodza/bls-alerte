@@ -190,52 +190,61 @@ if (intent != null &&
     stopMonitoring();
 
     // Wait until the monitoring thread has finished
-    new Thread(() -> {
+    // Wait until the monitoring thread has completely finished
+new Thread(() -> {
 
-        if (threadToStop != null) {
+    boolean waitInterrupted = false;
+
+    if (threadToStop != null) {
+
+        while (threadToStop.isAlive()) {
 
             try {
                 threadToStop.join();
 
             } catch (InterruptedException e) {
 
-                Thread.currentThread().interrupt();
+                waitInterrupted = true;
 
-                android.util.Log.e(
+                android.util.Log.w(
                         "BLS_MONITOR",
-                        "Waiting for monitoring thread interrupted",
-                        e
+                        "Waiting interrupted; continuing until monitoring stops"
                 );
             }
         }
+    }
 
-        // Return to the main thread after monitoring stops
-        new Handler(Looper.getMainLooper()).post(() -> {
+    if (waitInterrupted) {
+        Thread.currentThread().interrupt();
+    }
 
-            stopForeground(true);
+    // Return to the main thread only after monitoring has stopped
+    new Handler(Looper.getMainLooper()).post(() -> {
 
-            NotificationManager manager =
-                    getSystemService(NotificationManager.class);
+        stopForeground(true);
 
-            if (manager != null) {
-                manager.cancel(NOTIFICATION_ID);
-            }
+        NotificationManager manager =
+                getSystemService(NotificationManager.class);
 
-            // Notify MainActivity that monitoring has stopped
-            Intent pausedIntent =
-                    new Intent(ACTION_MONITORING_PAUSED);
+        if (manager != null) {
+            manager.cancel(NOTIFICATION_ID);
+        }
 
-            pausedIntent.setPackage(getPackageName());
+        // Notify MainActivity that monitoring has stopped
+        Intent pausedIntent =
+                new Intent(ACTION_MONITORING_PAUSED);
 
-            sendBroadcast(pausedIntent);
+        pausedIntent.setPackage(getPackageName());
 
-            stopSelf();
-        });
+        sendBroadcast(pausedIntent);
 
-    }).start();
+        stopSelf();
+    });
 
-    return START_NOT_STICKY;
-}      
+}).start();
+
+return START_NOT_STICKY;
+}
 // =================================================
 // BLOCK MONITORING DURING MANUAL CHECK
 // =================================================
