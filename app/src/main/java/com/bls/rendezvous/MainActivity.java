@@ -13461,6 +13461,7 @@ page.addView(infoCard, infoCardParams);
 
     offCard.addView(openBtn, openParams);
 
+    
     // OPEN OFFICIAL PORTAL
     openBtn.setOnClickListener(v -> {
 
@@ -13469,7 +13470,12 @@ page.addView(infoCard, infoCardParams);
                 MODE_PRIVATE
         ).getString("selected_country", "");
 
-        if (country.isEmpty()) {
+        // Fallback to selectedCountry variable
+        if (country == null || country.trim().isEmpty()) {
+            country = selectedCountry;
+        }
+
+        if (country == null || country.trim().isEmpty()) {
 
             new AlertDialog.Builder(this)
                     .setTitle("Select Country")
