@@ -22,11 +22,12 @@ public class DemoAppointmentMonitor extends Activity {
 
     private WebView webView;
     private TextView resultText;
-    private boolean pageLoaded = false;
 
-    // Independent network log
-    private StringBuilder networkLog = new StringBuilder();
+    private boolean pageLoaded = false;
     private boolean networkCaptureActive = false;
+
+    private final StringBuilder networkLog =
+            new StringBuilder();
 
     private static final String URL =
             "https://demo.easyappointments.org/";
@@ -44,48 +45,32 @@ public class DemoAppointmentMonitor extends Activity {
         title.setTextSize(20);
         title.setTextColor(Color.rgb(45, 25, 110));
         title.setGravity(Gravity.CENTER);
+
         root.addView(title);
 
         resultText = new TextView(this);
         resultText.setText(
-                "افتح التقويم واختر Shift و Exécutant ثم اضغط زر الفحص."
+                "افتح التقويم واختر Shift و Exécutant."
         );
         resultText.setTextSize(14);
         resultText.setTextColor(Color.DKGRAY);
         resultText.setPadding(8, 12, 8, 12);
 
         // COPY DIAGNOSTIC
-        TextView copyButton = new TextView(this);
-        copyButton.setText("COPY DIAGNOSTIC");
-        copyButton.setTextSize(14);
-        copyButton.setTextColor(Color.WHITE);
-        copyButton.setTypeface(null,
-                android.graphics.Typeface.BOLD);
-        copyButton.setGravity(Gravity.CENTER);
-        copyButton.setPadding(8, 14, 8, 14);
-        copyButton.setBackgroundColor(Color.rgb(45, 65, 150));
+        TextView copyButton =
+                createButton("COPY DIAGNOSTIC",
+                        Color.rgb(45, 65, 150));
+
+        root.addView(copyButton);
 
         copyButton.setOnClickListener(v -> {
 
-            ClipboardManager clipboard =
-                    (ClipboardManager)
-                    getSystemService(CLIPBOARD_SERVICE);
-
-            ClipData clip = ClipData.newPlainText(
+            copyText(
                     "Calendar Diagnostic",
-                    resultText.getText().toString()
+                    resultText.getText().toString(),
+                    "Diagnostic copied successfully"
             );
-
-            clipboard.setPrimaryClip(clip);
-
-            Toast.makeText(
-                    this,
-                    "Diagnostic copied successfully",
-                    Toast.LENGTH_SHORT
-            ).show();
         });
-
-        root.addView(copyButton);
 
         ScrollView scroll = new ScrollView(this);
         scroll.addView(resultText);
@@ -96,56 +81,31 @@ public class DemoAppointmentMonitor extends Activity {
         );
 
         // DIAGNOSE CALENDAR
-        TextView scanButton = new TextView(this);
-        scanButton.setText("DIAGNOSE CALENDAR");
-        scanButton.setTextColor(Color.WHITE);
-        scanButton.setTextSize(15);
-        scanButton.setTypeface(null,
-                android.graphics.Typeface.BOLD);
-        scanButton.setGravity(Gravity.CENTER);
-        scanButton.setPadding(8, 14, 8, 14);
-        scanButton.setBackgroundColor(Color.rgb(45, 65, 150));
+        TextView scanButton =
+                createButton("DIAGNOSE CALENDAR",
+                        Color.rgb(45, 65, 150));
 
-        root.addView(
-                scanButton,
-                new LinearLayout.LayoutParams(-1, dp(48))
-        );
+        root.addView(scanButton);
+
+        scanButton.setOnClickListener(v -> diagnose());
 
         // CAPTURE NETWORK
-        TextView networkButton = new TextView(this);
-        networkButton.setText("CAPTURE NETWORK");
-        networkButton.setTextColor(Color.WHITE);
-        networkButton.setTextSize(15);
-        networkButton.setTypeface(null,
-                android.graphics.Typeface.BOLD);
-        networkButton.setGravity(Gravity.CENTER);
-        networkButton.setPadding(8, 14, 8, 14);
-        networkButton.setBackgroundColor(Color.rgb(25, 125, 105));
+        TextView networkButton =
+                createButton("CAPTURE NETWORK",
+                        Color.rgb(25, 125, 105));
 
-        root.addView(
-                networkButton,
-                new LinearLayout.LayoutParams(-1, dp(48))
-        );
+        root.addView(networkButton);
 
         networkButton.setOnClickListener(
                 v -> captureNetworkRequests()
         );
 
         // COPY NETWORK LOG
-        TextView copyNetworkButton = new TextView(this);
-        copyNetworkButton.setText("COPY NETWORK LOG");
-        copyNetworkButton.setTextColor(Color.WHITE);
-        copyNetworkButton.setTextSize(15);
-        copyNetworkButton.setTypeface(null,
-                android.graphics.Typeface.BOLD);
-        copyNetworkButton.setGravity(Gravity.CENTER);
-        copyNetworkButton.setPadding(8, 14, 8, 14);
-        copyNetworkButton.setBackgroundColor(Color.rgb(55, 75, 140));
+        TextView copyNetworkButton =
+                createButton("COPY NETWORK LOG",
+                        Color.rgb(55, 75, 140));
 
-        root.addView(
-                copyNetworkButton,
-                new LinearLayout.LayoutParams(-1, dp(48))
-        );
+        root.addView(copyNetworkButton);
 
         copyNetworkButton.setOnClickListener(v -> {
 
@@ -160,19 +120,11 @@ public class DemoAppointmentMonitor extends Activity {
                 return;
             }
 
-            ClipboardManager clipboard =
-                    (ClipboardManager)
-                    getSystemService(CLIPBOARD_SERVICE);
-
-            clipboard.setPrimaryClip(
-                    ClipData.newPlainText("Network Log", log)
+            copyText(
+                    "Network Log",
+                    log,
+                    "Network log copied"
             );
-
-            Toast.makeText(
-                    this,
-                    "Network log copied.",
-                    Toast.LENGTH_SHORT
-            ).show();
         });
 
         // WEBVIEW
@@ -191,14 +143,17 @@ public class DemoAppointmentMonitor extends Activity {
         webView.setWebViewClient(new WebViewClient() {
 
             @Override
-            public void onPageFinished(WebView view, String url) {
+            public void onPageFinished(
+                    WebView view,
+                    String url
+            ) {
                 super.onPageFinished(view, url);
 
                 pageLoaded = true;
 
                 resultText.setText(
                         "تم تحميل صفحة الحجز.\n" +
-                        "اختر اليوم المطلوب ثم اضغط DIAGNOSE CALENDAR."
+                        "اختر اليوم ثم اضغط DIAGNOSE CALENDAR."
                 );
             }
         });
@@ -210,9 +165,73 @@ public class DemoAppointmentMonitor extends Activity {
 
         setContentView(root);
 
-        scanButton.setOnClickListener(v -> diagnose());
-
         webView.loadUrl(URL);
+    }
+
+    // =====================================================
+    // UI HELPERS
+    // =====================================================
+
+    private TextView createButton(
+            String text,
+            int backgroundColor
+    ) {
+
+        TextView button = new TextView(this);
+
+        button.setText(text);
+        button.setTextColor(Color.WHITE);
+        button.setTextSize(15);
+        button.setTypeface(
+                null,
+                android.graphics.Typeface.BOLD
+        );
+        button.setGravity(Gravity.CENTER);
+        button.setPadding(8, 14, 8, 14);
+        button.setBackgroundColor(backgroundColor);
+
+        LinearLayout.LayoutParams params =
+                new LinearLayout.LayoutParams(
+                        -1,
+                        dp(48)
+                );
+
+        params.topMargin = dp(5);
+        params.bottomMargin = dp(5);
+
+        button.setLayoutParams(params);
+
+        return button;
+    }
+
+    private void copyText(
+            String label,
+            String value,
+            String successMessage
+    ) {
+
+        ClipboardManager clipboard =
+                (ClipboardManager)
+                getSystemService(CLIPBOARD_SERVICE);
+
+        if (clipboard == null) {
+            Toast.makeText(
+                    this,
+                    "Clipboard unavailable",
+                    Toast.LENGTH_SHORT
+            ).show();
+            return;
+        }
+
+        clipboard.setPrimaryClip(
+                ClipData.newPlainText(label, value)
+        );
+
+        Toast.makeText(
+                this,
+                successMessage,
+                Toast.LENGTH_SHORT
+        ).show();
     }
 
     private int dp(int value) {
@@ -242,7 +261,6 @@ public class DemoAppointmentMonitor extends Activity {
                 "try {" +
 
                 "var out = {" +
-                "test: 'BRIDGE_OK'," +
                 "title: document.title," +
                 "url: location.href," +
                 "currentDate: ''," +
@@ -252,7 +270,6 @@ public class DemoAppointmentMonitor extends Activity {
                 "availableCount: 0" +
                 "};" +
 
-                // Selected calendar day
                 "var selected = document.querySelectorAll(" +
                 "'.flatpickr-day.selected, " +
                 ".datepicker-days .active, " +
@@ -271,7 +288,6 @@ public class DemoAppointmentMonitor extends Activity {
                 "}" +
                 "});" +
 
-                // Calendar month
                 "var months = document.querySelectorAll(" +
                 "'.flatpickr-current-month, " +
                 ".datepicker-switch, " +
@@ -284,7 +300,6 @@ public class DemoAppointmentMonitor extends Activity {
                 "}" +
                 "});" +
 
-                // Calendar days
                 "document.querySelectorAll('.flatpickr-day').forEach(function(el) {" +
                 "var r = el.getBoundingClientRect();" +
                 "if(!r.width || !r.height) return;" +
@@ -299,7 +314,6 @@ public class DemoAppointmentMonitor extends Activity {
                 "});" +
                 "});" +
 
-                // Available appointment hours
                 "document.querySelectorAll('button.available-hour').forEach(function(el) {" +
                 "var r = el.getBoundingClientRect();" +
                 "if(!r.width || !r.height) return;" +
@@ -319,17 +333,7 @@ public class DemoAppointmentMonitor extends Activity {
                 "}" +
                 "})()";
 
-        webView.evaluateJavascript(js, value -> {
-
-            if (value == null) {
-                runOnUiThread(() -> {
-                    resultText.append(
-                            "\n\nملاحظة: لم يرجع JavaScript قيمة مباشرة، " +
-                            "ننتظر نتيجة Bridge."
-                    );
-                });
-            }
-        });
+        webView.evaluateJavascript(js, null);
     }
 
     // =====================================================
@@ -343,14 +347,13 @@ public class DemoAppointmentMonitor extends Activity {
             return;
         }
 
-        // Reset independent network log
         networkLog.setLength(0);
         networkCaptureActive = true;
 
         resultText.setText(
                 "NETWORK CAPTURE ACTIVE\n\n" +
                 "اختر يومًا مختلفًا في التقويم.\n" +
-                "بعد ذلك اضغط COPY NETWORK LOG."
+                "ثم اضغط COPY NETWORK LOG."
         );
 
         String js =
@@ -358,65 +361,111 @@ public class DemoAppointmentMonitor extends Activity {
 
                 "if(window.__slotTraceInstalled) {" +
                 "CalendarBridge.onNetworkRequest(" +
-                "'INFO','Network capture is already active');" +
+                "'INFO','Capture already installed');" +
                 "return;" +
                 "}" +
 
                 "window.__slotTraceInstalled = true;" +
 
-                // Safe URL: keep path and parameter names only
+                // Safe URL
                 "function safeUrl(raw) {" +
                 "try {" +
                 "var u = new URL(raw, location.href);" +
-                "var keys = [];" +
-                "u.searchParams.forEach(function(v,k) {" +
-                "if(keys.indexOf(k) === -1) keys.push(k);" +
-                "});" +
-                "return u.origin + u.pathname +" +
-                "(keys.length ? '?params=' + keys.join(',') : '');" +
+                "return u.origin + u.pathname;" +
                 "} catch(e) {" +
                 "return 'URL_UNAVAILABLE';" +
                 "}" +
                 "}" +
 
-                // Capture Fetch
+                // FETCH
                 "if(window.fetch) {" +
+
                 "var originalFetch = window.fetch;" +
+
                 "window.fetch = function() {" +
-                "try {" +
+
                 "var input = arguments[0];" +
-                "var method = 'GET';" +
-                "var url = input;" +
+                "var options = arguments[1] || {};" +
+                "var method = options.method || 'GET';" +
+                "var requestUrl = input;" +
+
                 "if(input && typeof input === 'object') {" +
-                "url = input.url || input;" +
+                "requestUrl = input.url || input;" +
+                "if(input.method) method = input.method;" +
                 "}" +
-                "if(arguments[1] && arguments[1].method) {" +
-                "method = arguments[1].method;" +
-                "}" +
+
+                "var cleanUrl = safeUrl(String(requestUrl));" +
+
+                "try {" +
                 "CalendarBridge.onNetworkRequest(" +
                 "'FETCH ' + method," +
-                "safeUrl(String(url)));" +
+                "cleanUrl);" +
                 "} catch(e) {}" +
-                "return originalFetch.apply(this, arguments);" +
+
+                "return originalFetch.apply(this, arguments)" +
+                ".then(function(response) {" +
+
+                "try {" +
+                "CalendarBridge.onNetworkRequest(" +
+                "'FETCH RESPONSE ' + response.status," +
+                "cleanUrl);" +
+                "} catch(e) {}" +
+
+                "return response;" +
+
+                "}).catch(function(error) {" +
+
+                "try {" +
+                "CalendarBridge.onNetworkRequest(" +
+                "'FETCH ERROR'," +
+                "cleanUrl);" +
+                "} catch(e) {}" +
+
+                "throw error;" +
+                "});" +
+
                 "};" +
                 "}" +
 
-                // Capture XMLHttpRequest
+                // XHR
                 "if(window.XMLHttpRequest) {" +
+
                 "var originalOpen = XMLHttpRequest.prototype.open;" +
+
                 "XMLHttpRequest.prototype.open = function(method,url) {" +
                 "this.__slotMethod = method;" +
-                "this.__slotUrl = url;" +
+                "this.__slotUrl = safeUrl(String(url));" +
                 "return originalOpen.apply(this, arguments);" +
                 "};" +
 
                 "var originalSend = XMLHttpRequest.prototype.send;" +
+
                 "XMLHttpRequest.prototype.send = function() {" +
+
+                "var xhr = this;" +
+
                 "try {" +
                 "CalendarBridge.onNetworkRequest(" +
-                "'XHR ' + (this.__slotMethod || 'UNKNOWN')," +
-                "safeUrl(String(this.__slotUrl || '')));" +
+                "'XHR ' + (xhr.__slotMethod || 'UNKNOWN')," +
+                "xhr.__slotUrl || 'URL_UNAVAILABLE');" +
                 "} catch(e) {}" +
+
+                "xhr.addEventListener('load', function() {" +
+                "try {" +
+                "CalendarBridge.onNetworkRequest(" +
+                "'XHR RESPONSE ' + xhr.status," +
+                "xhr.__slotUrl || 'URL_UNAVAILABLE');" +
+                "} catch(e) {}" +
+                "});" +
+
+                "xhr.addEventListener('error', function() {" +
+                "try {" +
+                "CalendarBridge.onNetworkRequest(" +
+                "'XHR ERROR'," +
+                "xhr.__slotUrl || 'URL_UNAVAILABLE');" +
+                "} catch(e) {}" +
+                "});" +
+
                 "return originalSend.apply(this, arguments);" +
                 "};" +
                 "}" +
@@ -436,15 +485,18 @@ public class DemoAppointmentMonitor extends Activity {
     private class Bridge {
 
         @JavascriptInterface
-        public void onNetworkRequest(String method, String url) {
+        public void onNetworkRequest(
+                String method,
+                String url
+        ) {
 
             runOnUiThread(() -> {
 
-                if (!networkCaptureActive || networkLog == null) {
+                if (!networkCaptureActive ||
+                        networkLog == null) {
                     return;
                 }
 
-                // Limit log size
                 if (networkLog.length() > 30000) {
                     networkLog.delete(
                             0,
@@ -464,9 +516,12 @@ public class DemoAppointmentMonitor extends Activity {
         public void onError(String error) {
 
             runOnUiThread(() -> {
-                resultText.setText(
-                        "JAVASCRIPT ERROR:\n" + error
-                );
+
+                if (resultText != null) {
+                    resultText.setText(
+                            "JAVASCRIPT ERROR:\n" + error
+                    );
+                }
             });
         }
 
@@ -477,11 +532,15 @@ public class DemoAppointmentMonitor extends Activity {
 
                 try {
 
-                    JSONObject data = new JSONObject(json);
+                    JSONObject data =
+                            new JSONObject(json);
 
-                    StringBuilder text = new StringBuilder();
+                    StringBuilder text =
+                            new StringBuilder();
 
-                    text.append("DIAGNOSTIC STATUS: SUCCESS\n\n");
+                    text.append(
+                            "DIAGNOSTIC STATUS: SUCCESS\n\n"
+                    );
 
                     text.append("PAGE:\n")
                             .append(data.optString("title"))
@@ -511,7 +570,8 @@ public class DemoAppointmentMonitor extends Activity {
 
                         for (int i = 0; i < days.length(); i++) {
 
-                            JSONObject day = days.getJSONObject(i);
+                            JSONObject day =
+                                    days.getJSONObject(i);
 
                             text.append("Day: ")
                                     .append(day.optString("day"))
@@ -547,9 +607,12 @@ public class DemoAppointmentMonitor extends Activity {
 
                         for (int i = 0; i < hours.length(); i++) {
 
-                            JSONObject hour = hours.getJSONObject(i);
+                            JSONObject hour =
+                                    hours.getJSONObject(i);
 
-                            text.append(hour.optString("time"));
+                            text.append(
+                                    hour.optString("time")
+                            );
 
                             if (hour.optBoolean("selected")) {
                                 text.append(" [SELECTED]");
@@ -574,8 +637,7 @@ public class DemoAppointmentMonitor extends Activity {
 
                     resultText.setText(
                             "Diagnostic parsing error:\n" +
-                            e.getMessage() +
-                            "\n\nReceived:\n" + json
+                            e.getMessage()
                     );
                 }
             });
@@ -597,6 +659,7 @@ public class DemoAppointmentMonitor extends Activity {
                     "CalendarBridge"
             );
 
+            webView.stopLoading();
             webView.destroy();
             webView = null;
         }
