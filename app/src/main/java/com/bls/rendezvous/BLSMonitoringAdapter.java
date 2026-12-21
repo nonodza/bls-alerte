@@ -9,8 +9,18 @@ public class BLSMonitoringAdapter implements MonitoringAdapter {
 
         BLSMonitor.Result result = monitor.check(target);
 
+        MonitoringResult.Status status;
+
+        try {
+            status = MonitoringResult.Status.valueOf(
+                    result.getStatus().name()
+            );
+        } catch (Exception e) {
+            status = MonitoringResult.Status.UNKNOWN_ERROR;
+        }
+
         return new MonitoringResult(
-                result.getStatus(),
+                status,
                 result.getHttpCode(),
                 result.getMessage(),
                 result.getResponseTime()
