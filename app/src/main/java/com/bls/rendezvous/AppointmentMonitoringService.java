@@ -44,7 +44,7 @@ private static final int NOTIFICATION_ID =
 private static final String ACTION_STOP =
         "STOP_MONITORING";
 
-private static final String ACTION_PAUSE_FOR_MANUAL_CHECK =
+public static final String ACTION_PAUSE_FOR_MANUAL_CHECK =
         "PAUSE_FOR_MANUAL_CHECK";
 
 public static final String ACTION_MONITORING_PAUSED =
