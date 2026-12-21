@@ -186,50 +186,54 @@ private void diagnose() {
     webView.evaluateJavascript(js, null);
 }
     
-     private class Bridge {
+    
+private class Bridge {
 
-        @JavascriptInterface
-        public void onResult(String json) {
-            runOnUiThread(() -> {
-                try {
-                    JSONObject data = new JSONObject(json);
+    @JavascriptInterface
+    public void onResult(String json) {
+        runOnUiThread(() -> {
+            try {
+                JSONObject data = new JSONObject(json);
 
-                    StringBuilder text = new StringBuilder();
+                StringBuilder text = new StringBuilder();
 
-                    text.append("PAGE: ")
-                            .append(data.optString("title"))
-                            .append("\n\n");
+                text.append("PAGE: ")
+                        .append(data.optString("title"))
+                        .append("\n\n");
 
-                    text.append("INPUTS:\n")
-                            .append(data.optJSONArray("inputs"))
-                            .append("\n\n");
+                text.append("FLATPICKR INSTANCES:\n");
 
-                    text.append("CALENDAR ELEMENTS:\n");
+                JSONArray instances =
+                        data.optJSONArray("flatpickrInstances");
 
-                    JSONArray elements =
-                            data.optJSONArray("calendarElements");
-
-                    if (elements != null) {
-                        for (int i = 0; i < elements.length(); i++) {
-                            text.append(elements.getJSONObject(i)
-                                    .toString(2))
-                                    .append("\n");
-                        }
+                if (instances != null) {
+                    for (int i = 0; i < instances.length(); i++) {
+                        text.append(instances.getJSONObject(i).toString(2))
+                                .append("\n\n");
                     }
-
-                    text.append("\nBUTTONS:\n")
-                            .append(data.optJSONArray("buttons"));
-
-                    resultText.setText(text.toString());
-
-                } catch (Exception e) {
-                    resultText.setText(
-                            "Diagnostic error: " + e.getMessage()
-                    );
                 }
-            });
-        }
+
+                text.append("CALENDAR DAYS:\n");
+
+                JSONArray days = data.optJSONArray("days");
+
+                if (days != null) {
+                    for (int i = 0; i < days.length(); i++) {
+                        text.append(days.getJSONObject(i).toString(2))
+                                .append("\n");
+                    }
+                }
+
+                resultText.setText(text.toString());
+
+            } catch (Exception e) {
+                resultText.setText(
+                        "Diagnostic error: " + e.getMessage()
+                );
+            }
+        });
     }
+}
 
     @Override
     protected void onDestroy() {
