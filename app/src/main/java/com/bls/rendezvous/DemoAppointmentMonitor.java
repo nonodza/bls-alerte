@@ -122,65 +122,71 @@ root.addView(copyButton);
                 getResources().getDisplayMetrics().density);
     }
 
-    private void diagnose() {
+    
+private void diagnose() {
 
-        resultText.setText("جاري تشخيص التقويم...");
+    resultText.setText("جاري فحص خصائص أيام التقويم...");
 
-        String js =
-                "(function() {" +
-                "var out = {" +
-                "url: location.href," +
-                "title: document.title," +
-                "inputs: []," +
-                "calendarElements: []," +
-                "buttons: []" +
-                "};" +
+    String js =
+            "(function() {" +
 
-                "document.querySelectorAll('input').forEach(function(e) {" +
-                "out.inputs.push({" +
-                "type:e.type," +
-                "name:e.name," +
-                "id:e.id," +
-                "class:e.className" +
-                "});" +
-                "});" +
+            "var out = {" +
+            "title: document.title," +
+            "flatpickrInstances: []," +
+            "days: []" +
+            "};" +
 
-                "document.querySelectorAll(" +
-                "'[class*=day], [class*=date], [class*=calendar]'" +
-                ").forEach(function(e) {" +
+            // Find Flatpickr instances
+            "document.querySelectorAll('input').forEach(function(input) {" +
+            "var fp = input._flatpickr;" +
+            "if(!fp) return;" +
 
-                "if(out.calendarElements.length >= 100) return;" +
+            "out.flatpickrInstances.push({" +
+            "inputId: input.id," +
+            "inputClass: input.className," +
+            "selectedDates: fp.selectedDates.map(function(d) {" +
+            "return fp.formatDate(d, 'Y-m-d');" +
+            "})," +
+            "currentMonth: fp.currentMonth + 1," +
+            "currentYear: fp.currentYear," +
+            "minDate: fp.config.minDate ? String(fp.config.minDate) : null," +
+            "maxDate: fp.config.maxDate ? String(fp.config.maxDate) : null," +
+            "disableRules: String(fp.config.disable)," +
+            "enableRules: String(fp.config.enable)" +
+            "});" +
+            "});" +
 
-                "var s=getComputedStyle(e);" +
+            // Read calendar days
+            "document.querySelectorAll('.flatpickr-calendar .flatpickr-day')" +
+            ".forEach(function(day) {" +
 
-                "out.calendarElements.push({" +
-                "tag:e.tagName," +
-                "text:(e.innerText||'').trim().substring(0,30)," +
-                "class:e.className," +
-                "aria:e.getAttribute('aria-label')," +
-                "disabled:e.getAttribute('aria-disabled')," +
-                "color:s.color," +
-                "background:s.backgroundColor," +
-                "opacity:s.opacity" +
-                "});" +
-                "});" +
+            "var d = day.dateObj;" +
+            "var s = getComputedStyle(day);" +
 
-                "document.querySelectorAll('button').forEach(function(e) {" +
-                "if(out.buttons.length >= 30) return;" +
-                "out.buttons.push({" +
-                "text:(e.innerText||'').trim()," +
-                "class:e.className," +
-                "disabled:e.disabled" +
-                "});" +
-                "});" +
+            "out.days.push({" +
+            "date: d ? d.getFullYear() + '-' +" +
+            "String(d.getMonth()+1).padStart(2,'0') + '-' +" +
+            "String(d.getDate()).padStart(2,'0') : null," +
+            "text: day.textContent.trim()," +
+            "className: day.className," +
+            "disabledProperty: day.disabled === true," +
+            "disabledClass: day.classList.contains('flatpickr-disabled')," +
+            "ariaLabel: day.getAttribute('aria-label')," +
+            "tabIndex: day.getAttribute('tabindex')," +
+            "title: day.title," +
+            "color: s.color," +
+            "background: s.backgroundColor," +
+            "opacity: s.opacity" +
+            "});" +
+            "});" +
 
-                "CalendarBridge.onResult(JSON.stringify(out));" +
-                "})();";
+            "CalendarBridge.onResult(JSON.stringify(out));" +
+            "})();";
 
-        webView.evaluateJavascript(js, null);
-    }
-
-    private class Bridge {
+    webView.evaluateJavascript(js, null);
+}
+    
+     private class Bridge {
 
         @JavascriptInterface
         public void onResult(String json) {
