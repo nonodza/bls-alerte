@@ -10,10 +10,10 @@ public class BLSMonitoringAdapter implements MonitoringAdapter {
         BLSMonitor.Result result = monitor.check(target);
 
         return new MonitoringResult(
-                result.status.name(),
-                result.httpCode,
-                result.message,
-                result.responseTime
+                result.getStatus(),
+                result.getHttpCode(),
+                result.getMessage(),
+                result.getResponseTime()
         );
     }
 }
