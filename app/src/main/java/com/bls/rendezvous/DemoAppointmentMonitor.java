@@ -152,135 +152,59 @@ public class DemoAppointmentMonitor extends Activity {
     // CALENDAR DIAGNOSTIC
     // =====================================================
 
-    private void diagnose() {
+    
+private void diagnose() {
 
-        if (webView == null || !pageLoaded) {
+    if (webView == null || !pageLoaded) {
+        resultText.setText("الصفحة لم تكتمل بعد.");
+        return;
+    }
+
+    resultText.setText("TEST 1: جاري اختبار JavaScript...");
+
+    String js =
+            "(function() {" +
+            "try {" +
+
+            "var bridgeExists = typeof CalendarBridge !== 'undefined';" +
+
+            "var info = {" +
+            "javascript: true," +
+            "bridge: bridgeExists," +
+            "title: document.title," +
+            "url: location.href," +
+            "dayElements: document.querySelectorAll('.flatpickr-day').length," +
+            "hourElements: document.querySelectorAll('button.available-hour').length" +
+            "};" +
+
+            "if (bridgeExists) {" +
+            "CalendarBridge.onResult(JSON.stringify(info));" +
+            "} else {" +
+            "console.log('CalendarBridge not found');" +
+            "}" +
+
+            "} catch(e) {" +
+            "if(typeof CalendarBridge !== 'undefined') {" +
+            "CalendarBridge.onError(String(e));" +
+            "}" +
+            "}" +
+            "})();";
+
+    webView.evaluateJavascript(js, value -> {
+
+        runOnUiThread(() -> {
+
+            String returned = value == null ? "NULL" : value;
 
             resultText.setText(
-                    "الصفحة لم تكتمل بعد. انتظر تحميل التقويم."
+                    "JAVASCRIPT EXECUTION RESULT:\n" +
+                    returned +
+                    "\n\nWAITING FOR BRIDGE RESULT..."
             );
-
-            return;
-        }
-
-        resultText.setText(
-                "جاري فحص التاريخ والأيام والمواعيد..."
-        );
-
-        String js =
-                "(function() {" +
-
-                "try {" +
-
-                "var out = {" +
-                "title: document.title," +
-                "currentDate: ''," +
-                "calendarMonth: ''," +
-                "calendarDays: []," +
-                "availableHours: []," +
-                "availableCount: 0," +
-                "url: location.href" +
-                "};" +
-
-                // Selected date
-                "var selectedSelectors = [" +
-                "'.flatpickr-day.selected'," +
-                "'.datepicker-days .active'," +
-                "'.ui-datepicker-current-day'," +
-                "[aria-selected='true']," +
-                "[aria-pressed='true']" +
-                "];" +
-
-                "selectedSelectors.forEach(function(selector) {" +
-                "document.querySelectorAll(selector).forEach(function(el) {" +
-                "var r = el.getBoundingClientRect();" +
-                "if(r.width && r.height) {" +
-                "var value = el.getAttribute('aria-label') || " +
-                "el.getAttribute('data-date') || " +
-                "el.getAttribute('data-day') || " +
-                "el.textContent || '';" +
-                "if(value.trim()) out.currentDate = value.trim();" +
-                "}" +
-                "});" +
-                "});" +
-
-                // Calendar days
-                "var daySelectors = [" +
-                "'.flatpickr-day'," +
-                "'.datepicker-days td'," +
-                "'.ui-datepicker-calendar td'," +
-                "[data-date]" +
-                "];" +
-
-                "daySelectors.forEach(function(selector) {" +
-                "document.querySelectorAll(selector).forEach(function(el) {" +
-                "var r = el.getBoundingClientRect();" +
-                "if(!r.width || !r.height) return;" +
-                "if(el.children.length && !el.classList.contains('flatpickr-day')) return;" +
-
-                "out.calendarDays.push({" +
-                "text: el.textContent.trim()," +
-                "className: String(el.className)," +
-                "disabled: el.classList.contains('flatpickr-disabled') || " +
-                "el.classList.contains('disabled') || " +
-                "el.getAttribute('aria-disabled') === 'true'," +
-                "selected: el.classList.contains('selected') || " +
-                "el.classList.contains('active') || " +
-                "el.getAttribute('aria-selected') === 'true'," +
-                "dateLabel: el.getAttribute('aria-label') || " +
-                "el.getAttribute('data-date') || ''" +
-                "});" +
-                "});" +
-                "});" +
-
-                // Available appointment hours
-                "document.querySelectorAll('button.available-hour').forEach(function(el) {" +
-                "var r = el.getBoundingClientRect();" +
-                "if(!r.width || !r.height) return;" +
-
-                "out.availableHours.push({" +
-                "time: el.textContent.trim()," +
-                "selected: el.classList.contains('selected-hour')" +
-                "});" +
-                "});" +
-
-                "out.availableCount = out.availableHours.length;" +
-
-                // Calendar month
-                "var monthSelectors = [" +
-                "'.flatpickr-current-month'," +
-                "'.datepicker-switch'," +
-                "'.ui-datepicker-title'" +
-                "];" +
-
-                "monthSelectors.forEach(function(selector) {" +
-                "document.querySelectorAll(selector).forEach(function(el) {" +
-                "var r = el.getBoundingClientRect();" +
-                "if(r.width && r.height) {" +
-                "out.calendarMonth = el.textContent.trim();" +
-                "}" +
-                "});" +
-                "});" +
-
-                "CalendarBridge.onResult(JSON.stringify(out));" +
-
-                "} catch(error) {" +
-                "CalendarBridge.onError(String(error));" +
-                "}" +
-
-                "})();";
-
-        webView.evaluateJavascript(js, value -> {
-
-            if (value == null || "null".equals(value)) {
-
-                resultText.setText(
-                        "لم يرجع JavaScript أي نتيجة.\n" +
-                        "أعد المحاولة وأرسل لي التشخيص."
-                );
-            }
         });
-    }
+    });
+}
+
 
     // =====================================================
     // JAVASCRIPT BRIDGE
