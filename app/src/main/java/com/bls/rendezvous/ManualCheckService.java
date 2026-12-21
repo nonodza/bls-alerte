@@ -561,9 +561,10 @@ public class ManualCheckService extends Service {
                     true
             );
 
-            // No final notification for now.
-            // The final notification will be enabled
-            // after the real checking system is completed.
+            
+            // =============================================
+            // MANUAL CHECK COMPLETED
+            // =============================================
 
             mainHandler.post(() -> {
 
@@ -571,24 +572,40 @@ public class ManualCheckService extends Service {
                     return;
                 }
 
-                // Stop countdown updates only.
-                // Keep pulse animation running.
+                // Stop progress updates and pulse animation
                 mainHandler.removeCallbacks(progressTickerRunnable);
+                mainHandler.removeCallbacks(pulseRunnable);
 
-                // Keep service active while notification is visible.
-                isRunning = true;
+                pulseStarted = false;
+
+                // Release manual check state
+                isRunning = false;
 
                 getSharedPreferences(PREFS_NAME, MODE_PRIVATE)
                         .edit()
-                        .putBoolean(KEY_START_BLOCKED, true)
+                        .putBoolean(KEY_START_BLOCKED, false)
                         .apply();
 
+                // Remove progress notification
+                stopForeground(true);
+
+                NotificationManager manager =
+                        getSystemService(NotificationManager.class);
+
+                if (manager != null) {
+                    manager.cancel(NOTIFICATION_ID);
+                }
+
                 checkThread = null;
+
+                // Stop service after saving the result
+                stopSelf(startId);
             });
 
         });
 
         checkThread.start();
+
     }
 
     // =====================================================
