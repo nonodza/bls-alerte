@@ -9147,7 +9147,7 @@ dialogSubtitle.setGravity(Gravity.CENTER);
                     0L
             )
             .putBoolean(
-                    ManualCheckervice.KEY_FINISHED,
+                    ManualCheckService.KEY_FINISHED
                     false
             )
             .apply();
