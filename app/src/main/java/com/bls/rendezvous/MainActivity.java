@@ -9297,7 +9297,16 @@ manualCheckIntent.putExtra("country", selectedCountry);
             );
 
             availabilityLastCheck.setText(timeText);
-     
+            
+ // =========================================
+// RESTORE CHECK BUTTONS
+// =========================================
+
+checkButton.setChecking(false);
+
+stopCheckButton.setVisibility(View.GONE);
+
+refreshButton.setVisibility(View.VISIBLE);
             // =========================================
             // RESUME AUTOMATIC MONITORING
             // =========================================
