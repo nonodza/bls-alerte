@@ -15,9 +15,11 @@
         android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
 
     <application
-        android:allowBackup="true"
-        android:label="RV Rendez-Vous"
-        android:theme="@android:style/Theme.Material.Light.NoActionBar">
+    android:allowBackup="true"
+    android:label="RV Rendez-Vous"
+    android:icon="@drawable/rv_icon"
+    android:roundIcon="@drawable/rv_icon"
+    android:theme="@android:style/Theme.Material.Light.NoActionBar">
 
         <activity
             android:name=".MainActivity"
