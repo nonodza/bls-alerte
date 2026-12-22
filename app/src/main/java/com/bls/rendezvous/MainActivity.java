@@ -171,212 +171,145 @@ protected void onCreate(Bundle savedInstanceState) {
     // SPLASH
     // =========================================================
 
-    private void showSplash() {
+    
+private void showSplash() {
 
-        final LinearLayout splash =
-                new LinearLayout(this);
+    android.widget.FrameLayout splash =
+            new android.widget.FrameLayout(this);
 
-        splash.setOrientation(
-                LinearLayout.VERTICAL
-        );
+    splash.setBackgroundResource(
+            R.drawable.rv_background
+    );
 
-        splash.setGravity(
-                Gravity.CENTER
-        );
+    android.widget.LinearLayout logoContainer =
+            new android.widget.LinearLayout(this);
 
-        GradientDrawable background =
-                new GradientDrawable(
-                        GradientDrawable.Orientation.TL_BR,
-                        new int[]{
-                                Color.rgb(45, 25, 110),
-                                Color.rgb(55, 75, 165),
-                                Color.rgb(35, 145, 185),
-                                Color.rgb(25, 190, 170)
-                        }
-                );
+    logoContainer.setOrientation(
+            android.widget.LinearLayout.VERTICAL
+    );
 
-        splash.setBackground(background);
+    logoContainer.setGravity(
+            android.view.Gravity.CENTER
+    );
 
-        final LinearLayout logoContainer =
-                new LinearLayout(this);
+    android.graphics.drawable.GradientDrawable ring =
+            new android.graphics.drawable.GradientDrawable();
 
-        logoContainer.setOrientation(
-                LinearLayout.VERTICAL
-        );
+    ring.setShape(
+            android.graphics.drawable.GradientDrawable.OVAL
+    );
 
-        logoContainer.setGravity(
-                Gravity.CENTER
-        );
+    ring.setColor(
+            android.graphics.Color.TRANSPARENT
+    );
 
-        final TextView bls =
-                new TextView(this);
+    ring.setStroke(
+            dp(3),
+            android.graphics.Color.rgb(40, 210, 255)
+    );
 
-        bls.setText("BLS");
-        bls.setTextSize(68);
-        bls.setTextColor(Color.WHITE);
+    android.widget.FrameLayout logoCircle =
+            new android.widget.FrameLayout(this);
 
-        bls.setTypeface(
-                Typeface.DEFAULT,
-                Typeface.BOLD
-        );
+    logoCircle.setBackground(ring);
 
-        bls.setGravity(
-                Gravity.CENTER
-        );
+    android.widget.TextView rv =
+            new android.widget.TextView(this);
 
-        logoContainer.addView(
-                bls,
-                new LinearLayout.LayoutParams(
-                        -1,
-                        -2
-                )
-        );
+    rv.setText("RV");
+    rv.setTextSize(76);
+    rv.setTextColor(
+            android.graphics.Color.WHITE
+    );
 
-        final TextView international =
-                new TextView(this);
+    rv.setTypeface(
+            android.graphics.Typeface.create(
+                    "sans-serif-black",
+                    android.graphics.Typeface.NORMAL
+            )
+    );
 
-        international.setText(
-                "international"
-        );
+    rv.setGravity(
+            android.view.Gravity.CENTER
+    );
 
-        international.setTextSize(16);
+    android.widget.FrameLayout.LayoutParams rvParams =
+            new android.widget.FrameLayout.LayoutParams(
+                    -1,
+                    -1
+            );
 
-        international.setTextColor(
-                Color.rgb(235, 245, 255)
-        );
+    logoCircle.addView(rv, rvParams);
 
-        international.setGravity(
-                Gravity.CENTER
-        );
+    logoContainer.addView(
+            logoCircle,
+            new android.widget.LinearLayout.LayoutParams(
+                    dp(230),
+                    dp(230)
+            )
+    );
 
-        LinearLayout.LayoutParams internationalParams =
-                new LinearLayout.LayoutParams(
-                        -1,
-                        -2
-                );
+    android.widget.TextView international =
+            new android.widget.TextView(this);
 
-        internationalParams.topMargin =
-                dp(-2);
+    international.setText("I N T E R N A T I O N A L");
+    international.setTextSize(13);
+    international.setTextColor(
+            android.graphics.Color.rgb(220, 240, 255)
+    );
 
-        logoContainer.addView(
-                international,
-                internationalParams
-        );
+    international.setGravity(
+            android.view.Gravity.CENTER
+    );
 
-        splash.addView(
-                logoContainer,
-                new LinearLayout.LayoutParams(
-                        -1,
-                        -2
-                )
-        );
+    android.widget.LinearLayout.LayoutParams internationalParams =
+            new android.widget.LinearLayout.LayoutParams(
+                    -1,
+                    -2
+            );
 
-        final TextView light =
-                new TextView(this);
+    internationalParams.topMargin = dp(22);
 
-        light.setText(
-                "━━━━━━━━━━━━━━━━"
-        );
+    logoContainer.addView(
+            international,
+            internationalParams
+    );
 
-        light.setTextSize(5);
-        light.setTextColor(Color.WHITE);
-        light.setGravity(Gravity.CENTER);
-        light.setAlpha(0f);
+    android.widget.FrameLayout.LayoutParams logoParams =
+            new android.widget.FrameLayout.LayoutParams(
+                    -1,
+                    -2,
+                    android.view.Gravity.CENTER
+            );
 
-        LinearLayout.LayoutParams lightParams =
-                new LinearLayout.LayoutParams(
-                        dp(190),
-                        dp(20)
-                );
+    splash.addView(logoContainer, logoParams);
 
-        lightParams.gravity =
-                Gravity.CENTER;
+    setContentView(splash);
 
-        splash.addView(
-                light,
-                lightParams
-        );
+    logoContainer.setAlpha(0f);
+    logoContainer.setScaleX(0.90f);
+    logoContainer.setScaleY(0.90f);
 
-        setContentView(splash);
+    logoContainer.animate()
+            .alpha(1f)
+            .scaleX(1f)
+            .scaleY(1f)
+            .setDuration(900)
+            .start();
 
-        logoContainer.setAlpha(0f);
-        logoContainer.setScaleX(0.94f);
-        logoContainer.setScaleY(0.94f);
+    new android.os.Handler(
+            android.os.Looper.getMainLooper()
+    ).postDelayed(() -> {
 
-        logoContainer.animate()
-                .alpha(1f)
-                .scaleX(1f)
-                .scaleY(1f)
-                .setDuration(700)
+        splash.animate()
+                .alpha(0f)
+                .setDuration(450)
+                .withEndAction(() -> showHome())
                 .start();
 
-        light.setTranslationX(
-                -dp(150)
-        );
-
-        light.setTranslationY(
-                -dp(38)
-        );
-
-        light.animate()
-                .alpha(0.9f)
-                .translationX(dp(150))
-                .setDuration(850)
-                .setStartDelay(450)
-                .withEndAction(
-    new Runnable() {
-        @Override
-        public void run() {
-
-            try {
-                showHome();
-
-            } catch (Exception e) {
-
-                StringBuilder details =
-                        new StringBuilder();
-
-                details.append(e.toString());
-                details.append("\n\n");
-
-                for (StackTraceElement element : e.getStackTrace()) {
-                    details.append(element.toString());
-                    details.append("\n");
-                }
-
-                new AlertDialog.Builder(MainActivity.this)
-                        .setTitle("BLS Rendez-Vous Error")
-                        .setMessage(details.toString())
-                        .setPositiveButton("OK", null)
-                        .show();
-            }
-        }
-    }
-)
-                .start();
-
-        new Handler().postDelayed(
-                new Runnable() {
-                    @Override
-                    public void run() {
-
-                        splash.animate()
-                                .alpha(0f)
-                                .setDuration(450)
-                                .withEndAction(
-                                        new Runnable() {
-                                            @Override
-                                            public void run() {
-                                                showHome();
-                                            }
-                                        }
-                                )
-                                .start();
-                    }
-                },
-                1800
-        );
-    }
+    }, 2200);
+}
+        
 // =====================================================
 // MAIN APP SHELL
 // =====================================================
