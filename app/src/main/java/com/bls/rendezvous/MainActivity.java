@@ -181,6 +181,10 @@ private void showSplash() {
             R.drawable.rv_background
     );
 
+    // =========================================
+    // LOGO CONTAINER
+    // =========================================
+
     android.widget.LinearLayout logoContainer =
             new android.widget.LinearLayout(this);
 
@@ -192,31 +196,87 @@ private void showSplash() {
             android.view.Gravity.CENTER
     );
 
-    // LOGO CIRCLE
     android.widget.FrameLayout logoCircle =
             new android.widget.FrameLayout(this);
 
-    // ROTATING NEON RING
+    // =========================================
+    // NEON RING
+    // =========================================
+
     android.view.View ringView =
-            new android.view.View(this);
+            new android.view.View(this) {
 
-    android.graphics.drawable.GradientDrawable ring =
-            new android.graphics.drawable.GradientDrawable();
+        private final android.graphics.Paint paint =
+                new android.graphics.Paint(
+                        android.graphics.Paint.ANTI_ALIAS_FLAG
+                );
 
-    ring.setShape(
-            android.graphics.drawable.GradientDrawable.OVAL
-    );
+        @Override
+        protected void onDraw(android.graphics.Canvas canvas) {
 
-    ring.setColor(
-            android.graphics.Color.TRANSPARENT
-    );
+            super.onDraw(canvas);
 
-    ring.setStroke(
-            dp(3),
-            android.graphics.Color.rgb(35, 215, 255)
-    );
+            float cx = getWidth() / 2f;
+            float cy = getHeight() / 2f;
 
-    ringView.setBackground(ring);
+            float radius =
+                    Math.min(cx, cy) - dp(5);
+
+            android.graphics.RectF oval =
+                    new android.graphics.RectF(
+                            cx - radius,
+                            cy - radius,
+                            cx + radius,
+                            cy + radius
+                    );
+
+            paint.setStyle(
+                    android.graphics.Paint.Style.STROKE
+            );
+
+            paint.setStrokeWidth(dp(3));
+
+            paint.setStrokeCap(
+                    android.graphics.Paint.Cap.ROUND
+            );
+
+            int[] colors = {
+                    android.graphics.Color.TRANSPARENT,
+                    android.graphics.Color.rgb(20, 100, 180),
+                    android.graphics.Color.rgb(40, 230, 255),
+                    android.graphics.Color.WHITE,
+                    android.graphics.Color.rgb(25, 150, 230),
+                    android.graphics.Color.TRANSPARENT
+            };
+
+            float[] positions = {
+                    0f, 0.20f, 0.42f,
+                    0.48f, 0.72f, 1f
+            };
+
+            android.graphics.SweepGradient gradient =
+                    new android.graphics.SweepGradient(
+                            cx,
+                            cy,
+                            colors,
+                            positions
+                    );
+
+            paint.setShader(gradient);
+
+            paint.setShadowLayer(
+                    dp(9),
+                    0,
+                    0,
+                    android.graphics.Color.rgb(25, 200, 255)
+            );
+
+            canvas.drawOval(oval, paint);
+
+            paint.clearShadowLayer();
+            paint.setShader(null);
+        }
+    };
 
     ringView.setLayerType(
             android.view.View.LAYER_TYPE_SOFTWARE,
@@ -234,11 +294,15 @@ private void showSplash() {
             ringParams
     );
 
-    // RV LOGO
+    // =========================================
+    // RV LETTERS
+    // =========================================
+
     android.widget.TextView rv =
             new android.widget.TextView(this);
 
     rv.setText("RV");
+
     rv.setTextSize(72);
 
     rv.setTextColor(
@@ -247,22 +311,22 @@ private void showSplash() {
 
     rv.setTypeface(
             android.graphics.Typeface.create(
-                    "sans-serif",
-                    android.graphics.Typeface.BOLD
+                    "sans-serif-black",
+                    android.graphics.Typeface.NORMAL
             )
     );
 
     rv.setLetterSpacing(0.03f);
 
-    rv.setShadowLayer(
-            dp(8),
-            0,
-            0,
-            android.graphics.Color.rgb(35, 200, 255)
-    );
-
     rv.setGravity(
             android.view.Gravity.CENTER
+    );
+
+    rv.setShadowLayer(
+            dp(9),
+            0,
+            0,
+            android.graphics.Color.rgb(30, 200, 255)
     );
 
     android.widget.FrameLayout.LayoutParams rvParams =
@@ -284,7 +348,10 @@ private void showSplash() {
             )
     );
 
-    // INTERNATIONAL
+    // =========================================
+    // INTERNATIONAL TEXT
+    // =========================================
+
     android.widget.TextView international =
             new android.widget.TextView(this);
 
@@ -329,63 +396,114 @@ private void showSplash() {
 
     setContentView(splash);
 
-    // LOGO ENTRANCE
-    logoContainer.setAlpha(0f);
-    logoContainer.setScaleX(0.90f);
-    logoContainer.setScaleY(0.90f);
+    // =========================================
+    // INITIAL STATES
+    // =========================================
 
-    logoContainer.animate()
+    ringView.setAlpha(0f);
+
+    rv.setAlpha(0f);
+    rv.setScaleX(0.15f);
+    rv.setScaleY(0.15f);
+
+    international.setAlpha(0f);
+    international.setTranslationY(dp(12));
+
+    // =========================================
+    // PHASE 1: RING APPEARS ALONE
+    // =========================================
+
+    ringView.animate()
             .alpha(1f)
-            .scaleX(1f)
-            .scaleY(1f)
-            .setDuration(900)
+            .setDuration(550)
             .start();
 
-    // NEON RING ROTATION
-    android.animation.ObjectAnimator ringRotation =
-            android.animation.ObjectAnimator.ofFloat(
-                    ringView,
-                    "rotation",
-                    0f,
-                    360f
-            );
+    // =========================================
+    // PHASE 2: RV ZOOM + NEON ROTATION
+    // =========================================
 
-    ringRotation.setDuration(2200);
-
-    ringRotation.setRepeatCount(
-            android.animation.ValueAnimator.INFINITE
-    );
-
-    ringRotation.setInterpolator(
-            new android.view.animation.LinearInterpolator()
-    );
-
-    ringRotation.start();
-
-    // SHOW SPLASH FOR 5 SECONDS
     new android.os.Handler(
             android.os.Looper.getMainLooper()
     ).postDelayed(() -> {
 
-        splash.animate()
-                .alpha(0f)
-                .setDuration(450)
-                .withEndAction(() -> {
-                    ringRotation.cancel();
-                    showHome();
-                })
+        rv.animate()
+                .alpha(1f)
+                .scaleX(1f)
+                .scaleY(1f)
+                .setDuration(750)
+                .setInterpolator(
+                        new android.view.animation.DecelerateInterpolator()
+                )
                 .start();
 
-    }, 5000);
+        android.animation.ObjectAnimator ringRotation =
+                android.animation.ObjectAnimator.ofFloat(
+                        ringView,
+                        "rotation",
+                        0f,
+                        360f
+                );
+
+        ringRotation.setDuration(2200);
+
+        ringRotation.setRepeatCount(
+                android.animation.ValueAnimator.INFINITE
+        );
+
+        ringRotation.setInterpolator(
+                new android.view.animation.LinearInterpolator()
+        );
+
+        ringRotation.start();
+
+        // =====================================
+        // PHASE 3: INTERNATIONAL APPEARS
+        // =====================================
+
+        new android.os.Handler(
+                android.os.Looper.getMainLooper()
+        ).postDelayed(() -> {
+
+            international.animate()
+                    .alpha(1f)
+                    .translationY(0)
+                    .setDuration(650)
+                    .setInterpolator(
+                            new android.view.animation.DecelerateInterpolator()
+                    )
+                    .start();
+
+        }, 850);
+
+        // =====================================
+        // PHASE 4: EXIT AFTER 5 SECONDS
+        // =====================================
+
+        new android.os.Handler(
+                android.os.Looper.getMainLooper()
+        ).postDelayed(() -> {
+
+            splash.animate()
+                    .alpha(0f)
+                    .setDuration(450)
+                    .withEndAction(() -> {
+                        ringRotation.cancel();
+                        showHome();
+                    })
+                    .start();
+
+        }, 3650);
+
+    }, 550);
 }
-        
+          
 // =====================================================
 // MAIN APP SHELL
 // =====================================================
 
 private LinearLayout mainShell;
 private FrameLayout mainContent;
-private LinearLayout bottomNavigation;
+private LinearLayout bottomNavigation
     
 // =========================================================  
 // HOME  
