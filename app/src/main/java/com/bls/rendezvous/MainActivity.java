@@ -352,49 +352,65 @@ private void showSplash() {
     // INTERNATIONAL TEXT
     // =========================================
 
-    android.widget.TextView international =
-            new android.widget.TextView(this);
+    android.os.Handler letterGlowHandler =
+        new android.os.Handler(
+                android.os.Looper.getMainLooper()
+        );
 
-    international.setText(
-            "I N T E R N A T I O N A L"
+final int[] letterIndex = {0};
+
+final Runnable[] letterGlow = new Runnable[1];
+
+letterGlow[0] = () -> {
+
+    android.text.SpannableString effect =
+            new android.text.SpannableString(word);
+
+    effect.setSpan(
+            new android.text.style.ForegroundColorSpan(
+                    android.graphics.Color.rgb(220, 240, 255)
+            ),
+            0,
+            word.length(),
+            android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
     );
 
-    international.setTextSize(13);
+    int current = letterIndex[0];
 
-    international.setTextColor(
-            android.graphics.Color.rgb(220, 240, 255)
+    effect.setSpan(
+            new android.text.style.ForegroundColorSpan(
+                    android.graphics.Color.rgb(40, 220, 255)
+            ),
+            current,
+            current + 1,
+            android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
     );
 
-    international.setGravity(
-            android.view.Gravity.CENTER
+    effect.setSpan(
+            new android.text.style.RelativeSizeSpan(1.12f),
+            current,
+            current + 1,
+            android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
     );
 
-    android.widget.LinearLayout.LayoutParams internationalParams =
-            new android.widget.LinearLayout.LayoutParams(
-                    -1,
-                    -2
-            );
+    international.setText(effect);
 
-    internationalParams.topMargin = dp(22);
+    letterIndex[0]++;
 
-    logoContainer.addView(
-            international,
-            internationalParams
+    if (letterIndex[0] >= word.length()) {
+        letterIndex[0] = 0;
+    }
+
+    letterGlowHandler.postDelayed(
+            letterGlow[0],
+            110
     );
+};
 
-    android.widget.FrameLayout.LayoutParams logoParams =
-            new android.widget.FrameLayout.LayoutParams(
-                    -1,
-                    -2,
-                    android.view.Gravity.CENTER
-            );
-
-    splash.addView(
-            logoContainer,
-            logoParams
-    );
-
-    setContentView(splash);
+letterGlowHandler.postDelayed(
+        letterGlow[0],
+        100
+);
 
     // =========================================
     // INITIAL STATES
