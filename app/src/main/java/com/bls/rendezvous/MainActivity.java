@@ -171,7 +171,7 @@ protected void onCreate(Bundle savedInstanceState) {
     // SPLASH
     // =========================================================
 
-    
+
 private void showSplash() {
 
     android.widget.FrameLayout splash =
@@ -192,6 +192,14 @@ private void showSplash() {
             android.view.Gravity.CENTER
     );
 
+    // LOGO CIRCLE
+    android.widget.FrameLayout logoCircle =
+            new android.widget.FrameLayout(this);
+
+    // ROTATING NEON RING
+    android.view.View ringView =
+            new android.view.View(this);
+
     android.graphics.drawable.GradientDrawable ring =
             new android.graphics.drawable.GradientDrawable();
 
@@ -205,28 +213,52 @@ private void showSplash() {
 
     ring.setStroke(
             dp(3),
-            android.graphics.Color.rgb(40, 210, 255)
+            android.graphics.Color.rgb(35, 215, 255)
     );
 
-    android.widget.FrameLayout logoCircle =
-            new android.widget.FrameLayout(this);
+    ringView.setBackground(ring);
 
-    logoCircle.setBackground(ring);
+    ringView.setLayerType(
+            android.view.View.LAYER_TYPE_SOFTWARE,
+            null
+    );
 
+    android.widget.FrameLayout.LayoutParams ringParams =
+            new android.widget.FrameLayout.LayoutParams(
+                    -1,
+                    -1
+            );
+
+    logoCircle.addView(
+            ringView,
+            ringParams
+    );
+
+    // RV LOGO
     android.widget.TextView rv =
             new android.widget.TextView(this);
 
     rv.setText("RV");
-    rv.setTextSize(76);
+    rv.setTextSize(72);
+
     rv.setTextColor(
             android.graphics.Color.WHITE
     );
 
     rv.setTypeface(
             android.graphics.Typeface.create(
-                    "sans-serif-black",
-                    android.graphics.Typeface.NORMAL
+                    "sans-serif",
+                    android.graphics.Typeface.BOLD
             )
+    );
+
+    rv.setLetterSpacing(0.03f);
+
+    rv.setShadowLayer(
+            dp(8),
+            0,
+            0,
+            android.graphics.Color.rgb(35, 200, 255)
     );
 
     rv.setGravity(
@@ -239,21 +271,29 @@ private void showSplash() {
                     -1
             );
 
-    logoCircle.addView(rv, rvParams);
+    logoCircle.addView(
+            rv,
+            rvParams
+    );
 
     logoContainer.addView(
             logoCircle,
             new android.widget.LinearLayout.LayoutParams(
-                    dp(230),
-                    dp(230)
+                    dp(190),
+                    dp(190)
             )
     );
 
+    // INTERNATIONAL
     android.widget.TextView international =
             new android.widget.TextView(this);
 
-    international.setText("I N T E R N A T I O N A L");
+    international.setText(
+            "I N T E R N A T I O N A L"
+    );
+
     international.setTextSize(13);
+
     international.setTextColor(
             android.graphics.Color.rgb(220, 240, 255)
     );
@@ -282,10 +322,14 @@ private void showSplash() {
                     android.view.Gravity.CENTER
             );
 
-    splash.addView(logoContainer, logoParams);
+    splash.addView(
+            logoContainer,
+            logoParams
+    );
 
     setContentView(splash);
 
+    // LOGO ENTRANCE
     logoContainer.setAlpha(0f);
     logoContainer.setScaleX(0.90f);
     logoContainer.setScaleY(0.90f);
@@ -297,6 +341,28 @@ private void showSplash() {
             .setDuration(900)
             .start();
 
+    // NEON RING ROTATION
+    android.animation.ObjectAnimator ringRotation =
+            android.animation.ObjectAnimator.ofFloat(
+                    ringView,
+                    "rotation",
+                    0f,
+                    360f
+            );
+
+    ringRotation.setDuration(2200);
+
+    ringRotation.setRepeatCount(
+            android.animation.ValueAnimator.INFINITE
+    );
+
+    ringRotation.setInterpolator(
+            new android.view.animation.LinearInterpolator()
+    );
+
+    ringRotation.start();
+
+    // SHOW SPLASH FOR 5 SECONDS
     new android.os.Handler(
             android.os.Looper.getMainLooper()
     ).postDelayed(() -> {
@@ -304,10 +370,13 @@ private void showSplash() {
         splash.animate()
                 .alpha(0f)
                 .setDuration(450)
-                .withEndAction(() -> showHome())
+                .withEndAction(() -> {
+                    ringRotation.cancel();
+                    showHome();
+                })
                 .start();
 
-    }, 2200);
+    }, 5000);
 }
         
 // =====================================================
