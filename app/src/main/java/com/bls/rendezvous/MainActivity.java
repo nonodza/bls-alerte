@@ -8311,7 +8311,7 @@ startBtn.setOnClickListener(v -> {
         }
 
 // =============================================
-// DEBUG MANUAL CHECK STATE
+// PREVENT MONITORING DURING MANUAL CHECK
 // =============================================
 
 android.content.SharedPreferences manualPrefs =
@@ -8329,20 +8329,13 @@ boolean blockedState =
                 false
         );
 
-Toast.makeText(
-        MainActivity.this,
-        "Manual running: " + ManualCheckService.isRunning
-                + "\nStart blocked: "
-                + manualPrefs.getBoolean(
-                        ManualCheckService.KEY_START_BLOCKED,
-                        false
-                ),
-        Toast.LENGTH_LONG
-).show();
-
 if (runningState || blockedState) {
 
-    showManualCheckActiveDialog();
+    Toast.makeText(
+            MainActivity.this,
+            "A manual availability check is already running. Please wait until it finishes.",
+            Toast.LENGTH_LONG
+    ).show();
 
     return;
 }
