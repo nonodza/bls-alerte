@@ -13747,112 +13747,370 @@ private class CountryIconView extends View {
     
 
 // =====================================================
-// CHECKING CONFIRMATION
+// PREMIUM CHECKING CONFIRMATION DIALOG
 // =====================================================
 
 private void showCheckingConfirmation(String center) {
 
-    new AlertDialog.Builder(this)
-            .setTitle("Switch to Manual Check?")
-            .setMessage(
-                    "Automatic monitoring is currently active.\n\n"
-                    + "To perform a manual check, automatic "
-                    + "monitoring must be paused temporarily.\n\n"
-                    + "Monitoring can resume automatically "
-                    + "after the manual check is completed."
-            )
-            .setNegativeButton(
-                    "Cancel",
-                    (dialog, which) -> dialog.dismiss()
-            )
-            .setPositiveButton(
-                    "Continue",
-                    (dialog, which) -> {
+    Dialog dialog = new Dialog(this);
 
-                        android.content.SharedPreferences monitorPrefs =
-                                getSharedPreferences(
-                                        AppointmentMonitoringService.MONITOR_PREFS,
-                                        MODE_PRIVATE
-                                );
+    LinearLayout mainLayout = new LinearLayout(this);
+    mainLayout.setOrientation(LinearLayout.VERTICAL);
+    mainLayout.setGravity(Gravity.CENTER_HORIZONTAL);
+    mainLayout.setPadding(
+            dp(22), dp(24), dp(22), dp(20)
+    );
 
-                        boolean wasMonitoringActive =
-                                monitorPrefs.getBoolean(
-                                        AppointmentMonitoringService.KEY_MONITORING_ACTIVE,
-                                        false
-                                );
+    GradientDrawable background = new GradientDrawable(
+            GradientDrawable.Orientation.TL_BR,
+            new int[]{
+                    Color.rgb(19, 38, 72),
+                    Color.rgb(13, 25, 49),
+                    Color.rgb(10, 21, 42)
+            }
+    );
 
-                        // Remember previous monitoring state
-                        monitorPrefs.edit()
-                                .putBoolean(
-                                        "resume_after_manual_check",
-                                        wasMonitoringActive
-                                )
-                                .putString(
-                                        "manual_check_resume_center",
-                                        center
-                                )
-                                .apply();
+    background.setCornerRadius(dp(22));
+    background.setStroke(
+            dp(1),
+            Color.rgb(55, 112, 174)
+    );
 
-                        // Start manual check directly if monitoring is inactive
-                        if (!wasMonitoringActive) {
+    mainLayout.setBackground(background);
 
-                            launchManualCheckAfterPause(center);
-                            return;
-                        }
+    // PREMIUM ICON
 
-                        // Wait until automatic monitoring is fully paused
-                        android.content.BroadcastReceiver pauseReceiver =
-                                new android.content.BroadcastReceiver() {
+    TextView alertIcon = new TextView(this);
+    alertIcon.setText("↻");
+    alertIcon.setTextColor(Color.WHITE);
+    alertIcon.setTextSize(30);
+    alertIcon.setTypeface(null, Typeface.BOLD);
+    alertIcon.setGravity(Gravity.CENTER);
 
-                            @Override
-                            public void onReceive(
-                                    android.content.Context context,
-                                    Intent intent
-                            ) {
+    GradientDrawable iconBackground = new GradientDrawable(
+            GradientDrawable.Orientation.TL_BR,
+            new int[]{
+                    Color.rgb(35, 117, 225),
+                    Color.rgb(37, 166, 225)
+            }
+    );
 
-                                if (intent == null ||
-                                        !AppointmentMonitoringService.ACTION_MONITORING_PAUSED
-                                                .equals(intent.getAction())) {
-                                    return;
-                                }
+    iconBackground.setShape(GradientDrawable.OVAL);
+    iconBackground.setStroke(
+            dp(2),
+            Color.rgb(105, 190, 255)
+    );
 
-                                unregisterReceiver(this);
+    alertIcon.setBackground(iconBackground);
 
-                                launchManualCheckAfterPause(center);
-                            }
-                        };
+    LinearLayout.LayoutParams iconParams =
+            new LinearLayout.LayoutParams(
+                    dp(62),
+                    dp(62)
+            );
 
-                        android.content.IntentFilter filter =
-                                new android.content.IntentFilter(
-                                        AppointmentMonitoringService.ACTION_MONITORING_PAUSED
-                                );
+    iconParams.gravity = Gravity.CENTER;
+    iconParams.bottomMargin = dp(17);
 
-                        if (Build.VERSION.SDK_INT >= 33) {
-                            registerReceiver(
-                                    pauseReceiver,
-                                    filter,
-                                    android.content.Context.RECEIVER_NOT_EXPORTED
-                            );
-                        } else {
-                            registerReceiver(pauseReceiver, filter);
-                        }
+    mainLayout.addView(alertIcon, iconParams);
 
-                        // Request automatic monitoring pause
-                        Intent pauseIntent =
-                                new Intent(
-                                        MainActivity.this,
-                                        AppointmentMonitoringService.class
-                                );
+    // TITLE
 
-                        pauseIntent.setAction(
-                                AppointmentMonitoringService.ACTION_PAUSE_FOR_MANUAL_CHECK
-                        );
+    TextView title = new TextView(this);
+    title.setText("Switch to Manual Check?");
+    title.setTextColor(Color.WHITE);
+    title.setTextSize(18);
+    title.setTypeface(null, Typeface.BOLD);
+    title.setGravity(Gravity.CENTER);
 
-                        startService(pauseIntent);
+    mainLayout.addView(
+            title,
+            new LinearLayout.LayoutParams(-1, -2)
+    );
+
+    // SUBTITLE
+
+    TextView subtitle = new TextView(this);
+    subtitle.setText("Automatic monitoring is currently active");
+    subtitle.setTextColor(Color.rgb(111, 190, 255));
+    subtitle.setTextSize(12);
+    subtitle.setGravity(Gravity.CENTER);
+
+    LinearLayout.LayoutParams subtitleParams =
+            new LinearLayout.LayoutParams(-1, -2);
+
+    subtitleParams.topMargin = dp(7);
+    subtitleParams.bottomMargin = dp(19);
+
+    mainLayout.addView(subtitle, subtitleParams);
+
+    // INFORMATION CARD
+
+    LinearLayout infoCard = new LinearLayout(this);
+    infoCard.setOrientation(LinearLayout.VERTICAL);
+    infoCard.setPadding(
+            dp(15), dp(15), dp(15), dp(15)
+    );
+
+    GradientDrawable infoBackground = new GradientDrawable();
+    infoBackground.setColor(Color.rgb(23, 44, 75));
+    infoBackground.setCornerRadius(dp(14));
+    infoBackground.setStroke(
+            dp(1),
+            Color.rgb(45, 75, 112)
+    );
+
+    infoCard.setBackground(infoBackground);
+
+    TextView message = new TextView(this);
+
+    message.setText(
+            "To perform a manual availability check, "
+            + "automatic monitoring must be paused temporarily."
+    );
+
+    message.setTextColor(Color.rgb(225, 235, 250));
+    message.setTextSize(13);
+    message.setGravity(Gravity.CENTER);
+    message.setLineSpacing(dp(5), 1f);
+
+    infoCard.addView(
+            message,
+            new LinearLayout.LayoutParams(-1, -2)
+    );
+
+    TextView resumeInfo = new TextView(this);
+
+    resumeInfo.setText(
+            "✓  Monitoring can resume automatically "
+            + "after the manual check is completed."
+    );
+
+    resumeInfo.setTextColor(Color.rgb(92, 224, 180));
+    resumeInfo.setTextSize(11);
+    resumeInfo.setGravity(Gravity.CENTER);
+    resumeInfo.setLineSpacing(dp(4), 1f);
+
+    LinearLayout.LayoutParams resumeParams =
+            new LinearLayout.LayoutParams(-1, -2);
+
+    resumeParams.topMargin = dp(13);
+
+    infoCard.addView(resumeInfo, resumeParams);
+
+    mainLayout.addView(
+            infoCard,
+            new LinearLayout.LayoutParams(-1, -2)
+    );
+
+    // BUTTONS
+
+    LinearLayout buttonsRow = new LinearLayout(this);
+    buttonsRow.setOrientation(LinearLayout.HORIZONTAL);
+    buttonsRow.setGravity(Gravity.CENTER_VERTICAL);
+
+    LinearLayout.LayoutParams buttonsParams =
+            new LinearLayout.LayoutParams(-1, dp(46));
+
+    buttonsParams.topMargin = dp(20);
+
+    // CANCEL BUTTON
+
+    TextView cancelButton = new TextView(this);
+    cancelButton.setText("CANCEL");
+    cancelButton.setTextColor(
+            Color.rgb(210, 224, 243)
+    );
+    cancelButton.setTextSize(12);
+    cancelButton.setTypeface(null, Typeface.BOLD);
+    cancelButton.setGravity(Gravity.CENTER);
+
+    GradientDrawable cancelBackground = new GradientDrawable();
+    cancelBackground.setColor(Color.rgb(34, 49, 73));
+    cancelBackground.setCornerRadius(dp(12));
+    cancelBackground.setStroke(
+            dp(1),
+            Color.rgb(65, 88, 120)
+    );
+
+    cancelButton.setBackground(cancelBackground);
+
+    LinearLayout.LayoutParams cancelParams =
+            new LinearLayout.LayoutParams(
+                    0, -1, 1f
+            );
+
+    cancelParams.rightMargin = dp(9);
+
+    buttonsRow.addView(cancelButton, cancelParams);
+
+    // CONTINUE BUTTON
+
+    TextView continueButton = new TextView(this);
+    continueButton.setText("CONTINUE");
+    continueButton.setTextColor(Color.WHITE);
+    continueButton.setTextSize(12);
+    continueButton.setTypeface(null, Typeface.BOLD);
+    continueButton.setGravity(Gravity.CENTER);
+
+    GradientDrawable continueBackground =
+            new GradientDrawable(
+                    GradientDrawable.Orientation.LEFT_RIGHT,
+                    new int[]{
+                            Color.rgb(35, 117, 225),
+                            Color.rgb(37, 166, 225)
                     }
-            )
-            .setCancelable(true)
-            .show();
+            );
+
+    continueBackground.setCornerRadius(dp(12));
+    continueButton.setBackground(continueBackground);
+
+    LinearLayout.LayoutParams continueParams =
+            new LinearLayout.LayoutParams(
+                    0, -1, 1f
+            );
+
+    buttonsRow.addView(
+            continueButton,
+            continueParams
+    );
+
+    mainLayout.addView(buttonsRow, buttonsParams);
+
+    // SHOW DIALOG
+
+    dialog.setContentView(mainLayout);
+    dialog.setCancelable(true);
+
+    cancelButton.setOnClickListener(v -> dialog.dismiss());
+
+    continueButton.setOnClickListener(v -> {
+
+        dialog.dismiss();
+
+        android.content.SharedPreferences monitorPrefs =
+                getSharedPreferences(
+                        AppointmentMonitoringService.MONITOR_PREFS,
+                        MODE_PRIVATE
+                );
+
+        boolean wasMonitoringActive =
+                monitorPrefs.getBoolean(
+                        AppointmentMonitoringService.KEY_MONITORING_ACTIVE,
+                        false
+                );
+
+        monitorPrefs.edit()
+                .putBoolean(
+                        "resume_after_manual_check",
+                        wasMonitoringActive
+                )
+                .putString(
+                        "manual_check_resume_center",
+                        center
+                )
+                .apply();
+
+        if (!wasMonitoringActive) {
+            launchManualCheckAfterPause(center);
+            return;
+        }
+
+        android.content.BroadcastReceiver pauseReceiver =
+                new android.content.BroadcastReceiver() {
+
+            @Override
+            public void onReceive(
+                    android.content.Context context,
+                    Intent intent
+            ) {
+
+                if (intent == null ||
+                        !AppointmentMonitoringService.ACTION_MONITORING_PAUSED
+                                .equals(intent.getAction())) {
+                    return;
+                }
+
+                unregisterReceiver(this);
+
+                launchManualCheckAfterPause(center);
+            }
+        };
+
+        android.content.IntentFilter filter =
+                new android.content.IntentFilter(
+                        AppointmentMonitoringService.ACTION_MONITORING_PAUSED
+                );
+
+        if (Build.VERSION.SDK_INT >= 33) {
+
+            registerReceiver(
+                    pauseReceiver,
+                    filter,
+                    android.content.Context.RECEIVER_NOT_EXPORTED
+            );
+
+        } else {
+
+            registerReceiver(
+                    pauseReceiver,
+                    filter
+            );
+        }
+
+        Intent pauseIntent =
+                new Intent(
+                        MainActivity.this,
+                        AppointmentMonitoringService.class
+                );
+
+        pauseIntent.setAction(
+                AppointmentMonitoringService.ACTION_PAUSE_FOR_MANUAL_CHECK
+        );
+
+        startService(pauseIntent);
+    });
+
+    dialog.show();
+
+    if (dialog.getWindow() != null) {
+
+        dialog.getWindow().setBackgroundDrawableResource(
+                android.R.color.transparent
+        );
+
+        dialog.getWindow().setLayout(
+                (int) (
+                        getResources().getDisplayMetrics().widthPixels
+                                * 0.88f
+                ),
+                WindowManager.LayoutParams.WRAP_CONTENT
+        );
+
+        WindowManager.LayoutParams windowParams =
+                dialog.getWindow().getAttributes();
+
+        windowParams.dimAmount = 0.70f;
+
+        dialog.getWindow().addFlags(
+                WindowManager.LayoutParams.FLAG_DIM_BEHIND
+        );
+
+        dialog.getWindow().setAttributes(windowParams);
+    }
+
+    // PREMIUM FADE + ZOOM ANIMATION
+
+    mainLayout.setAlpha(0f);
+    mainLayout.setScaleX(0.90f);
+    mainLayout.setScaleY(0.90f);
+
+    mainLayout.animate()
+            .alpha(1f)
+            .scaleX(1f)
+            .scaleY(1f)
+            .setDuration(250)
+            .start();
 }
 
 // =====================================================
