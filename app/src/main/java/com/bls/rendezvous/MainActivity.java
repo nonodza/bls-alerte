@@ -181,10 +181,6 @@ private void showSplash() {
             R.drawable.rv_background
     );
 
-    // =========================================
-    // LOGO CONTAINER
-    // =========================================
-
     android.widget.LinearLayout logoContainer =
             new android.widget.LinearLayout(this);
 
@@ -198,10 +194,6 @@ private void showSplash() {
 
     android.widget.FrameLayout logoCircle =
             new android.widget.FrameLayout(this);
-
-    // =========================================
-    // NEON RING
-    // =========================================
 
     android.view.View ringView =
             new android.view.View(this) {
@@ -294,17 +286,11 @@ private void showSplash() {
             ringParams
     );
 
-    // =========================================
-    // RV LETTERS
-    // =========================================
-
     android.widget.TextView rv =
             new android.widget.TextView(this);
 
     rv.setText("RV");
-
     rv.setTextSize(72);
-
     rv.setTextColor(
             android.graphics.Color.WHITE
     );
@@ -349,68 +335,112 @@ private void showSplash() {
     );
 
     // =========================================
-    // INTERNATIONAL TEXT
+    // INTERNATIONAL
+    // =========================================
+
+    final String word = "INTERNATIONAL";
+
+    android.widget.TextView international =
+            new android.widget.TextView(this);
+
+    international.setText(word);
+    international.setTextSize(13);
+
+    international.setTextColor(
+            android.graphics.Color.rgb(220, 240, 255)
+    );
+
+    international.setGravity(
+            android.view.Gravity.CENTER
+    );
+
+    international.setLetterSpacing(0.18f);
+
+    android.widget.LinearLayout.LayoutParams internationalParams =
+            new android.widget.LinearLayout.LayoutParams(
+                    -1,
+                    -2
+            );
+
+    internationalParams.topMargin = dp(22);
+
+    logoContainer.addView(
+            international,
+            internationalParams
+    );
+
+    // =========================================
+    // LETTER BY LETTER NEON EFFECT
     // =========================================
 
     android.os.Handler letterGlowHandler =
-        new android.os.Handler(
-                android.os.Looper.getMainLooper()
+            new android.os.Handler(
+                    android.os.Looper.getMainLooper()
+            );
+
+    final int[] letterIndex = {0};
+
+    final Runnable[] letterGlow = new Runnable[1];
+
+    letterGlow[0] = () -> {
+
+        android.text.SpannableString effect =
+                new android.text.SpannableString(word);
+
+        effect.setSpan(
+                new android.text.style.ForegroundColorSpan(
+                        android.graphics.Color.rgb(220, 240, 255)
+                ),
+                0,
+                word.length(),
+                android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
         );
 
-final int[] letterIndex = {0};
+        int current = letterIndex[0];
 
-final Runnable[] letterGlow = new Runnable[1];
+        effect.setSpan(
+                new android.text.style.ForegroundColorSpan(
+                        android.graphics.Color.rgb(40, 220, 255)
+                ),
+                current,
+                current + 1,
+                android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
+        );
 
-letterGlow[0] = () -> {
+        effect.setSpan(
+                new android.text.style.RelativeSizeSpan(1.12f),
+                current,
+                current + 1,
+                android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
+        );
 
-    android.text.SpannableString effect =
-            new android.text.SpannableString(word);
+        international.setText(effect);
 
-    effect.setSpan(
-            new android.text.style.ForegroundColorSpan(
-                    android.graphics.Color.rgb(220, 240, 255)
-            ),
-            0,
-            word.length(),
-            android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
+        letterIndex[0]++;
+
+        if (letterIndex[0] >= word.length()) {
+            letterIndex[0] = 0;
+        }
+
+        letterGlowHandler.postDelayed(
+                letterGlow[0],
+                110
+        );
+    };
+
+    android.widget.FrameLayout.LayoutParams logoParams =
+            new android.widget.FrameLayout.LayoutParams(
+                    -1,
+                    -2,
+                    android.view.Gravity.CENTER
+            );
+
+    splash.addView(
+            logoContainer,
+            logoParams
     );
 
-    int current = letterIndex[0];
-
-    effect.setSpan(
-            new android.text.style.ForegroundColorSpan(
-                    android.graphics.Color.rgb(40, 220, 255)
-            ),
-            current,
-            current + 1,
-            android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
-    );
-
-    effect.setSpan(
-            new android.text.style.RelativeSizeSpan(1.12f),
-            current,
-            current + 1,
-            android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
-    );
-
-    international.setText(effect);
-
-    letterIndex[0]++;
-
-    if (letterIndex[0] >= word.length()) {
-        letterIndex[0] = 0;
-    }
-
-    letterGlowHandler.postDelayed(
-            letterGlow[0],
-            110
-    );
-};
-
-letterGlowHandler.postDelayed(
-        letterGlow[0],
-        100
-);
+    setContentView(splash);
 
     // =========================================
     // INITIAL STATES
@@ -426,7 +456,7 @@ letterGlowHandler.postDelayed(
     international.setTranslationY(dp(12));
 
     // =========================================
-    // PHASE 1: RING APPEARS ALONE
+    // SHOW RING
     // =========================================
 
     ringView.animate()
@@ -434,13 +464,13 @@ letterGlowHandler.postDelayed(
             .setDuration(550)
             .start();
 
-    // =========================================
-    // PHASE 2: RV ZOOM + NEON ROTATION
-    // =========================================
-
     new android.os.Handler(
             android.os.Looper.getMainLooper()
     ).postDelayed(() -> {
+
+        // =====================================
+        // RV ZOOM ANIMATION
+        // =====================================
 
         rv.animate()
                 .alpha(1f)
@@ -451,6 +481,10 @@ letterGlowHandler.postDelayed(
                         new android.view.animation.DecelerateInterpolator()
                 )
                 .start();
+
+        // =====================================
+        // RING ROTATION
+        // =====================================
 
         android.animation.ObjectAnimator ringRotation =
                 android.animation.ObjectAnimator.ofFloat(
@@ -473,7 +507,7 @@ letterGlowHandler.postDelayed(
         ringRotation.start();
 
         // =====================================
-        // PHASE 3: INTERNATIONAL APPEARS
+        // SHOW INTERNATIONAL
         // =====================================
 
         new android.os.Handler(
@@ -487,24 +521,37 @@ letterGlowHandler.postDelayed(
                     .setInterpolator(
                             new android.view.animation.DecelerateInterpolator()
                     )
+                    .withEndAction(() -> {
+
+                        letterGlowHandler.post(
+                                letterGlow[0]
+                        );
+
+                    })
                     .start();
 
         }, 850);
 
         // =====================================
-        // PHASE 4: EXIT AFTER 5 SECONDS
+        // EXIT SPLASH
         // =====================================
 
         new android.os.Handler(
                 android.os.Looper.getMainLooper()
         ).postDelayed(() -> {
 
+            letterGlowHandler.removeCallbacks(
+                    letterGlow[0]
+            );
+
             splash.animate()
                     .alpha(0f)
                     .setDuration(450)
                     .withEndAction(() -> {
+
                         ringRotation.cancel();
                         showHome();
+
                     })
                     .start();
 
@@ -512,6 +559,7 @@ letterGlowHandler.postDelayed(
 
     }, 550);
 }
+
           
 // =====================================================
 // MAIN APP SHELL
