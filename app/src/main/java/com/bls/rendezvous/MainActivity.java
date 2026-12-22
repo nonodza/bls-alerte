@@ -8892,6 +8892,7 @@ String center = selectedCenter;
 if (center == null || center.trim().isEmpty()) {
     center = "Algiers";
 } 
+    
 // =============================================
 // PREVENT MANUAL CHECK DURING MONITORING
 // =============================================
@@ -8936,9 +8937,9 @@ if (monitoringActive) {
                     0L
             )
             .putBoolean(
-                    ManualCheckService.KEY_FINISHED
-                    false
-            )
+        ManualCheckService.KEY_FINISHED,
+        false
+)
             .apply();
 
 
