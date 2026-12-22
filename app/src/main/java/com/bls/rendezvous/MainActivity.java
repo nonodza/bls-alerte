@@ -503,7 +503,7 @@ private void showSplash() {
 
 private LinearLayout mainShell;
 private FrameLayout mainContent;
-private LinearLayout bottomNavigation
+private LinearLayout bottomNavigation;
     
 // =========================================================  
 // HOME  
