@@ -16,7 +16,7 @@
 
     <application
         android:allowBackup="true"
-        android:label="BLS Rendez-Vous"
+        android:label="RV Rendez-Vous"
         android:theme="@android:style/Theme.Material.Light.NoActionBar">
 
         <activity
