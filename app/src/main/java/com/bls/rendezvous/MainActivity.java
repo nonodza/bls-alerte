@@ -584,17 +584,12 @@ private void showHome() {
             LinearLayout.VERTICAL  
     );  
 
-  GradientDrawable background =  
-    new GradientDrawable(  
-            GradientDrawable.Orientation.TL_BR,  
-            new int[]{  
-                    Color.rgb(222, 231, 249),  
-                    Color.rgb(207, 219, 244),  
-                    Color.rgb(225, 211, 239)  
-            }  
-    );
+  // =====================================================
+// RV MAIN BACKGROUND
+// =====================================================
 
-background.setCornerRadius(0);
+android.graphics.drawable.Drawable background =
+        getDrawable(R.drawable.rv_background_main);
 
 // =====================================================
 // MAIN SHELL
