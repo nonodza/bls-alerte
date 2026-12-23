@@ -650,7 +650,7 @@ header.setPadding(
 );
 GradientDrawable headerBg = new GradientDrawable();
 headerBg.setShape(GradientDrawable.RECTANGLE);
-headerBg.setColor(Color.parseColor("#162040"));
+headerBg.setColor(Color.parseColor("#0A1E3C"));
 headerBg.setCornerRadius(0f);
 header.setBackground(headerBg);
 // =====================================================
