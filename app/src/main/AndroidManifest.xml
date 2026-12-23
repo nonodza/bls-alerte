@@ -17,8 +17,8 @@
     <application
     android:allowBackup="true"
     android:label="RV Rendez-Vous"
-    android:icon="@drawable/rv_icon"
-    android:roundIcon="@drawable/rv_icon"
+    android:icon="@mipmap/ic_launcher"
+    android:roundIcon="@mipmap/ic_launcher_round"
     android:theme="@android:style/Theme.Material.Light.NoActionBar">
 
         <activity
