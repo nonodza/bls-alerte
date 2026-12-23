@@ -111,10 +111,9 @@ protected void onCreate(Bundle savedInstanceState) {
 
     Window window = getWindow();
 
-    window.setStatusBarColor(
-            Color.rgb(75, 70, 120)
-    );
-
+window.setStatusBarColor(
+    Color.parseColor("#0A1E3C")
+);
     window.setNavigationBarColor(
             Color.WHITE
     );
