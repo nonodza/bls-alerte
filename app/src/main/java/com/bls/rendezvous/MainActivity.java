@@ -3188,9 +3188,9 @@ applicationsRoot.addView(
 // =================================================
 
 setContentView(
-        applicationsRoot
+    applicationsRoot
 );
-}    
+getWindow().setStatusBarColor(android.graphics.Color.parseColor("#0A1E3C"));
 // =====================================================
 // PREMIUM DESTINATION ITEM
 // =====================================================
