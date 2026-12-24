@@ -11652,32 +11652,14 @@ backGroup.setClickable(true);
 backGroup.setFocusable(true);
     
 // =================================================
-// BACK BUTTON - ARROW ONLY
+// BACK LABEL ONLY
 // =================================================
 
-ImageView backButton = new ImageView(this);
-backButton.setImageResource(R.drawable.ic_back_white);
-backButton.setScaleType(ImageView.ScaleType.FIT_CENTER);
-backButton.setBackgroundColor(Color.TRANSPARENT);
-
-LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(
-    dp(18),
-    dp(18)
+TextView backLabel = text(
+        "Back",
+        17,
+        Color.WHITE
 );
-p.setMargins(0, 0, dp(8), 0);
-backButton.setLayoutParams(p);
-
-backButton.setOnClickListener(v -> showApplications());
-// =================================================
-// BACK LABEL — LARGER AND CLEARER
-// =================================================
-
-TextView backLabel =
-        text(
-                "Back",
-                17,
-                Color.WHITE
-        );
 
 backLabel.setTypeface(
         Typeface.create(
@@ -11686,56 +11668,23 @@ backLabel.setTypeface(
         )
 );
 
-backLabel.setGravity(
-        Gravity.CENTER_VERTICAL
-);
+backLabel.setGravity(Gravity.CENTER_VERTICAL);
 
 // =================================================
 // BACK GROUP
 // =================================================
 
-backGroup.setOrientation(
-        LinearLayout.HORIZONTAL
-);
-
-backGroup.setGravity(
-        Gravity.CENTER_VERTICAL
-);
-
+backGroup.setOrientation(LinearLayout.HORIZONTAL);
+backGroup.setGravity(Gravity.CENTER_VERTICAL);
 backGroup.removeAllViews();
 
-LinearLayout.LayoutParams backButtonParams =
-        new LinearLayout.LayoutParams(
-                dp(38),
-                dp(44)
-        );
-
-backGroup.addView(
-        backButton,
-        backButtonParams
+LinearLayout.LayoutParams backLabelParams = new LinearLayout.LayoutParams(
+        -2, dp(44)
 );
+backLabelParams.setMargins(dp(2), 0, 0, 0);
+backGroup.addView(backLabel, backLabelParams);
 
-LinearLayout.LayoutParams backLabelParams =
-        new LinearLayout.LayoutParams(
-                -2,
-                dp(44)
-        );
-
-backLabelParams.setMargins(
-        dp(5),
-        0,
-        0,
-        0
-);
-
-backGroup.addView(
-        backLabel,
-        backLabelParams
-);
-
-backGroup.setOnClickListener(
-        v -> showApplications()
-);
+backGroup.setOnClickListener(v -> showApplications());
 
 // =================================================
 // ADD BACK GROUP TO HEADER
@@ -11743,113 +11692,39 @@ backGroup.setOnClickListener(
 
 cardHeader.addView(
         backGroup,
-        new LinearLayout.LayoutParams(
-                -2,
-                dp(44)
-        )
-);
-
-
- // =================================================
-// TITLE COLUMN — PREMIUM WHITE HEADER
-// =================================================
-
-LinearLayout titleColumn =
-        new LinearLayout(this);
-
-titleColumn.setOrientation(
-        LinearLayout.VERTICAL
-);
-
-titleColumn.setGravity(
-        Gravity.CENTER_VERTICAL
-);
-
-TextView pageTitle =
-        text(
-                "New Application",
-                22,
-                Color.WHITE
-);
-
-pageTitle.setTypeface(
-        Typeface.create(
-                "sans-serif",
-                Typeface.BOLD
-        )
-);
-
-pageTitle.setShadowLayer(
-        dp(2),
-        0,
-        dp(1),
-        Color.parseColor("#55000000")
-);
-
-titleColumn.addView(pageTitle);
-
-TextView pageSubtitle =
-        text(
-                "Start your visa journey",
-                13,
-                Color.parseColor("#F0EAFF")
-);
-
-pageSubtitle.setShadowLayer(
-        dp(1),
-        0,
-        dp(1),
-        Color.parseColor("#44000000")
-);
-
-LinearLayout.LayoutParams pageSubtitleParams =
-        new LinearLayout.LayoutParams(
-                -1,
-                -2
-        );
-
-pageSubtitleParams.setMargins(
-        0,
-        dp(3),
-        0,
-        0
-);
-
-titleColumn.addView(
-        pageSubtitle,
-        pageSubtitleParams
-);
-
-LinearLayout.LayoutParams titleParams =
-        new LinearLayout.LayoutParams(
-                0,
-                -2,
-                1f
-        );
-
-titleParams.setMargins(
-        dp(14),
-        0,
-        0,
-        0
-);
-
-cardHeader.addView(
-        titleColumn,
-        titleParams
+        new LinearLayout.LayoutParams(-2, dp(44))
 );
 
 mainCard.addView(cardHeader);
+
+// =================================================
+// NEW APPLICATION BANNER — PREMIUM HEADER
+// =================================================
+
+ImageView applicationBanner = new ImageView(this);
+applicationBanner.setImageResource(R.drawable.application_banner);
+applicationBanner.setScaleType(ImageView.ScaleType.CENTER_CROP);
+
+GradientDrawable applicationBannerShape = new GradientDrawable();
+applicationBannerShape.setShape(GradientDrawable.RECTANGLE);
+applicationBannerShape.setCornerRadius(dp(18));
+applicationBanner.setBackground(applicationBannerShape);
+applicationBanner.setClipToOutline(true);
+
+LinearLayout.LayoutParams applicationBannerParams = new LinearLayout.LayoutParams(
+        LinearLayout.LayoutParams.MATCH_PARENT, dp(130));
+applicationBannerParams.setMargins(dp(12), dp(8), dp(12), 0);
+mainCard.addView(applicationBanner, applicationBannerParams);
+
 // =================================================
 // DESCRIPTION — CLEAR WHITE TEXT
 // =================================================
 
-TextView description =
-        text(
-                "Where are you planning to apply?",
-                15,
-                Color.WHITE
-        );
+TextView description = text(
+        "Where are you planning to apply?",
+        15,
+        Color.WHITE
+);
 
 description.setTypeface(
         Typeface.create(
@@ -11859,35 +11734,17 @@ description.setTypeface(
 );
 
 description.setShadowLayer(
-        dp(2),
-        0,
-        dp(1),
+        dp(2), 0, dp(1),
         Color.parseColor("#66000000")
 );
 
-description.setLineSpacing(
-        dp(3),
-        1.05f
+description.setLineSpacing(dp(3), 1.05f);
+
+LinearLayout.LayoutParams descriptionParams = new LinearLayout.LayoutParams(
+        -1, -2
 );
-
-LinearLayout.LayoutParams descriptionParams =
-        new LinearLayout.LayoutParams(
-                -1,
-                -2
-        );
-
-descriptionParams.setMargins(
-        dp(76),
-        dp(5),
-        0,
-        dp(16)
-);
-
-mainCard.addView(
-        description,
-        descriptionParams
-);
-
+descriptionParams.setMargins(dp(14), dp(16), 0, dp(16));
+mainCard.addView(description, descriptionParams);
     
 // =================================================
 // DESTINATION FILTERS — PREMIUM PILLS WITH ICONS
