@@ -7103,25 +7103,25 @@ page.addView( back, margin(0, 0, 0, 10) );
 page.setBackgroundResource(
         R.drawable.visa_monitoring_bg
 );
-    
-    
-    
+      
     // =====================================================
-    // VISA MONITORING TITLE — PREMIUM HEADER
-    // =====================================================
-    TextView title = text( "Visa Monitoring", 22, Color.parseColor("#102B52") );
-title.setTypeface( Typeface.create( "sans-serif", Typeface.BOLD ) );
-title.setLetterSpacing(0.01f);
-page.addView( title, margin(145, -30, 0, 0) );
+// VISA MONITORING BANNER — PREMIUM HEADER
+// =====================================================
 
-    // =====================================================
-    // SUBTITLE — PREMIUM HEADER
-    // =====================================================
-    
-   TextView subtitle = text( "Track visa appointments and get instant alerts.", 13, Color.parseColor("#526A85") );
-subtitle.setTypeface( Typeface.create( "sans-serif", Typeface.NORMAL ) );
-subtitle.setLineSpacing( dp(2), 1.0f );
-page.addView( subtitle, margin(165, 0, 8, 2) );
+ImageView monitoringBanner = new ImageView(this);
+monitoringBanner.setImageResource(R.drawable.monitoring_banner);
+monitoringBanner.setScaleType(ImageView.ScaleType.CENTER_CROP);
+
+GradientDrawable bannerShape = new GradientDrawable();
+bannerShape.setShape(GradientDrawable.RECTANGLE);
+bannerShape.setCornerRadius(dp(18));
+monitoringBanner.setBackground(bannerShape);
+monitoringBanner.setClipToOutline(true);
+
+LinearLayout.LayoutParams bannerParams = new LinearLayout.LayoutParams(
+        LinearLayout.LayoutParams.MATCH_PARENT, dp(180));
+bannerParams.setMargins(dp(12), dp(8), dp(12), 0);
+page.addView(monitoringBanner, bannerParams);
     // =====================================================
     // DESTINATION SECTION TITLE
     // =====================================================
