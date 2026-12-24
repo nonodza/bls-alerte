@@ -938,8 +938,7 @@ FrameLayout.LayoutParams imgParams = new FrameLayout.LayoutParams(
 heroContainer.addView(heroImage, imgParams);
 
 // - Container
-LinearLayout.LayoutParams containerParams = new LinearLayout.LayoutParams(
-        LinearLayout.LayoutParams.MATCH_PARENT, dp(88) );
+LinearLayout.LayoutParams containerParams = new LinearLayout.LayoutParams( LinearLayout.LayoutParams.MATCH_PARENT, dp(140) );
 containerParams.setMargins(dp(6), dp(6), dp(8), dp(12));
 content.addView(heroContainer, containerParams);
 
