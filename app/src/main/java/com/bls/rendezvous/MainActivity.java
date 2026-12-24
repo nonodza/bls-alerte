@@ -7119,7 +7119,7 @@ monitoringBanner.setBackground(bannerShape);
 monitoringBanner.setClipToOutline(true);
 
 LinearLayout.LayoutParams bannerParams = new LinearLayout.LayoutParams(
-        LinearLayout.LayoutParams.MATCH_PARENT, dp(180));
+        LinearLayout.LayoutParams.MATCH_PARENT, dp(130));
 bannerParams.setMargins(dp(12), dp(8), dp(12), 0);
 page.addView(monitoringBanner, bannerParams);
     // =====================================================
