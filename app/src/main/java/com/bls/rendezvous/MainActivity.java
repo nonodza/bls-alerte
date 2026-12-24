@@ -7193,10 +7193,7 @@ page.addView(monitoringBanner, bannerParams);
             verifiedParams
     );
 
-    page.addView(
-        destinationTitleRow,
-        margin(12, 135, 0, 8)
-); 
+    page.addView( destinationTitleRow, margin(12, 18, 0, 8) );
  
     // =====================================================
     // COUNTRY DESCRIPTION — ABOVE THE CARD
