@@ -7121,8 +7121,7 @@ page.addView( title, margin(145, -30, 0, 0) );
    TextView subtitle = text( "Track visa appointments and get instant alerts.", 13, Color.parseColor("#526A85") );
 subtitle.setTypeface( Typeface.create( "sans-serif", Typeface.NORMAL ) );
 subtitle.setLineSpacing( dp(2), 1.0f );
-page.addView( subtitle, margin(165, 0, 8, 20) ); 
-
+page.addView( subtitle, margin(165, 0, 8, 2) );
     // =====================================================
     // DESTINATION SECTION TITLE
     // =====================================================
