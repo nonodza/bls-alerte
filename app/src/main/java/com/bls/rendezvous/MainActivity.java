@@ -172,7 +172,8 @@ window.setStatusBarColor(
 
 
 private void showSplash() {
-
+getWindow().addFlags(android.view.WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS);
+getWindow().setStatusBarColor(android.graphics.Color.TRANSPARENT);
     android.widget.FrameLayout splash =
             new android.widget.FrameLayout(this);
 
@@ -573,7 +574,8 @@ private LinearLayout bottomNavigation;
 // =========================================================  
 
 private void showHome() {  
-
+getWindow().clearFlags(android.view.WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS);
+getWindow().setStatusBarColor(android.graphics.Color.parseColor("#0A1E3C"));
     currentPage = "HOME";  
 
     root =  
