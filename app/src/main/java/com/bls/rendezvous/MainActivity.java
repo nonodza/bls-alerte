@@ -7121,12 +7121,7 @@ page.setBackgroundResource(
     // VISA MONITORING TITLE — PREMIUM HEADER
     // =====================================================
 
-    TextView title =
-            text(
-                    "Visa Monitoring",
-                    22,
-                    Color.WHITE
-            );
+    TextView title = text( "Visa Monitoring", 22, Color.parseColor("#102B52") );
 
     title.setTypeface(
             Typeface.create(
@@ -7153,12 +7148,7 @@ page.setBackgroundResource(
     // SUBTITLE — PREMIUM HEADER
     // =====================================================
 
-    TextView subtitle =
-            text(
-                    "Track visa appointments and get instant alerts.",
-                    13,
-                    Color.parseColor("#F0F5FF")
-            );
+    TextView subtitle = text( "Track visa appointments and get instant alerts.", 13, Color.parseColor("#526A85") );
 
     subtitle.setTypeface(
             Typeface.create(
