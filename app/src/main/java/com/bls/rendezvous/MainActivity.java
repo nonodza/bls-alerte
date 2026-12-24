@@ -7092,21 +7092,10 @@ private void showAppointments() {
     // BACK
     // =====================================================
 
-    TextView back =
-        text(
-                "‹  Back",
-                17,
-                Color.WHITE
-        );
-
-back.setOnClickListener(
-        v -> showHome()
-);
-
-page.addView(
-        back,
-        margin(0, 0, 0, 10)
-); 
+    TextView back = text( "‹ Back", 17, Color.parseColor("#0284C7") );
+back.setTypeface( Typeface.create( "sans-serif", Typeface.BOLD ) );
+back.setOnClickListener( v -> showHome() );
+page.addView( back, margin(0, 0, 0, 10) );
 // =====================================================
 // VISA MONITORING BACKGROUND
 // =====================================================
@@ -7120,60 +7109,19 @@ page.setBackgroundResource(
     // =====================================================
     // VISA MONITORING TITLE — PREMIUM HEADER
     // =====================================================
-
     TextView title = text( "Visa Monitoring", 22, Color.parseColor("#102B52") );
-
-    title.setTypeface(
-            Typeface.create(
-                    "sans-serif",
-                    Typeface.BOLD
-            )
-    );
-
-    title.setLetterSpacing(0.01f);
-
-    title.setShadowLayer(
-            dp(5),
-            0,
-            dp(2),
-            Color.parseColor("#66000000")
-    );
-
-    page.addView(
-            title,
-            margin(145, -30, 0, 0)
-    );
+title.setTypeface( Typeface.create( "sans-serif", Typeface.BOLD ) );
+title.setLetterSpacing(0.01f);
+page.addView( title, margin(145, -30, 0, 0) );
 
     // =====================================================
     // SUBTITLE — PREMIUM HEADER
     // =====================================================
-
-    TextView subtitle = text( "Track visa appointments and get instant alerts.", 13, Color.parseColor("#526A85") );
-
-    subtitle.setTypeface(
-            Typeface.create(
-                    "sans-serif",
-                    Typeface.NORMAL
-            )
-    );
-
-    subtitle.setLineSpacing(
-            dp(2),
-            1.0f
-    );
-
-    subtitle.setShadowLayer(
-            dp(3),
-            0,
-            dp(1),
-            Color.parseColor("#55000000")
-    );
-
-    page.addView(
-        subtitle,
-        margin(165, 0, 8, 20)
-);
-   
+    
+   TextView subtitle = text( "Track visa appointments and get instant alerts.", 13, Color.parseColor("#526A85") );
+subtitle.setTypeface( Typeface.create( "sans-serif", Typeface.NORMAL ) );
+subtitle.setLineSpacing( dp(2), 1.0f );
+page.addView( subtitle, margin(165, 0, 8, 20) ); 
 
     // =====================================================
     // DESTINATION SECTION TITLE
