@@ -11680,7 +11680,19 @@ backGroup.removeAllViews();
 LinearLayout.LayoutParams backLabelParams = new LinearLayout.LayoutParams(
         -2, dp(44)
 );
-backLabelParams.setMargins(dp(-12), 0, 0, 0);
+TextView backArrow = text(
+        "<",
+        20,
+        Color.parseColor("#0284C7")
+);
+backArrow.setTypeface(Typeface.create("sans-serif", Typeface.BOLD));
+backArrow.setGravity(Gravity.CENTER_VERTICAL);
+
+LinearLayout.LayoutParams backArrowParams = new LinearLayout.LayoutParams(-2, dp(44));
+backArrowParams.setMargins(dp(-12), 0, dp(4), 0);
+backGroup.addView(backArrow, backArrowParams);
+
+backLabelParams.setMargins(0, 0, 0, 0);
 backGroup.addView(backLabel, backLabelParams);
 
 backGroup.setOnClickListener(v -> showApplications());
@@ -12489,9 +12501,7 @@ for (int f = 0; f < filterRow.getChildCount(); f++) {
             TextView label =
                     (TextView) other.getChildAt(1);
 
-            int tint = selected
-                    ? Color.WHITE
-                    : Color.parseColor("#D8DEFF");
+            int tint = selected ? Color.WHITE : Color.parseColor("#6548F5");
 
             icon.setColorFilter(tint);
             label.setTextColor(tint);
