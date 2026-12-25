@@ -11713,7 +11713,7 @@ applicationBanner.setClipToOutline(true);
 
 LinearLayout.LayoutParams applicationBannerParams = new LinearLayout.LayoutParams(
         LinearLayout.LayoutParams.MATCH_PARENT, dp(130));
-applicationBannerParams.setMargins(dp(12), dp(8), dp(12), 0);
+applicationBannerParams.setMargins(0, dp(8), 0, 0);
 mainCard.addView(applicationBanner, applicationBannerParams);
 
 // =================================================
