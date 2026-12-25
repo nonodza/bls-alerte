@@ -11658,13 +11658,13 @@ backGroup.setFocusable(true);
 TextView backLabel = text(
         "Back",
         17,
-        Color.WHITE
+        Color.parseColor("#102B52")
 );
 
 backLabel.setTypeface(
         Typeface.create(
                 "sans-serif-medium",
-                Typeface.NORMAL
+                Typeface.BOLD
         )
 );
 
