@@ -11656,11 +11656,10 @@ backGroup.setFocusable(true);
 // =================================================
 
 TextView backLabel = text(
-        "‹ Back",
+        "< Back",
         17,
         Color.parseColor("#0284C7")
 );
-
 backLabel.setTypeface(
         Typeface.create(
                 "sans-serif",
@@ -11706,13 +11705,13 @@ applicationBanner.setScaleType(ImageView.ScaleType.CENTER_CROP);
 
 GradientDrawable applicationBannerShape = new GradientDrawable();
 applicationBannerShape.setShape(GradientDrawable.RECTANGLE);
-applicationBannerShape.setCornerRadius(dp(24));
+applicationBannerShape.setCornerRadius(dp(28));
 applicationBanner.setBackground(applicationBannerShape);
 applicationBanner.setClipToOutline(true);
 
 LinearLayout.LayoutParams applicationBannerParams = new LinearLayout.LayoutParams(
         LinearLayout.LayoutParams.MATCH_PARENT, dp(130));
-applicationBannerParams.setMargins(dp(-8), dp(8), dp(-8), 0);
+applicationBannerParams.setMargins(dp(4), dp(8), dp(4), 0);
 mainCard.addView(applicationBanner, applicationBannerParams);
 
 // =================================================
