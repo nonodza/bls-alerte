@@ -11717,25 +11717,20 @@ applicationBannerParams.setMargins(dp(12), dp(8), dp(12), 0);
 mainCard.addView(applicationBanner, applicationBannerParams);
 
 // =================================================
-// DESCRIPTION — CLEAR WHITE TEXT
+// DESCRIPTION — DARK TEXT
 // =================================================
 
 TextView description = text(
         "Where are you planning to apply?",
-        15,
-        Color.WHITE
+        16,
+        Color.parseColor("#102B52")
 );
 
 description.setTypeface(
         Typeface.create(
                 "sans-serif-medium",
-                Typeface.NORMAL
+                Typeface.BOLD
         )
-);
-
-description.setShadowLayer(
-        dp(2), 0, dp(1),
-        Color.parseColor("#66000000")
 );
 
 description.setLineSpacing(dp(3), 1.05f);
