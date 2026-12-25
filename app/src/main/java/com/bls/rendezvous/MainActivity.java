@@ -11748,7 +11748,7 @@ description.setLineSpacing(dp(3), 1.05f);
 LinearLayout.LayoutParams descriptionParams = new LinearLayout.LayoutParams(
         -1, -2
 );
-descriptionParams.setMargins(dp(14), dp(16), 0, dp(16));
+descriptionParams.setMargins(dp(14), dp(14), 0, dp(8));
 mainCard.addView(description, descriptionParams);
     
 // =================================================
@@ -11857,24 +11857,16 @@ for (int i = 0; i < filterNames.length; i++) {
 // ADD FILTERS OUTSIDE THE WAVE
 // =================================================
 
-LinearLayout.LayoutParams filterRowOutsideParams =
-        new LinearLayout.LayoutParams(
-                -1,
-                -2
-        );
+LinearLayout.LayoutParams filterRowOutsideParams = new LinearLayout.LayoutParams(
+        -1, -2
+);
 
 filterRowOutsideParams.setMargins(
-        dp(16),
-        dp(12),
-        dp(16),
-        dp(12)
+        dp(16), dp(2), dp(16), dp(4)
 );
 
 filterRow.setPadding(
-        0,
-        dp(4),
-        0,
-        dp(4)
+        0, 0, 0, 0
 );
 
 // =================================================
