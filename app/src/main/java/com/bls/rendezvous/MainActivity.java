@@ -11819,7 +11819,9 @@ for (int i = 0; i < filterNames.length; i++) {
     LinearLayout.LayoutParams filterParams = new LinearLayout.LayoutParams(
             0, dp(42), 1f
     );
-    filterParams.setMargins(dp(3), 0, dp(3), 0);
+    filterRowOutsideParams.setMargins(
+        dp(16), dp(-6), dp(16), dp(-2)
+);
     filterRow.addView(filter, filterParams);
 
     filter.setOnClickListener(v -> {
