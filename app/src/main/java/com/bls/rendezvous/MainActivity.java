@@ -11681,7 +11681,7 @@ backGroup.removeAllViews();
 LinearLayout.LayoutParams backLabelParams = new LinearLayout.LayoutParams(
         -2, dp(44)
 );
-backLabelParams.setMargins(dp(2), 0, 0, 0);
+backLabelParams.setMargins(dp(-12), 0, 0, 0);
 backGroup.addView(backLabel, backLabelParams);
 
 backGroup.setOnClickListener(v -> showApplications());
@@ -11690,10 +11690,9 @@ backGroup.setOnClickListener(v -> showApplications());
 // ADD BACK GROUP TO HEADER
 // =================================================
 
-cardHeader.addView(
-        backGroup,
-        new LinearLayout.LayoutParams(-2, dp(44))
-);
+LinearLayout.LayoutParams cardHeaderParams = new LinearLayout.LayoutParams(-2, dp(32));
+cardHeaderParams.setMargins(0, dp(-6), 0, 0);
+cardHeader.addView(backGroup, cardHeaderParams);
 
 mainCard.addView(cardHeader);
 
@@ -11707,7 +11706,7 @@ applicationBanner.setScaleType(ImageView.ScaleType.CENTER_CROP);
 
 GradientDrawable applicationBannerShape = new GradientDrawable();
 applicationBannerShape.setShape(GradientDrawable.RECTANGLE);
-applicationBannerShape.setCornerRadius(dp(18));
+applicationBannerShape.setCornerRadius(dp(24));
 applicationBanner.setBackground(applicationBannerShape);
 applicationBanner.setClipToOutline(true);
 
