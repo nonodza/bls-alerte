@@ -11656,14 +11656,14 @@ backGroup.setFocusable(true);
 // =================================================
 
 TextView backLabel = text(
-        "Back",
+        "‹ Back",
         17,
-        Color.parseColor("#102B52")
+        Color.parseColor("#0284C7")
 );
 
 backLabel.setTypeface(
         Typeface.create(
-                "sans-serif-medium",
+                "sans-serif",
                 Typeface.BOLD
         )
 );
@@ -11713,7 +11713,7 @@ applicationBanner.setClipToOutline(true);
 
 LinearLayout.LayoutParams applicationBannerParams = new LinearLayout.LayoutParams(
         LinearLayout.LayoutParams.MATCH_PARENT, dp(130));
-applicationBannerParams.setMargins(0, dp(8), 0, 0);
+applicationBannerParams.setMargins(dp(-8), dp(8), dp(-8), 0);
 mainCard.addView(applicationBanner, applicationBannerParams);
 
 // =================================================
