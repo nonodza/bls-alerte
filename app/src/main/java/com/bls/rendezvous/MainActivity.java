@@ -11745,21 +11745,12 @@ mainCard.addView(description, descriptionParams);
 // DESTINATION FILTERS — PREMIUM PILLS WITH ICONS
 // =================================================
 
-LinearLayout filterRow =
-        new LinearLayout(this);
-
-filterRow.setOrientation(
-        LinearLayout.HORIZONTAL
-);
-
-filterRow.setGravity(
-        Gravity.CENTER_VERTICAL
-);
+LinearLayout filterRow = new LinearLayout(this);
+filterRow.setOrientation(LinearLayout.HORIZONTAL);
+filterRow.setGravity(Gravity.CENTER_VERTICAL);
 
 String[] filterNames = {
-        "Popular",
-        "Schengen",
-        "Americas"
+        "Popular", "Schengen", "Americas"
 };
 
 int[] filterIcons = {
@@ -11772,177 +11763,85 @@ for (int i = 0; i < filterNames.length; i++) {
 
     final int filterIndex = i;
 
-    LinearLayout filter =
-            new LinearLayout(this);
+    LinearLayout filter = new LinearLayout(this);
+    filter.setOrientation(LinearLayout.HORIZONTAL);
+    filter.setGravity(Gravity.CENTER);
+    filter.setPadding(dp(7), dp(8), dp(7), dp(8));
 
-    filter.setOrientation(
-            LinearLayout.HORIZONTAL
-    );
-
-    filter.setGravity(
-            Gravity.CENTER
-    );
-
-    filter.setPadding(
-            dp(7),
-            dp(8),
-            dp(7),
-            dp(8)
-    );
-
-    GradientDrawable filterBackground =
-            new GradientDrawable();
-
-    filterBackground.setCornerRadius(
-            dp(24)
-    );
+    GradientDrawable filterBackground = new GradientDrawable();
+    filterBackground.setCornerRadius(dp(24));
 
     if (i == 0) {
-        filterBackground.setColor(
-                Color.parseColor("#6548F5")
-        );
+        filterBackground.setColor(Color.parseColor("#6548F5"));
     } else {
-        filterBackground.setColor(
-                Color.TRANSPARENT
-        );
-
-        filterBackground.setStroke(
-                dp(1),
-                Color.parseColor("#8E8BFA")
-        );
+        filterBackground.setColor(Color.TRANSPARENT);
+        filterBackground.setStroke(dp(1), Color.parseColor("#8E8BFA"));
     }
 
-    filter.setBackground(
-            filterBackground
-    );
+    filter.setBackground(filterBackground);
 
     // Small filter icon
-    ImageView filterIcon =
-            new ImageView(this);
-
-    filterIcon.setImageResource(
-            filterIcons[i]
-    );
-
+    ImageView filterIcon = new ImageView(this);
+    filterIcon.setImageResource(filterIcons[i]);
     filterIcon.setColorFilter(
-            i == 0
-                    ? Color.WHITE
-                    : Color.parseColor("#D8DEFF")
+            i == 0 ? Color.WHITE : Color.parseColor("#6548F5")
     );
+    filterIcon.setScaleType(ImageView.ScaleType.FIT_CENTER);
 
-    filterIcon.setScaleType(
-        ImageView.ScaleType.FIT_CENTER
-);
+    int iconSize = filterIndex == 1 ? dp(17) : dp(15);
 
-int iconSize = filterIndex == 1
-        ? dp(17)
-        : dp(15);
-
-LinearLayout.LayoutParams iconParams =
-        new LinearLayout.LayoutParams(
-                iconSize,
-                iconSize
-        ); 
-
-    iconParams.setMargins(
-            0,
-            0,
-            dp(5),
-            0
+    LinearLayout.LayoutParams iconParams = new LinearLayout.LayoutParams(
+            iconSize, iconSize
     );
-
-    filter.addView(
-            filterIcon,
-            iconParams
-    );
+    iconParams.setMargins(0, 0, dp(5), 0);
+    filter.addView(filterIcon, iconParams);
 
     // Filter label
-    TextView label =
-            text(
-                    filterNames[i],
-                    12,
-                    i == 0
-                            ? Color.WHITE
-                            : Color.parseColor("#D8DEFF")
-            );
-
-    label.setTypeface(
-            Typeface.DEFAULT_BOLD
+    TextView label = text(
+            filterNames[i],
+            12,
+            i == 0 ? Color.WHITE : Color.parseColor("#6548F5")
     );
-
+    label.setTypeface(Typeface.DEFAULT_BOLD);
     label.setSingleLine(true);
-
     filter.addView(label);
 
-    LinearLayout.LayoutParams filterParams =
-            new LinearLayout.LayoutParams(
-                    0,
-                    dp(42),
-                    1f
-            );
-
-    filterParams.setMargins(
-            dp(3),
-            0,
-            dp(3),
-            0
+    LinearLayout.LayoutParams filterParams = new LinearLayout.LayoutParams(
+            0, dp(42), 1f
     );
-
-    filterRow.addView(
-            filter,
-            filterParams
-    );
+    filterParams.setMargins(dp(3), 0, dp(3), 0);
+    filterRow.addView(filter, filterParams);
 
     filter.setOnClickListener(v -> {
 
-        for (int j = 0;
-             j < filterRow.getChildCount();
-             j++) {
+        for (int j = 0; j < filterRow.getChildCount(); j++) {
 
-            LinearLayout other =
-                    (LinearLayout) filterRow.getChildAt(j);
-
+            LinearLayout other = (LinearLayout) filterRow.getChildAt(j);
             boolean selected = j == filterIndex;
 
-            GradientDrawable bg =
-                    new GradientDrawable();
-
-            bg.setCornerRadius(
-                    dp(24)
-            );
+            GradientDrawable bg = new GradientDrawable();
+            bg.setCornerRadius(dp(24));
 
             if (selected) {
-                bg.setColor(
-                        Color.parseColor("#6548F5")
-                );
+                bg.setColor(Color.parseColor("#6548F5"));
             } else {
                 bg.setColor(Color.TRANSPARENT);
-
-                bg.setStroke(
-                        dp(1),
-                        Color.parseColor("#8E8BFA")
-                );
+                bg.setStroke(dp(1), Color.parseColor("#8E8BFA"));
             }
 
             other.setBackground(bg);
 
-            ImageView otherIcon =
-                    (ImageView) other.getChildAt(0);
+            ImageView otherIcon = (ImageView) other.getChildAt(0);
+            TextView otherLabel = (TextView) other.getChildAt(1);
 
-            TextView otherLabel =
-                    (TextView) other.getChildAt(1);
-
-            int tint = selected
-                    ? Color.WHITE
-                    : Color.parseColor("#D8DEFF");
-
+            int tint = selected ? Color.WHITE : Color.parseColor("#6548F5");
             otherIcon.setColorFilter(tint);
             otherLabel.setTextColor(tint);
         }
 
         // Destination filtering will be connected later.
     });
-}  
+}
 
 // =================================================
 // ADD FILTERS OUTSIDE THE WAVE
