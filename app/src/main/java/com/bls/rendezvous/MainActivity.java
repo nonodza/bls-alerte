@@ -71,6 +71,10 @@ import android.view.Gravity;
 import android.view.WindowManager;
 import android.widget.LinearLayout;
 import android.widget.TextView;
+import android.graphics.Canvas;
+import android.graphics.Paint;
+import android.graphics.Path;
+import android.graphics.RectF;
 
 public class MainActivity extends Activity {
 
@@ -14631,6 +14635,698 @@ protected void onDestroy() {
 
     super.onDestroy();
 } 
+    // =========================================================
+    // PREMIUM DARK PAGE BASE
+    // =========================================================
+
+    private LinearLayout premiumPage(
+            String eyebrow,
+            String title,
+            String subtitle
+    ) {
+
+        root.removeAllViews();
+
+        ScrollView scroll =
+                new ScrollView(this);
+
+        scroll.setFillViewport(true);
+
+        LinearLayout page =
+                new LinearLayout(this);
+
+        page.setOrientation(
+                LinearLayout.VERTICAL
+        );
+
+        page.setPadding(
+                dp(20),
+                dp(22),
+                dp(20),
+                dp(28)
+        );
+
+        GradientDrawable bg =
+                new GradientDrawable(
+                        GradientDrawable.Orientation.TL_BR,
+                        new int[]{
+                                Color.parseColor("#071426"),
+                                Color.parseColor("#0B2440"),
+                                Color.parseColor("#123B63")
+                        }
+                );
+
+        page.setBackground(bg);
+
+        page.setLayoutParams(
+                new ScrollView.LayoutParams(
+                        -1,
+                        -1
+                )
+        );
+
+        scroll.addView(page);
+
+        root.addView(
+                scroll,
+                new LinearLayout.LayoutParams(
+                        -1,
+                        0,
+                        1
+                )
+        );
+
+        TextView back =
+                text(
+                        "‹  Back",
+                        14,
+                        Color.parseColor("#7DD3FC")
+                );
+
+        back.setTypeface(
+                Typeface.DEFAULT_BOLD
+        );
+
+        back.setOnClickListener(
+                new View.OnClickListener() {
+                    @Override
+                    public void onClick(View v) {
+                        showHome();
+                    }
+                }
+        );
+
+        page.addView(back);
+
+        TextView eye =
+                text(
+                        eyebrow,
+                        10,
+                        Color.parseColor("#22D3EE")
+                );
+
+        eye.setTypeface(
+                Typeface.DEFAULT_BOLD
+        );
+
+        eye.setLetterSpacing(0.22f);
+
+        page.addView(
+                eye,
+                margin(0, 24, 0, 0)
+        );
+
+        TextView titleView =
+                text(
+                        title,
+                        26,
+                        Color.WHITE
+                );
+
+        titleView.setTypeface(
+                Typeface.DEFAULT_BOLD
+        );
+
+        page.addView(
+                titleView,
+                margin(0, 6, 0, 0)
+        );
+
+        page.addView(
+                text(
+                        subtitle,
+                        13,
+                        Color.parseColor("#A8BED6")
+                ),
+                margin(0, 5, 24, 20)
+        );
+
+        return page;
+    }
+
+    private LinearLayout glassCard() {
+
+        LinearLayout card =
+                new LinearLayout(this);
+
+        card.setOrientation(
+                LinearLayout.VERTICAL
+        );
+
+        card.setPadding(
+                dp(18),
+                dp(18),
+                dp(18),
+                dp(18)
+        );
+
+        GradientDrawable bg =
+                new GradientDrawable();
+
+        bg.setColor(
+                Color.argb(90, 255, 255, 255)
+        );
+
+        bg.setCornerRadius(
+                dp(22)
+        );
+
+        bg.setStroke(
+                dp(1),
+                Color.argb(70, 125, 211, 252)
+        );
+
+        card.setBackground(bg);
+
+        return card;
+    }
+
+    // =========================================================
+    // VECTOR ICON - RADAR / BELL / BOLT / SHIELD
+    // =========================================================
+
+    private View vectorIcon(
+            final int type,
+            final int color
+    ) {
+
+        View icon =
+                new View(this) {
+
+                    @Override
+                    protected void onDraw(
+                            Canvas canvas
+                    ) {
+
+                        super.onDraw(canvas);
+
+                        Paint paint =
+                                new Paint(
+                                        Paint.ANTI_ALIAS_FLAG
+                                );
+
+                        paint.setColor(color);
+                        paint.setStyle(
+                                Paint.Style.STROKE
+                        );
+                        paint.setStrokeWidth(dp(2));
+                        paint.setStrokeCap(
+                                Paint.Cap.ROUND
+                        );
+
+                        float cx = getWidth() / 2f;
+                        float cy = getHeight() / 2f;
+
+                        if (type == 0) {
+
+                            canvas.drawCircle(
+                                    cx, cy, dp(15), paint
+                            );
+
+                            canvas.drawCircle(
+                                    cx, cy, dp(9), paint
+                            );
+
+                            paint.setStyle(
+                                    Paint.Style.FILL
+                            );
+
+                            canvas.drawCircle(
+                                    cx, cy, dp(3), paint
+                            );
+
+                            canvas.drawLine(
+                                    cx,
+                                    cy,
+                                    cx + dp(11),
+                                    cy - dp(11),
+                                    paint
+                            );
+
+                        } else if (type == 1) {
+
+                            RectF arc =
+                                    new RectF(
+                                            cx - dp(11),
+                                            cy - dp(14),
+                                            cx + dp(11),
+                                            cy + dp(10)
+                                    );
+
+                            canvas.drawArc(
+                                    arc,
+                                    180,
+                                    180,
+                                    false,
+                                    paint
+                            );
+
+                            canvas.drawLine(
+                                    cx - dp(11),
+                                    cy - dp(2),
+                                    cx - dp(14),
+                                    cy + dp(10),
+                                    paint
+                            );
+
+                            canvas.drawLine(
+                                    cx + dp(11),
+                                    cy - dp(2),
+                                    cx + dp(14),
+                                    cy + dp(10),
+                                    paint
+                            );
+
+                            canvas.drawLine(
+                                    cx - dp(14),
+                                    cy + dp(10),
+                                    cx + dp(14),
+                                    cy + dp(10),
+                                    paint
+                            );
+
+                            paint.setStyle(
+                                    Paint.Style.FILL
+                            );
+
+                            canvas.drawCircle(
+                                    cx,
+                                    cy + dp(15),
+                                    dp(3),
+                                    paint
+                            );
+
+                        } else if (type == 2) {
+
+                            Path path =
+                                    new Path();
+
+                            path.moveTo(
+                                    cx + dp(4),
+                                    cy - dp(16)
+                            );
+
+                            path.lineTo(
+                                    cx - dp(9),
+                                    cy + dp(2)
+                            );
+
+                            path.lineTo(
+                                    cx,
+                                    cy + dp(2)
+                            );
+
+                            path.lineTo(
+                                    cx - dp(4),
+                                    cy + dp(16)
+                            );
+
+                            path.lineTo(
+                                    cx + dp(9),
+                                    cy - dp(3)
+                            );
+
+                            path.lineTo(
+                                    cx,
+                                    cy - dp(3)
+                            );
+
+                            path.close();
+
+                            paint.setStyle(
+                                    Paint.Style.FILL
+                            );
+
+                            canvas.drawPath(
+                                    path,
+                                    paint
+                            );
+
+                        } else {
+
+                            Path path =
+                                    new Path();
+
+                            path.moveTo(
+                                    cx,
+                                    cy - dp(16)
+                            );
+
+                            path.lineTo(
+                                    cx + dp(13),
+                                    cy - dp(10)
+                            );
+
+                            path.lineTo(
+                                    cx + dp(13),
+                                    cy + dp(3)
+                            );
+
+                            path.quadTo(
+                                    cx + dp(13),
+                                    cy + dp(13),
+                                    cx,
+                                    cy + dp(17)
+                            );
+
+                            path.quadTo(
+                                    cx - dp(13),
+                                    cy + dp(13),
+                                    cx - dp(13),
+                                    cy + dp(3)
+                            );
+
+                            path.lineTo(
+                                    cx - dp(13),
+                                    cy - dp(10)
+                            );
+
+                            path.close();
+
+                            canvas.drawPath(
+                                    path,
+                                    paint
+                            );
+
+                            canvas.drawLine(
+                                    cx - dp(5),
+                                    cy,
+                                    cx - dp(1),
+                                    cy + dp(5),
+                                    paint
+                            );
+
+                            canvas.drawLine(
+                                    cx - dp(1),
+                                    cy + dp(5),
+                                    cx + dp(6),
+                                    cy - dp(5),
+                                    paint
+                            );
+                        }
+                    }
+                };
+
+        icon.setLayoutParams(
+                new LinearLayout.LayoutParams(
+                        dp(44),
+                        dp(44)
+                )
+        );
+
+        GradientDrawable badge =
+                new GradientDrawable();
+
+        badge.setColor(
+                Color.argb(35, 34, 211, 238)
+        );
+
+        badge.setCornerRadius(
+                dp(14)
+        );
+
+        badge.setStroke(
+                dp(1),
+                Color.argb(80, 34, 211, 238)
+        );
+
+        icon.setBackground(badge);
+
+        return icon;
+    }
+
+    private LinearLayout premiumRow(
+            int iconType,
+            String title,
+            String subtitle,
+            String value
+    ) {
+
+        LinearLayout row =
+                new LinearLayout(this);
+
+        row.setOrientation(
+                LinearLayout.HORIZONTAL
+        );
+
+        row.setGravity(
+                Gravity.CENTER_VERTICAL
+        );
+
+        row.addView(
+                vectorIcon(
+                        iconType,
+                        Color.parseColor("#22D3EE")
+                )
+        );
+
+        LinearLayout texts =
+                new LinearLayout(this);
+
+        texts.setOrientation(
+                LinearLayout.VERTICAL
+        );
+
+        texts.setPadding(
+                dp(14),
+                0,
+                dp(10),
+                0
+        );
+
+        TextView titleView =
+                text(
+                        title,
+                        15,
+                        Color.WHITE
+                );
+
+        titleView.setTypeface(
+                Typeface.DEFAULT_BOLD
+        );
+
+        texts.addView(titleView);
+
+        texts.addView(
+                text(
+                        subtitle,
+                        12,
+                        Color.parseColor("#A8BED6")
+                ),
+                margin(0, 3, 0, 0)
+        );
+
+        row.addView(
+                texts,
+                new LinearLayout.LayoutParams(
+                        0,
+                        -2,
+                        1
+                )
+        );
+
+        if (value != null) {
+
+            TextView valueView =
+                    text(
+                            value,
+                            12,
+                            Color.parseColor("#34D399")
+                    );
+
+            valueView.setTypeface(
+                    Typeface.DEFAULT_BOLD
+            );
+
+            row.addView(valueView);
+        }
+
+        return row;
+    }
+
+    // =========================================================
+    // MONITORING - PREMIUM
+    // =========================================================
+
+    private void showMonitoring() {
+
+        currentPage = "MONITORING";
+
+        LinearLayout page =
+                premiumPage(
+                        "●  LIVE TRACKING",
+                        "Monitoring",
+                        "Your personal appointment bot. Fair access for everyone."
+                );
+
+        LinearLayout status =
+                glassCard();
+
+        status.addView(
+                premiumRow(
+                        0,
+                        "Monitoring paused",
+                        "Spain  •  BLS  •  Algiers",
+                        "READY"
+                )
+        );
+
+        Button start =
+                new Button(this);
+
+        start.setText("START MONITORING");
+        start.setTextSize(14);
+        start.setTextColor(Color.WHITE);
+        start.setTypeface(
+                Typeface.DEFAULT_BOLD
+        );
+        start.setAllCaps(false);
+        start.setStateListAnimator(null);
+
+        GradientDrawable startBg =
+                new GradientDrawable(
+                        GradientDrawable.Orientation.LEFT_RIGHT,
+                        new int[]{
+                                Color.parseColor("#0891B2"),
+                                Color.parseColor("#2563EB"),
+                                Color.parseColor("#7C3AED")
+                        }
+                );
+
+        startBg.setCornerRadius(
+                dp(16)
+        );
+
+        start.setBackground(startBg);
+
+        status.addView(
+                start,
+                margin(0, 18, 0, 0)
+        );
+
+        page.addView(
+                status,
+                margin(0, 0, 0, 14)
+        );
+
+        LinearLayout ready =
+                glassCard();
+
+        TextView readyTitle =
+                text(
+                        "Booking readiness",
+                        16,
+                        Color.WHITE
+                );
+
+        readyTitle.setTypeface(
+                Typeface.DEFAULT_BOLD
+        );
+
+        ready.addView(
+                readyTitle,
+                margin(0, 0, 0, 16)
+        );
+
+        ready.addView(
+                premiumRow(
+                        3,
+                        "Applicant data",
+                        "Name, passport and email ready",
+                        "✓"
+                )
+        );
+
+        ready.addView(
+                premiumRow(
+                        1,
+                        "Instant alert",
+                        "Loud sound and strong vibration",
+                        "ON"
+                ),
+                margin(0, 16, 0, 0)
+        );
+
+        ready.addView(
+                premiumRow(
+                        2,
+                        "Fast booking",
+                        "Open the official portal in one tap",
+                        "✓"
+                ),
+                margin(0, 16, 0, 0)
+        );
+
+        page.addView(ready);
+    }
+
+    // =========================================================
+    // ALERTS - PREMIUM
+    // =========================================================
+
+    private void showAlerts() {
+
+        currentPage = "NOTIFICATIONS";
+
+        LinearLayout page =
+                premiumPage(
+                        "●  SMART ALERTS",
+                        "Alerts",
+                        "Be the first to know when a slot opens."
+                );
+
+        LinearLayout card =
+                glassCard();
+
+        card.addView(
+                premiumRow(
+                        1,
+                        "Slot found alert",
+                        "Immediate alert when availability opens",
+                        "ON"
+                )
+        );
+
+        card.addView(
+                premiumRow(
+                        2,
+                        "Instant alarm",
+                        "Loud sound, even when the phone is silent",
+                        "ON"
+                ),
+                margin(0, 18, 0, 0)
+        );
+
+        card.addView(
+                premiumRow(
+                        0,
+                        "Monitoring status",
+                        "Alert if monitoring stops unexpectedly",
+                        "ON"
+                ),
+                margin(0, 18, 0, 0)
+        );
+
+        page.addView(
+                card,
+                margin(0, 0, 0, 14)
+        );
+
+        LinearLayout test =
+                glassCard();
+
+        test.addView(
+                premiumRow(
+                        3,
+                        "Test alert",
+                        "Check sound and vibration before you start",
+                        "TEST ›"
+                )
+        );
+
+        page.addView(test);
+    }
+    
 // =================================================
 // END MAINACTIVITY CLASS
 // =================================================
