@@ -75,6 +75,7 @@ import android.graphics.Canvas;
 import android.graphics.Paint;
 import android.graphics.Path;
 import android.graphics.RectF;
+import android.widget.Switch;
 
 public class MainActivity extends Activity {
 
@@ -9965,25 +9966,6 @@ page.addView(
  
  
     // =========================================================
-    // ALERTS
-    // =========================================================
-
-    private void showAlerts() {
-
-        currentPage = "ALERTS";
-
-        page(
-                "Alerts",
-                "Manage your appointment availability alerts.",
-                new String[]{
-                        "Availability Alerts",
-                        "Appointment notifications",
-                        "Monitoring status"
-                }
-        );
-    }
-
-    // =========================================================
     // CENTERS
     // =========================================================
 
@@ -10347,7 +10329,7 @@ page.addView(
                 new String[]{
                         "🇪🇸 Spain",
                         "More countries coming soon"
-                }
+               }
         );
     }
 
@@ -10371,132 +10353,172 @@ page.addView(
     }
 
     
-    
     // =========================================================
-    // SETTINGS
+    // SETTINGS - PREMIUM
     // =========================================================
 
-    private void showSettings() {
+    private LinearLayout switchRow(
+            String title,
+            String subtitle,
+            boolean checked
+    ) {
 
-        currentPage = "SETTINGS";
+        LinearLayout row =
+                new LinearLayout(this);
 
-        root.removeAllViews();
-
-        ScrollView scroll = new ScrollView(this);
-
-        LinearLayout settingsLayout = new LinearLayout(this);
-        settingsLayout.setOrientation(LinearLayout.VERTICAL);
-        settingsLayout.setPadding(
-                dp(20),
-                dp(25),
-                dp(20),
-                dp(20)
+        row.setOrientation(
+                LinearLayout.HORIZONTAL
         );
 
-        GradientDrawable background = new GradientDrawable(
-                GradientDrawable.Orientation.TL_BR,
-                new int[]{
-                        Color.rgb(245, 248, 255),
-                        Color.rgb(238, 244, 255),
-                        Color.rgb(247, 243, 252)
-                }
+        row.setGravity(
+                Gravity.CENTER_VERTICAL
         );
 
-        settingsLayout.setBackground(background);
-        scroll.addView(settingsLayout);
+        LinearLayout texts =
+                new LinearLayout(this);
 
-        root.addView(
-                scroll,
+        texts.setOrientation(
+                LinearLayout.VERTICAL
+        );
+
+        TextView titleView =
+                text(
+                        title,
+                        15,
+                        Color.WHITE
+                );
+
+        titleView.setTypeface(
+                Typeface.DEFAULT_BOLD
+        );
+
+        texts.addView(titleView);
+
+        texts.addView(
+                text(
+                        subtitle,
+                        12,
+                        Color.parseColor("#A8BED6")
+                ),
+                margin(0, 3, 0, 0)
+        );
+
+        row.addView(
+                texts,
                 new LinearLayout.LayoutParams(
-                        -1,
                         0,
+                        -2,
                         1
                 )
         );
 
-        TextView back = text("‹  Back", 17, BLUE);
+        Switch sw =
+                new Switch(this);
 
-        back.setOnClickListener(v -> showHome());
+        sw.setChecked(checked);
+        sw.setText("");
+        sw.setShowText(false);
 
-        settingsLayout.addView(
-                back,
-                margin(0, 0, 0, 15)
-        );
+        row.addView(sw);
 
-        TextView titleView = text("Settings", 28, NAVY);
-        titleView.setTypeface(Typeface.DEFAULT_BOLD);
-        settingsLayout.addView(titleView);
-
-        settingsLayout.addView(
-                text(
-                        "Application preferences and configuration.",
-                        13,
-                        GRAY
-                ),
-                margin(0, 5, 0, 20)
-        );
-
-        // MONITORING PREFERENCES
-
-        LinearLayout preferencesCard = card();
-        preferencesCard.setOrientation(LinearLayout.VERTICAL);
-        preferencesCard.setPadding(
-                dp(16),
-                dp(12),
-                dp(16),
-                dp(12)
-        );
-
-        TextView sectionTitle =
-                text("Monitoring Preferences", 17, NAVY);
-
-        sectionTitle.setTypeface(Typeface.DEFAULT_BOLD);
-
-        preferencesCard.addView(
-                sectionTitle,
-                margin(0, 0, 0, 8)
-        );
-
-        preferencesCard.addView(
-                createToggle("Sound alerts", true)
-        );
-
-        preferencesCard.addView(
-                createToggle("Push notifications", true)
-        );
-
-        preferencesCard.addView(
-                createToggle("Appointment alerts", true)
-        );
-
-        settingsLayout.addView(
-                preferencesCard,
-                margin(0, 0, 0, 12)
-        );
-
-        // OTHER SETTINGS
-
-        String[] otherItems = {
-                "Notifications",
-                "Language",
-                "About BLS Rendez-Vous"
-        };
-
-        for (String item : otherItems) {
-
-            LinearLayout itemCard = card();
-
-            itemCard.addView(
-                    text(item, 15, NAVY)
-            );
-
-            settingsLayout.addView(
-                    itemCard,
-                    margin(0, 5, 0, 5)
-            );
-        }
+        return row;
     }
- 
+
+    private void showSettings() {
+
+        currentPage = "PROFILE";
+
+        LinearLayout page =
+                premiumPage(
+                        "●  PREFERENCES",
+                        "Settings",
+                        "Application preferences and configuration."
+                );
+
+        LinearLayout prefs =
+                glassCard();
+
+        TextView prefsTitle =
+                text(
+                        "Monitoring Preferences",
+                        16,
+                        Color.WHITE
+                );
+
+        prefsTitle.setTypeface(
+                Typeface.DEFAULT_BOLD
+        );
+
+        prefs.addView(
+                prefsTitle,
+                margin(0, 0, 0, 18)
+        );
+
+        prefs.addView(
+                switchRow(
+                        "Sound alerts",
+                        "Play a sound when a slot opens",
+                        true
+                )
+        );
+
+        prefs.addView(
+                switchRow(
+                        "Push notifications",
+                        "Notify me instantly on this phone",
+                        true
+                ),
+                margin(0, 18, 0, 0)
+        );
+
+        prefs.addView(
+                switchRow(
+                        "Appointment alerts",
+                        "Alert me for every new availability",
+                        true
+                ),
+                margin(0, 18, 0, 0)
+        );
+
+        page.addView(
+                prefs,
+                margin(0, 0, 0, 14)
+        );
+
+        LinearLayout menu =
+                glassCard();
+
+        menu.addView(
+                premiumRow(
+                        1,
+                        "Notifications",
+                        "Alert history and delivery",
+                        "›"
+                )
+        );
+
+        menu.addView(
+                premiumRow(
+                        0,
+                        "Language",
+                        "English",
+                        "›"
+                ),
+                margin(0, 18, 0, 0)
+        );
+
+        menu.addView(
+                premiumRow(
+                        3,
+                        "About BLS Rendez-Vous",
+                        "Version and legal information",
+                        "›"
+                ),
+                margin(0, 18, 0, 0)
+        );
+
+        page.addView(menu);
+    }    
  
 
     // =========================================================
