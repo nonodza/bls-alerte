@@ -15076,107 +15076,140 @@ private View vectorIcon(
 
     return icon;
 }   
-// =====================================================
-// PREMIUM ROW
-// =====================================================
 
-private LinearLayout premiumRow(
-        int iconType,
-        String title,
-        String subtitle,
-        String value
-) {
+     // =====================================================
+    // PREMIUM ROW
+    // =====================================================
 
-    LinearLayout row = new LinearLayout(this);
+    private LinearLayout premiumRow(
+            int iconType,
+            String title,
+            String subtitle,
+            String value
+    ) {
 
-    row.setOrientation(
-            LinearLayout.HORIZONTAL
-    );
+        LinearLayout row =
+                new LinearLayout(this);
 
-    row.setGravity(
-            Gravity.CENTER_VERTICAL
-    );
+        row.setOrientation(
+                LinearLayout.HORIZONTAL
+        );
 
-    row.setPadding(
-            dp(2),
-            dp(9),
-            dp(2),
-            dp(9)
-    );
+        row.setGravity(
+                Gravity.CENTER_VERTICAL
+        );
 
-    row.addView(
-            vectorIcon(
-                    iconType,
-                    Color.parseColor("#547EDB")
-            )
-    );
+        row.setPadding(
+                dp(2),
+                dp(9),
+                dp(2),
+                dp(9)
+        );
 
-    LinearLayout textContainer =
-            new LinearLayout(this);
+        row.addView(
+                vectorIcon(
+                        iconType,
+                        Color.parseColor("#547EDB")
+                )
+        );
 
-    textContainer.setOrientation(
-            LinearLayout.VERTICAL
-    );
+        LinearLayout textContainer =
+                new LinearLayout(this);
 
-    LinearLayout.LayoutParams textParams =
-            new LinearLayout.LayoutParams(
-                    0,
-                    -2,
-                    1
+        textContainer.setOrientation(
+                LinearLayout.VERTICAL
+        );
+
+        LinearLayout.LayoutParams textParams =
+                new LinearLayout.LayoutParams(
+                        0,
+                        -2,
+                        1
+                );
+
+        textParams.setMargins(
+                dp(12),
+                0,
+                dp(8),
+                0
+        );
+
+        TextView titleView =
+                text(
+                        title,
+                        14,
+                        Color.parseColor("#253858")
+                );
+
+        titleView.setTypeface(
+                Typeface.DEFAULT_BOLD
+        );
+
+        TextView subtitleView =
+                text(
+                        subtitle,
+                        11,
+                        Color.parseColor("#8291A8")
+                );
+
+        textContainer.addView(titleView);
+
+        textContainer.addView(
+                subtitleView,
+                margin(0, 4, 0, 0)
+        );
+
+        row.addView(
+                textContainer,
+                textParams
+        );
+
+        if (value != null) {
+
+            boolean arrow =
+                    value.equals("›");
+
+            TextView valueView =
+                    text(
+                            value,
+                            arrow ? 20 : 11,
+                            arrow
+                                    ? Color.parseColor("#94A3B8")
+                                    : Color.parseColor("#059669")
+                    );
+
+            valueView.setTypeface(
+                    Typeface.DEFAULT_BOLD
             );
 
-    textParams.setMargins(
-            dp(12),
-            0,
-            dp(8),
-            0
-    );
+            if (!arrow) {
 
-    TextView titleView = text(
-            title,
-            14,
-            Color.parseColor("#253858")
-    );
+                valueView.setPadding(
+                        dp(10),
+                        dp(5),
+                        dp(10),
+                        dp(5)
+                );
 
-    titleView.setTypeface(
-            Typeface.DEFAULT_BOLD
-    );
+                GradientDrawable valueBg =
+                        new GradientDrawable();
 
-    TextView subtitleView = text(
-            subtitle,
-            11,
-            Color.parseColor("#8291A8")
-    );
+                valueBg.setColor(
+                        Color.parseColor("#D9F7EA")
+                );
 
-    textContainer.addView(titleView);
+                valueBg.setCornerRadius(
+                        dp(30)
+                );
 
-    textContainer.addView(
-            subtitleView,
-            margin(0, 4, 0, 0)
-    );
+                valueView.setBackground(valueBg);
+            }
 
-    row.addView(
-            textContainer,
-            textParams
-    );
+            row.addView(valueView);
+        }
 
-    TextView valueView = text(
-            value,
-            17,
-            Color.parseColor("#6686C8")
-    );
-
-    valueView.setTypeface(
-            Typeface.DEFAULT_BOLD
-    );
-
-    row.addView(
-            valueView
-    );
-
-    return row;
-}
-    
+        return row;
+    }   
 // =================================================
 // END MAINACTIVITY CLASS
 // =================================================
