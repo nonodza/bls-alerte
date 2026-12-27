@@ -10352,12 +10352,12 @@ page.addView(
         );
     }
 
-    
-    // =========================================================
+        // =========================================================
     // SETTINGS - PREMIUM
     // =========================================================
 
     private LinearLayout switchRow(
+            int iconType,
             String title,
             String subtitle,
             boolean checked
@@ -10374,6 +10374,13 @@ page.addView(
                 Gravity.CENTER_VERTICAL
         );
 
+        row.addView(
+                vectorIcon(
+                        iconType,
+                        Color.parseColor("#16408B")
+                )
+        );
+
         LinearLayout texts =
                 new LinearLayout(this);
 
@@ -10381,11 +10388,18 @@ page.addView(
                 LinearLayout.VERTICAL
         );
 
+        texts.setPadding(
+                dp(14),
+                0,
+                dp(10),
+                0
+        );
+
         TextView titleView =
                 text(
                         title,
                         15,
-                        Color.WHITE
+                        NAVY
                 );
 
         titleView.setTypeface(
@@ -10398,7 +10412,7 @@ page.addView(
                 text(
                         subtitle,
                         12,
-                        Color.parseColor("#A8BED6")
+                        GRAY
                 ),
                 margin(0, 3, 0, 0)
         );
@@ -10442,7 +10456,7 @@ page.addView(
                 text(
                         "Monitoring Preferences",
                         16,
-                        Color.WHITE
+                        NAVY
                 );
 
         prefsTitle.setTypeface(
@@ -10456,6 +10470,7 @@ page.addView(
 
         prefs.addView(
                 switchRow(
+                        2,
                         "Sound alerts",
                         "Play a sound when a slot opens",
                         true
@@ -10464,6 +10479,7 @@ page.addView(
 
         prefs.addView(
                 switchRow(
+                        1,
                         "Push notifications",
                         "Notify me instantly on this phone",
                         true
@@ -10473,6 +10489,7 @@ page.addView(
 
         prefs.addView(
                 switchRow(
+                        0,
                         "Appointment alerts",
                         "Alert me for every new availability",
                         true
@@ -10518,8 +10535,8 @@ page.addView(
         );
 
         page.addView(menu);
-    }    
- 
+    }
+    
 
     // =========================================================
     // APPOINTMENT CARD
