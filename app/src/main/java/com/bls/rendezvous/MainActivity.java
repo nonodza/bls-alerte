@@ -14861,7 +14861,70 @@ private LinearLayout premiumPage(
 
     return page;
 }   
-      
+
+  
+// =========================================================
+// PREMIUM GLASS CARD
+// =========================================================
+
+private LinearLayout glassCard() {
+
+    LinearLayout card =
+            new LinearLayout(this);
+
+    card.setOrientation(
+            LinearLayout.VERTICAL
+    );
+
+    card.setGravity(
+            Gravity.CENTER_VERTICAL
+    );
+
+    card.setPadding(
+            dp(20),
+            dp(20),
+            dp(20),
+            dp(20)
+    );
+
+    GradientDrawable bg =
+            new GradientDrawable(
+                    GradientDrawable.Orientation.TL_BR,
+                    new int[]{
+                            Color.argb(225, 255, 255, 255),
+                            Color.argb(185, 255, 255, 255)
+                    }
+            );
+
+    bg.setCornerRadius(
+            dp(25)
+    );
+
+    bg.setStroke(
+            dp(1),
+            Color.argb(235, 255, 255, 255)
+    );
+
+    card.setBackground(bg);
+
+    card.setClipToPadding(false);
+    card.setClipChildren(false);
+
+    if (Build.VERSION.SDK_INT >=
+            Build.VERSION_CODES.LOLLIPOP) {
+
+        card.setElevation(
+                dp(7)
+        );
+
+        card.setTranslationZ(
+                dp(1)
+        );
+    }
+
+    return card;
+}
+  
 // =================================================
 // END MAINACTIVITY CLASS
 // =================================================
