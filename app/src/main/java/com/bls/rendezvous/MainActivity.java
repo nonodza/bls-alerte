@@ -15213,6 +15213,187 @@ private View vectorIcon(
     return icon;
 }
 
+// =========================================================
+// PREMIUM ROW - REFINED LAYOUT
+// =========================================================
+
+private LinearLayout premiumRow(
+        int iconType,
+        String title,
+        String subtitle,
+        String value
+) {
+
+    LinearLayout row =
+            new LinearLayout(this);
+
+    row.setOrientation(
+            LinearLayout.HORIZONTAL
+    );
+
+    row.setGravity(
+            Gravity.CENTER_VERTICAL
+    );
+
+    row.setPadding(
+            dp(2),
+            dp(5),
+            dp(2),
+            dp(5)
+    );
+
+    row.setClipChildren(false);
+    row.setClipToPadding(false);
+
+    // =====================================================
+    // ICON
+    // =====================================================
+
+    View iconView =
+            vectorIcon(
+                    iconType,
+                    Color.parseColor("#16408B")
+            );
+
+    row.addView(iconView);
+
+    // =====================================================
+    // TEXT CONTAINER
+    // =====================================================
+
+    LinearLayout texts =
+            new LinearLayout(this);
+
+    texts.setOrientation(
+            LinearLayout.VERTICAL
+    );
+
+    texts.setGravity(
+            Gravity.CENTER_VERTICAL
+    );
+
+    texts.setPadding(
+            dp(14),
+            dp(2),
+            dp(8),
+            dp(2)
+    );
+
+    TextView titleView =
+            text(
+                    title,
+                    15,
+                    Color.parseColor("#142D59")
+            );
+
+    titleView.setTypeface(
+            Typeface.create(
+                    "sans-serif",
+                    Typeface.BOLD
+            )
+    );
+
+    titleView.setIncludeFontPadding(false);
+
+    texts.addView(
+            titleView,
+            new LinearLayout.LayoutParams(
+                    -1,
+                    -2
+            )
+    );
+
+    TextView subtitleView =
+            text(
+                    subtitle,
+                    12,
+                    Color.parseColor("#64748B")
+            );
+
+    subtitleView.setLineSpacing(
+            dp(2),
+            1.08f
+    );
+
+    subtitleView.setIncludeFontPadding(true);
+
+    texts.addView(
+            subtitleView,
+            margin(0, 5, 0, 0)
+    );
+
+    row.addView(
+            texts,
+            new LinearLayout.LayoutParams(
+                    0,
+                    -2,
+                    1f
+            )
+    );
+
+    // =====================================================
+    // VALUE BADGE
+    // =====================================================
+
+    if (value != null && !value.trim().isEmpty()) {
+
+        TextView valueView =
+                text(
+                        value,
+                        11,
+                        Color.parseColor("#047857")
+                );
+
+        valueView.setTypeface(
+                Typeface.create(
+                        "sans-serif",
+                        Typeface.BOLD
+                )
+        );
+
+        valueView.setGravity(
+                Gravity.CENTER
+        );
+
+        valueView.setSingleLine(true);
+
+        valueView.setPadding(
+                dp(11),
+                dp(7),
+                dp(11),
+                dp(7)
+        );
+
+        GradientDrawable valueBg =
+                new GradientDrawable();
+
+        valueBg.setColor(
+                Color.parseColor("#D9F7EA")
+        );
+
+        valueBg.setCornerRadius(
+                dp(30)
+        );
+
+        valueBg.setStroke(
+                dp(1),
+                Color.parseColor("#B8EBD4")
+        );
+
+        valueView.setBackground(valueBg);
+
+        row.addView(
+                valueView,
+                new LinearLayout.LayoutParams(
+                        -2,
+                        -2
+                )
+        );
+    }
+
+    return row;
+}
+
 // =================================================
 // END MAINACTIVITY CLASS
 // =================================================
