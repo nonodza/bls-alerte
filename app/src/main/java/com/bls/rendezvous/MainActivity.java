@@ -14925,6 +14925,294 @@ private LinearLayout glassCard() {
     return card;
 }
   
+// =========================================================
+// PREMIUM VECTOR ICON
+// =========================================================
+
+private View vectorIcon(
+        final int type,
+        final int color
+) {
+
+    View icon =
+            new View(this) {
+
+                private final Paint paint =
+                        new Paint(Paint.ANTI_ALIAS_FLAG);
+
+                private final Paint ring =
+                        new Paint(Paint.ANTI_ALIAS_FLAG);
+
+                @Override
+                protected void onDraw(Canvas canvas) {
+
+                    super.onDraw(canvas);
+
+                    float cx = getWidth() / 2f;
+                    float cy = getHeight() / 2f;
+
+                    // OUTER SOFT RING
+                    ring.setStyle(Paint.Style.STROKE);
+                    ring.setStrokeWidth(dp(1.2f));
+                    ring.setColor(
+                            Color.argb(150, 255, 255, 255)
+                    );
+
+                    canvas.drawCircle(
+                            cx,
+                            cy,
+                            dp(23),
+                            ring
+                    );
+
+                    // ICON PAINT
+                    paint.setColor(color);
+                    paint.setStrokeCap(Paint.Cap.ROUND);
+                    paint.setStrokeJoin(Paint.Join.ROUND);
+                    paint.setStrokeWidth(dp(2.8f));
+
+                    if (type == 0) {
+
+                        // RADAR
+
+                        paint.setStyle(Paint.Style.STROKE);
+
+                        canvas.drawCircle(
+                                cx,
+                                cy,
+                                dp(13),
+                                paint
+                        );
+
+                        canvas.drawCircle(
+                                cx,
+                                cy,
+                                dp(7),
+                                paint
+                        );
+
+                        paint.setStyle(Paint.Style.FILL);
+
+                        canvas.drawCircle(
+                                cx,
+                                cy,
+                                dp(3),
+                                paint
+                        );
+
+                        canvas.drawCircle(
+                                cx + dp(9),
+                                cy - dp(9),
+                                dp(3),
+                                paint
+                        );
+
+                    } else if (type == 1) {
+
+                        // NOTIFICATION BELL
+
+                        paint.setStyle(Paint.Style.FILL);
+
+                        Path bell = new Path();
+
+                        bell.moveTo(cx, cy - dp(14));
+
+                        bell.cubicTo(
+                                cx + dp(8),
+                                cy - dp(14),
+                                cx + dp(10),
+                                cy - dp(7),
+                                cx + dp(10),
+                                cy
+                        );
+
+                        bell.lineTo(
+                                cx + dp(13),
+                                cy + dp(8)
+                        );
+
+                        bell.lineTo(
+                                cx - dp(13),
+                                cy + dp(8)
+                        );
+
+                        bell.lineTo(
+                                cx - dp(10),
+                                cy
+                        );
+
+                        bell.cubicTo(
+                                cx - dp(10),
+                                cy - dp(7),
+                                cx - dp(8),
+                                cy - dp(14),
+                                cx,
+                                cy - dp(14)
+                        );
+
+                        bell.close();
+
+                        canvas.drawPath(bell, paint);
+
+                        canvas.drawCircle(
+                                cx,
+                                cy + dp(12),
+                                dp(3),
+                                paint
+                        );
+
+                    } else if (type == 2) {
+
+                        // LIGHTNING
+
+                        paint.setStyle(Paint.Style.FILL);
+
+                        Path bolt = new Path();
+
+                        bolt.moveTo(
+                                cx + dp(4),
+                                cy - dp(15)
+                        );
+
+                        bolt.lineTo(
+                                cx - dp(9),
+                                cy + dp(2)
+                        );
+
+                        bolt.lineTo(
+                                cx,
+                                cy + dp(2)
+                        );
+
+                        bolt.lineTo(
+                                cx - dp(4),
+                                cy + dp(15)
+                        );
+
+                        bolt.lineTo(
+                                cx + dp(9),
+                                cy - dp(3)
+                        );
+
+                        bolt.lineTo(
+                                cx,
+                                cy - dp(3)
+                        );
+
+                        bolt.close();
+
+                        canvas.drawPath(bolt, paint);
+
+                    } else {
+
+                        // SECURITY SHIELD
+
+                        paint.setStyle(Paint.Style.FILL);
+
+                        Path shield = new Path();
+
+                        shield.moveTo(
+                                cx,
+                                cy - dp(15)
+                        );
+
+                        shield.lineTo(
+                                cx + dp(12),
+                                cy - dp(10)
+                        );
+
+                        shield.lineTo(
+                                cx + dp(12),
+                                cy + dp(3)
+                        );
+
+                        shield.quadTo(
+                                cx + dp(12),
+                                cy + dp(12),
+                                cx,
+                                cy + dp(16)
+                        );
+
+                        shield.quadTo(
+                                cx - dp(12),
+                                cy + dp(12),
+                                cx - dp(12),
+                                cy + dp(3)
+                        );
+
+                        shield.lineTo(
+                                cx - dp(12),
+                                cy - dp(10)
+                        );
+
+                        shield.close();
+
+                        canvas.drawPath(shield, paint);
+
+                        // CHECK MARK
+
+                        paint.setColor(Color.WHITE);
+                        paint.setStyle(Paint.Style.STROKE);
+                        paint.setStrokeWidth(dp(2.8f));
+
+                        canvas.drawLine(
+                                cx - dp(5),
+                                cy,
+                                cx - dp(1),
+                                cy + dp(5),
+                                paint
+                        );
+
+                        canvas.drawLine(
+                                cx - dp(1),
+                                cy + dp(5),
+                                cx + dp(6),
+                                cy - dp(5),
+                                paint
+                        );
+                    }
+                }
+            };
+
+    icon.setLayoutParams(
+            new LinearLayout.LayoutParams(
+                    dp(54),
+                    dp(54)
+            )
+    );
+
+    // PREMIUM CIRCULAR BACKGROUND
+
+    GradientDrawable badge =
+            new GradientDrawable(
+                    GradientDrawable.Orientation.TL_BR,
+                    new int[]{
+                            Color.parseColor("#F8FBFF"),
+                            Color.parseColor("#DCEBFD"),
+                            Color.parseColor("#D5F2F5")
+                    }
+            );
+
+    badge.setShape(
+            GradientDrawable.OVAL
+    );
+
+    badge.setStroke(
+            dp(1),
+            Color.argb(220, 255, 255, 255)
+    );
+
+    icon.setBackground(badge);
+
+    if (Build.VERSION.SDK_INT >=
+            Build.VERSION_CODES.LOLLIPOP) {
+
+        icon.setElevation(dp(4));
+    }
+
+    return icon;
+}
+
 // =================================================
 // END MAINACTIVITY CLASS
 // =================================================
