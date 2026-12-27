@@ -10874,10 +10874,18 @@ private LinearLayout navItem(
                         );
 
                     } else if (
-                            label.equals("Notifications")
-                    ) {
+        label.equals("Notifications")
+) {
 
-                        showAlerts();
+    page(
+            "Notifications",
+            "Manage your appointment alerts",
+            new String[]{
+                    "Smart Alerts",
+                    "Appointment notifications",
+                    "Your alerts will appear here"
+            }
+    );
 
                     } else if (
                             label.equals("Profile")
