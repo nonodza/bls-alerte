@@ -10865,121 +10865,246 @@ private LinearLayout navItem(
 
     return item;
 }
-      
-// =========================================================
-// GENERIC PAGE
-// =========================================================
+     // =========================================================
+    // GENERIC PAGE
+    // =========================================================
 
-private void page(
-        String title,
-        String subtitle,
-        String[] items
-) {
+    private void page(
+            String title,
+            String subtitle,
+            String[] items
+    ) {
 
-    root.removeAllViews();
+        currentPage = "MONITORING";
 
-    ScrollView scroll =
-            new ScrollView(this);
+        root.removeAllViews();
 
-    LinearLayout page =
-            new LinearLayout(this);
+        ScrollView scroll =
+                new ScrollView(this);
 
-    page.setOrientation(
-            LinearLayout.VERTICAL
-    );
+        scroll.setFillViewport(true);
 
-    page.setPadding(
-            dp(20),
-            dp(25),
-            dp(20),
-            dp(20)
-    );
+        LinearLayout page =
+                new LinearLayout(this);
 
-    GradientDrawable bg =
-            new GradientDrawable(
-                    GradientDrawable.Orientation.TL_BR,
-                    new int[]{
-                            Color.rgb(245, 248, 255),
-                            Color.rgb(238, 244, 255),
-                            Color.rgb(247, 243, 252)
-                    }
-            );
+        page.setOrientation(
+                LinearLayout.VERTICAL
+        );
 
-    page.setBackground(bg);
+        page.setPadding(
+                dp(20),
+                dp(25),
+                dp(20),
+                dp(30)
+        );
 
-    scroll.addView(page);
+        GradientDrawable bg =
+                new GradientDrawable(
+                        GradientDrawable.Orientation.TL_BR,
+                        new int[]{
+                                Color.parseColor("#EEF4FF"),
+                                Color.parseColor("#CDEFF7"),
+                                Color.parseColor("#7EDFF2")
+                        }
+                );
 
-    root.addView(
-            scroll,
-            new LinearLayout.LayoutParams(
-                    -1,
-                    0,
-                    1
-            )
-    );
+        page.setBackground(bg);
 
-    TextView back =
-            text(
-                    "‹  Back",
-                    17,
-                    BLUE
-            );
-
-    back.setOnClickListener(
-            new View.OnClickListener() {
-                @Override
-                public void onClick(View v) {
-                    showHome();
-                }
-            }
-    );
-
-    page.addView(
-            back,
-            margin(0, 0, 0, 15)
-    );
-
-    TextView titleView =
-            text(
-                    title,
-                    28,
-                    NAVY
-            );
-
-    titleView.setTypeface(
-            Typeface.DEFAULT_BOLD
-    );
-
-    page.addView(titleView);
-
-    page.addView(
-            text(
-                    subtitle,
-                    13,
-                    GRAY
-            ),
-            margin(0, 5, 0, 18)
-    );
-
-        for (String item : items) {
-
-        LinearLayout c =
-                card();
-
-        c.addView(
-                text(
-                        item,
-                        15,
-                        NAVY
+        page.setLayoutParams(
+                new ScrollView.LayoutParams(
+                        -1,
+                        -1
                 )
         );
 
-        page.addView(
-                c,
-                margin(0, 5, 0, 5)
+        scroll.addView(page);
+
+        root.addView(
+                scroll,
+                new LinearLayout.LayoutParams(
+                        -1,
+                        0,
+                        1
+                )
         );
-    }
-}
+
+        TextView back =
+                text(
+                        "‹  Back",
+                        15,
+                        BLUE
+                );
+
+        back.setTypeface(
+                Typeface.DEFAULT_BOLD
+        );
+
+        back.setPadding(
+                dp(16),
+                dp(8),
+                dp(18),
+                dp(8)
+        );
+
+        GradientDrawable backBg =
+                new GradientDrawable();
+
+        backBg.setColor(
+                Color.argb(140, 255, 255, 255)
+        );
+
+        backBg.setCornerRadius(
+                dp(30)
+        );
+
+        backBg.setStroke(
+                dp(1),
+                Color.argb(190, 255, 255, 255)
+        );
+
+        back.setBackground(backBg);
+
+        back.setOnClickListener(
+                new View.OnClickListener() {
+                    @Override
+                    public void onClick(View v) {
+                        showHome();
+                    }
+                }
+        );
+
+        page.addView(
+                back,
+                new LinearLayout.LayoutParams(
+                        -2,
+                        -2
+                )
+        );
+
+        TextView eyebrow =
+                text(
+                        "●  LIVE TRACKING",
+                        11,
+                        Color.parseColor("#0284C7")
+                );
+
+        eyebrow.setTypeface(
+                Typeface.DEFAULT_BOLD
+        );
+
+        eyebrow.setLetterSpacing(0.18f);
+
+        page.addView(
+                eyebrow,
+                margin(2, 26, 0, 0)
+        );
+
+        TextView titleView =
+                text(
+                        title,
+                        34,
+                        NAVY
+                );
+
+        titleView.setTypeface(
+                Typeface.DEFAULT_BOLD
+        );
+
+        page.addView(
+                titleView,
+                margin(0, 6, 0, 0)
+        );
+
+        page.addView(
+                text(
+                        subtitle,
+                        14,
+                        GRAY
+                ),
+                margin(2, 6, 30, 22)
+        );
+
+        for (String item : items) {
+
+            LinearLayout c =
+                    new LinearLayout(this);
+
+            c.setOrientation(
+                    LinearLayout.HORIZONTAL
+            );
+
+            c.setGravity(
+                    Gravity.CENTER_VERTICAL
+            );
+
+            c.setPadding(
+                    dp(18),
+                    dp(18),
+                    dp(18),
+                    dp(18)
+            );
+
+            GradientDrawable cardBg =
+                    new GradientDrawable();
+
+            cardBg.setColor(
+                    Color.argb(150, 255, 255, 255)
+            );
+
+            cardBg.setCornerRadius(
+                    dp(24)
+            );
+
+            cardBg.setStroke(
+                    dp(1),
+                    Color.argb(200, 255, 255, 255)
+            );
+
+            c.setBackground(cardBg);
+
+            if (Build.VERSION.SDK_INT >=
+                    Build.VERSION_CODES.LOLLIPOP) {
+
+                c.setElevation(
+                        dp(6)
+                );
+            }
+
+            c.addView(
+                    text(
+                            "●",
+                            13,
+                            Color.parseColor("#F59E0B")
+                    )
+            );
+
+            TextView itemText =
+                    text(
+                            item,
+                            15,
+                            NAVY
+                    );
+
+            itemText.setTypeface(
+                    Typeface.DEFAULT_BOLD
+            );
+
+            itemText.setPadding(
+                    dp(12),
+                    0,
+                    0,
+                    0
+            );
+
+            c.addView(itemText);
+
+            page.addView(
+                    c,
+                    margin(0, 0, 0, 12)
+            );
+        }
+    }     
+
     // =========================================================
     // MAIN CARD
     // =========================================================
