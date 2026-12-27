@@ -14657,10 +14657,9 @@ protected void onDestroy() {
 
     super.onDestroy();
 } 
- 
-// =========================================================
-// PREMIUM PAGE - REFINED LIGHT GRADIENT
-// =========================================================
+// =====================================================
+// PREMIUM PAGE
+// =====================================================
 
 private LinearLayout premiumPage(
         String eyebrow,
@@ -14670,30 +14669,21 @@ private LinearLayout premiumPage(
 
     root.removeAllViews();
 
-    ScrollView scroll =
-            new ScrollView(this);
-
+    ScrollView scroll = new ScrollView(this);
     scroll.setFillViewport(true);
     scroll.setVerticalScrollBarEnabled(false);
-    scroll.setClipToPadding(false);
-    scroll.setOverScrollMode(View.OVER_SCROLL_NEVER);
 
-    LinearLayout page =
-            new LinearLayout(this);
-
-    page.setOrientation(
-            LinearLayout.VERTICAL
-    );
+    LinearLayout page = new LinearLayout(this);
+    page.setOrientation(LinearLayout.VERTICAL);
 
     page.setPadding(
-            dp(22),
-            dp(22),
-            dp(22),
+            dp(20),
+            dp(25),
+            dp(20),
             dp(30)
     );
 
-    // KEEP ORIGINAL BACKGROUND COLORS
-    GradientDrawable bg =
+    GradientDrawable background =
             new GradientDrawable(
                     GradientDrawable.Orientation.TL_BR,
                     new int[]{
@@ -14703,519 +14693,367 @@ private LinearLayout premiumPage(
                     }
             );
 
-    bg.setCornerRadius(0);
-    page.setBackground(bg);
+    page.setBackground(background);
 
-    page.setLayoutParams(
-            new ScrollView.LayoutParams(
-                    -1,
-                    -1
-            )
+    TextView back = text(
+            "‹  Back",
+            16,
+            Color.parseColor("#4267A8")
     );
 
-    scroll.addView(page);
+    back.setTypeface(Typeface.DEFAULT_BOLD);
+
+    back.setOnClickListener(v -> showHome());
+
+    page.addView(
+            back,
+            margin(0, 0, 0, 22)
+    );
+
+    TextView eyebrowView = text(
+            eyebrow,
+            11,
+            Color.parseColor("#557CA9")
+    );
+
+    eyebrowView.setTypeface(Typeface.DEFAULT_BOLD);
+
+    page.addView(
+            eyebrowView,
+            margin(0, 0, 0, 7)
+    );
+
+    TextView titleView = text(
+            title,
+            28,
+            Color.parseColor("#172D50")
+    );
+
+    titleView.setTypeface(Typeface.DEFAULT_BOLD);
+
+    page.addView(
+            titleView,
+            margin(0, 0, 0, 7)
+    );
+
+    TextView subtitleView = text(
+            subtitle,
+            13,
+            Color.parseColor("#647C99")
+    );
+
+    page.addView(
+            subtitleView,
+            margin(0, 0, 0, 22)
+    );
+
+    scroll.addView(
+            page,
+            new ScrollView.LayoutParams(
+                    -1,
+                    -2
+            )
+    );
 
     root.addView(
             scroll,
             new LinearLayout.LayoutParams(
                     -1,
                     0,
-                    1f
+                    1
             )
-    );
-
-    // =====================================================
-    // BACK BUTTON
-    // =====================================================
-
-    TextView back =
-            text(
-                    "‹   Back",
-                    14,
-                    Color.parseColor("#263F72")
-            );
-
-    back.setGravity(Gravity.CENTER);
-    back.setTypeface(
-            Typeface.DEFAULT_BOLD
-    );
-
-    back.setPadding(
-            dp(17),
-            dp(10),
-            dp(19),
-            dp(10)
-    );
-
-    GradientDrawable backBg =
-            new GradientDrawable(
-                    GradientDrawable.Orientation.LEFT_RIGHT,
-                    new int[]{
-                            Color.argb(205, 255, 255, 255),
-                            Color.argb(165, 255, 255, 255)
-                    }
-            );
-
-    backBg.setCornerRadius(dp(30));
-
-    backBg.setStroke(
-            dp(1),
-            Color.argb(210, 255, 255, 255)
-    );
-
-    back.setBackground(backBg);
-
-    if (Build.VERSION.SDK_INT >=
-            Build.VERSION_CODES.LOLLIPOP) {
-
-        back.setElevation(dp(3));
-    }
-
-    back.setOnClickListener(v -> showHome());
-
-    page.addView(
-            back,
-            new LinearLayout.LayoutParams(
-                    -2,
-                    -2
-            )
-    );
-
-    // =====================================================
-    // EYEBROW
-    // =====================================================
-
-    TextView eye =
-            text(
-                    eyebrow,
-                    10,
-                    Color.parseColor("#087FAE")
-            );
-
-    eye.setTypeface(
-            Typeface.DEFAULT_BOLD
-    );
-
-    eye.setLetterSpacing(0.20f);
-
-    eye.setGravity(Gravity.START);
-
-    page.addView(
-            eye,
-            margin(2, 30, 0, 0)
-    );
-
-    // =====================================================
-    // PAGE TITLE
-    // =====================================================
-
-    TextView titleView =
-            text(
-                    title,
-                    28,
-                    Color.parseColor("#142D59")
-            );
-
-    titleView.setTypeface(
-            Typeface.create(
-                    "sans-serif",
-                    Typeface.BOLD
-            )
-    );
-
-    titleView.setLetterSpacing(-0.025f);
-
-    titleView.setGravity(Gravity.START);
-
-    titleView.setIncludeFontPadding(false);
-
-    page.addView(
-            titleView,
-            margin(0, 8, 0, 0)
-    );
-
-    // =====================================================
-    // SUBTITLE
-    // =====================================================
-
-    TextView subtitleView =
-            text(
-                    subtitle,
-                    13,
-                    Color.parseColor("#536985")
-            );
-
-    subtitleView.setGravity(Gravity.START);
-
-    subtitleView.setLineSpacing(
-            dp(3),
-            1.08f
-    );
-
-    subtitleView.setIncludeFontPadding(true);
-
-    page.addView(
-            subtitleView,
-            margin(1, 9, 0, 24)
     );
 
     return page;
-}   
-
-  
-// =========================================================
-// PREMIUM GLASS CARD
-// =========================================================
+}             
+// =====================================================
+// GLASS CARD
+// =====================================================
 
 private LinearLayout glassCard() {
 
-    LinearLayout card =
-            new LinearLayout(this);
+    LinearLayout card = new LinearLayout(this);
 
     card.setOrientation(
             LinearLayout.VERTICAL
     );
 
-    card.setGravity(
-            Gravity.CENTER_VERTICAL
-    );
-
     card.setPadding(
-            dp(20),
-            dp(20),
-            dp(20),
-            dp(20)
+            dp(16),
+            dp(16),
+            dp(16),
+            dp(16)
     );
 
-    GradientDrawable bg =
-            new GradientDrawable(
-                    GradientDrawable.Orientation.TL_BR,
-                    new int[]{
-                            Color.argb(225, 255, 255, 255),
-                            Color.argb(185, 255, 255, 255)
-                    }
-            );
+    GradientDrawable background =
+            new GradientDrawable();
 
-    bg.setCornerRadius(
+    background.setColor(
+            Color.parseColor("#F7FFFFFF")
+    );
+
+    background.setCornerRadius(
             dp(25)
     );
 
-    bg.setStroke(
+    background.setStroke(
             dp(1),
-            Color.argb(235, 255, 255, 255)
+            Color.parseColor("#FFFFFF")
     );
 
-    card.setBackground(bg);
+    card.setBackground(background);
 
-    card.setClipToPadding(false);
-    card.setClipChildren(false);
+    card.setElevation(dp(7));
 
-    if (Build.VERSION.SDK_INT >=
-            Build.VERSION_CODES.LOLLIPOP) {
-
-        card.setElevation(
-                dp(7)
-        );
-
-        card.setTranslationZ(
-                dp(1)
-        );
-    }
+    card.setTranslationZ(dp(1));
 
     return card;
 }
-  
-// =========================================================
-// PREMIUM VECTOR ICON
-// =========================================================
+ // =====================================================
+// VECTOR ICON
+// =====================================================
 
 private View vectorIcon(
         final int type,
         final int color
 ) {
 
-    View icon =
-            new View(this) {
+    View icon = new View(this) {
 
-                private final Paint paint =
-                        new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final android.graphics.Paint paint =
+                new android.graphics.Paint(
+                        android.graphics.Paint.ANTI_ALIAS_FLAG
+                );
 
-                private final Paint ring =
-                        new Paint(Paint.ANTI_ALIAS_FLAG);
+        @Override
+        protected void onDraw(
+                android.graphics.Canvas canvas
+        ) {
 
-                @Override
-                protected void onDraw(Canvas canvas) {
+            super.onDraw(canvas);
 
-                    super.onDraw(canvas);
+            float cx = getWidth() / 2f;
+            float cy = getHeight() / 2f;
 
-                    float cx = getWidth() / 2f;
-                    float cy = getHeight() / 2f;
+            float radius = dp(12);
 
-                    // OUTER SOFT RING
-                    ring.setStyle(Paint.Style.STROKE);
-                    ring.setStrokeWidth(dp(1.2f));
-                    ring.setColor(
-                            Color.argb(150, 255, 255, 255)
-                    );
+            paint.setColor(color);
+            paint.setStyle(
+                    android.graphics.Paint.Style.STROKE
+            );
+            paint.setStrokeWidth(dp(2));
+            paint.setStrokeCap(
+                    android.graphics.Paint.Cap.ROUND
+            );
+            paint.setStrokeJoin(
+                    android.graphics.Paint.Join.ROUND
+            );
 
-                    canvas.drawCircle(
-                            cx,
-                            cy,
-                            dp(23),
-                            ring
-                    );
+            android.graphics.Path path =
+                    new android.graphics.Path();
 
-                    // ICON PAINT
-                    paint.setColor(color);
-                    paint.setStrokeCap(Paint.Cap.ROUND);
-                    paint.setStrokeJoin(Paint.Join.ROUND);
-                    paint.setStrokeWidth(dp(2.8f));
+            if (type == 0) {
 
-                    if (type == 0) {
+                // RADAR
 
-                        // RADAR
+                canvas.drawCircle(
+                        cx,
+                        cy,
+                        radius,
+                        paint
+                );
 
-                        paint.setStyle(Paint.Style.STROKE);
+                canvas.drawCircle(
+                        cx,
+                        cy,
+                        dp(6),
+                        paint
+                );
 
-                        canvas.drawCircle(
-                                cx,
-                                cy,
-                                dp(13),
-                                paint
-                        );
+                canvas.drawLine(
+                        cx,
+                        cy,
+                        cx + dp(9),
+                        cy - dp(9),
+                        paint
+                );
 
-                        canvas.drawCircle(
-                                cx,
-                                cy,
-                                dp(7),
-                                paint
-                        );
+            } else if (type == 1) {
 
-                        paint.setStyle(Paint.Style.FILL);
+                // BELL
 
-                        canvas.drawCircle(
-                                cx,
-                                cy,
-                                dp(3),
-                                paint
-                        );
-
-                        canvas.drawCircle(
-                                cx + dp(9),
-                                cy - dp(9),
-                                dp(3),
-                                paint
-                        );
-
-                    } else if (type == 1) {
-
-                        // NOTIFICATION BELL
-
-                        paint.setStyle(Paint.Style.FILL);
-
-                        Path bell = new Path();
-
-                        bell.moveTo(cx, cy - dp(14));
-
-                        bell.cubicTo(
-                                cx + dp(8),
-                                cy - dp(14),
-                                cx + dp(10),
-                                cy - dp(7),
-                                cx + dp(10),
-                                cy
-                        );
-
-                        bell.lineTo(
-                                cx + dp(13),
-                                cy + dp(8)
-                        );
-
-                        bell.lineTo(
-                                cx - dp(13),
-                                cy + dp(8)
-                        );
-
-                        bell.lineTo(
-                                cx - dp(10),
-                                cy
-                        );
-
-                        bell.cubicTo(
-                                cx - dp(10),
-                                cy - dp(7),
-                                cx - dp(8),
-                                cy - dp(14),
-                                cx,
-                                cy - dp(14)
-                        );
-
-                        bell.close();
-
-                        canvas.drawPath(bell, paint);
-
-                        canvas.drawCircle(
-                                cx,
-                                cy + dp(12),
-                                dp(3),
-                                paint
-                        );
-
-                    } else if (type == 2) {
-
-                        // LIGHTNING
-
-                        paint.setStyle(Paint.Style.FILL);
-
-                        Path bolt = new Path();
-
-                        bolt.moveTo(
-                                cx + dp(4),
-                                cy - dp(15)
-                        );
-
-                        bolt.lineTo(
+                android.graphics.RectF bell =
+                        new android.graphics.RectF(
                                 cx - dp(9),
-                                cy + dp(2)
-                        );
-
-                        bolt.lineTo(
-                                cx,
-                                cy + dp(2)
-                        );
-
-                        bolt.lineTo(
-                                cx - dp(4),
-                                cy + dp(15)
-                        );
-
-                        bolt.lineTo(
+                                cy - dp(11),
                                 cx + dp(9),
-                                cy - dp(3)
+                                cy + dp(8)
                         );
 
-                        bolt.lineTo(
-                                cx,
-                                cy - dp(3)
-                        );
+                canvas.drawArc(
+                        bell,
+                        180,
+                        180,
+                        false,
+                        paint
+                );
 
-                        bolt.close();
+                canvas.drawLine(
+                        cx - dp(9),
+                        cy + dp(8),
+                        cx + dp(9),
+                        cy + dp(8),
+                        paint
+                );
 
-                        canvas.drawPath(bolt, paint);
+                canvas.drawLine(
+                        cx - dp(12),
+                        cy + dp(10),
+                        cx + dp(12),
+                        cy + dp(10),
+                        paint
+                );
 
-                    } else {
+                canvas.drawCircle(
+                        cx,
+                        cy + dp(13),
+                        dp(2),
+                        paint
+                );
 
-                        // SECURITY SHIELD
+            } else if (type == 2) {
 
-                        paint.setStyle(Paint.Style.FILL);
+                // LIGHTNING
 
-                        Path shield = new Path();
+                path.moveTo(
+                        cx + dp(3),
+                        cy - dp(13)
+                );
 
-                        shield.moveTo(
-                                cx,
-                                cy - dp(15)
-                        );
+                path.lineTo(
+                        cx - dp(7),
+                        cy + dp(1)
+                );
 
-                        shield.lineTo(
-                                cx + dp(12),
-                                cy - dp(10)
-                        );
+                path.lineTo(
+                        cx,
+                        cy + dp(1)
+                );
 
-                        shield.lineTo(
-                                cx + dp(12),
-                                cy + dp(3)
-                        );
+                path.lineTo(
+                        cx - dp(3),
+                        cy + dp(13)
+                );
 
-                        shield.quadTo(
-                                cx + dp(12),
-                                cy + dp(12),
-                                cx,
-                                cy + dp(16)
-                        );
+                path.lineTo(
+                        cx + dp(8),
+                        cy - dp(2)
+                );
 
-                        shield.quadTo(
-                                cx - dp(12),
-                                cy + dp(12),
-                                cx - dp(12),
-                                cy + dp(3)
-                        );
+                path.lineTo(
+                        cx + dp(1),
+                        cy - dp(2)
+                );
 
-                        shield.lineTo(
-                                cx - dp(12),
-                                cy - dp(10)
-                        );
+                path.close();
 
-                        shield.close();
+                paint.setStyle(
+                        android.graphics.Paint.Style.FILL
+                );
 
-                        canvas.drawPath(shield, paint);
+                canvas.drawPath(path, paint);
 
-                        // CHECK MARK
+            } else {
 
-                        paint.setColor(Color.WHITE);
-                        paint.setStyle(Paint.Style.STROKE);
-                        paint.setStrokeWidth(dp(2.8f));
+                // SHIELD + CHECK
 
-                        canvas.drawLine(
-                                cx - dp(5),
-                                cy,
-                                cx - dp(1),
-                                cy + dp(5),
-                                paint
-                        );
+                path.moveTo(
+                        cx,
+                        cy - dp(13)
+                );
 
-                        canvas.drawLine(
-                                cx - dp(1),
-                                cy + dp(5),
-                                cx + dp(6),
-                                cy - dp(5),
-                                paint
-                        );
-                    }
-                }
-            };
+                path.lineTo(
+                        cx + dp(11),
+                        cy - dp(8)
+                );
+
+                path.lineTo(
+                        cx + dp(9),
+                        cy + dp(5)
+                );
+
+                path.lineTo(
+                        cx,
+                        cy + dp(13)
+                );
+
+                path.lineTo(
+                        cx - dp(9),
+                        cy + dp(5)
+                );
+
+                path.lineTo(
+                        cx - dp(11),
+                        cy - dp(8)
+                );
+
+                path.close();
+
+                canvas.drawPath(
+                        path,
+                        paint
+                );
+
+                path.reset();
+
+                path.moveTo(
+                        cx - dp(5),
+                        cy
+                );
+
+                path.lineTo(
+                        cx - dp(1),
+                        cy + dp(4)
+                );
+
+                path.lineTo(
+                        cx + dp(6),
+                        cy - dp(4)
+                );
+
+                canvas.drawPath(
+                        path,
+                        paint
+                );
+            }
+        }
+    };
 
     icon.setLayoutParams(
             new LinearLayout.LayoutParams(
-                    dp(54),
-                    dp(54)
+                    dp(42),
+                    dp(42)
             )
     );
 
-    // PREMIUM CIRCULAR BACKGROUND
+    GradientDrawable iconBackground =
+            new GradientDrawable();
 
-    GradientDrawable badge =
-            new GradientDrawable(
-                    GradientDrawable.Orientation.TL_BR,
-                    new int[]{
-                            Color.parseColor("#F8FBFF"),
-                            Color.parseColor("#DCEBFD"),
-                            Color.parseColor("#D5F2F5")
-                    }
-            );
-
-    badge.setShape(
-            GradientDrawable.OVAL
+    iconBackground.setColor(
+            Color.parseColor("#EAF2FF")
     );
 
-    badge.setStroke(
-            dp(1),
-            Color.argb(220, 255, 255, 255)
+    iconBackground.setCornerRadius(
+            dp(14)
     );
 
-    icon.setBackground(badge);
-
-    if (Build.VERSION.SDK_INT >=
-            Build.VERSION_CODES.LOLLIPOP) {
-
-        icon.setElevation(dp(4));
-    }
+    icon.setBackground(iconBackground);
 
     return icon;
-}
-
-// =========================================================
-// PREMIUM ROW - REFINED LAYOUT
-// =========================================================
+}   
+// =====================================================
+// PREMIUM ROW
+// =====================================================
 
 private LinearLayout premiumRow(
         int iconType,
@@ -15224,8 +15062,7 @@ private LinearLayout premiumRow(
         String value
 ) {
 
-    LinearLayout row =
-            new LinearLayout(this);
+    LinearLayout row = new LinearLayout(this);
 
     row.setOrientation(
             LinearLayout.HORIZONTAL
@@ -15237,163 +15074,84 @@ private LinearLayout premiumRow(
 
     row.setPadding(
             dp(2),
-            dp(5),
+            dp(9),
             dp(2),
-            dp(5)
-    );
-
-    row.setClipChildren(false);
-    row.setClipToPadding(false);
-
-    // =====================================================
-    // ICON
-    // =====================================================
-
-    View iconView =
-            vectorIcon(
-                    iconType,
-                    Color.parseColor("#16408B")
-            );
-
-    row.addView(iconView);
-
-    // =====================================================
-    // TEXT CONTAINER
-    // =====================================================
-
-    LinearLayout texts =
-            new LinearLayout(this);
-
-    texts.setOrientation(
-            LinearLayout.VERTICAL
-    );
-
-    texts.setGravity(
-            Gravity.CENTER_VERTICAL
-    );
-
-    texts.setPadding(
-            dp(14),
-            dp(2),
-            dp(8),
-            dp(2)
-    );
-
-    TextView titleView =
-            text(
-                    title,
-                    15,
-                    Color.parseColor("#142D59")
-            );
-
-    titleView.setTypeface(
-            Typeface.create(
-                    "sans-serif",
-                    Typeface.BOLD
-            )
-    );
-
-    titleView.setIncludeFontPadding(false);
-
-    texts.addView(
-            titleView,
-            new LinearLayout.LayoutParams(
-                    -1,
-                    -2
-            )
-    );
-
-    TextView subtitleView =
-            text(
-                    subtitle,
-                    12,
-                    Color.parseColor("#64748B")
-            );
-
-    subtitleView.setLineSpacing(
-            dp(2),
-            1.08f
-    );
-
-    subtitleView.setIncludeFontPadding(true);
-
-    texts.addView(
-            subtitleView,
-            margin(0, 5, 0, 0)
+            dp(9)
     );
 
     row.addView(
-            texts,
-            new LinearLayout.LayoutParams(
-                    0,
-                    -2,
-                    1f
+            vectorIcon(
+                    iconType,
+                    Color.parseColor("#547EDB")
             )
     );
 
-    // =====================================================
-    // VALUE BADGE
-    // =====================================================
+    LinearLayout textContainer =
+            new LinearLayout(this);
 
-    if (value != null && !value.trim().isEmpty()) {
+    textContainer.setOrientation(
+            LinearLayout.VERTICAL
+    );
 
-        TextView valueView =
-                text(
-                        value,
-                        11,
-                        Color.parseColor("#047857")
-                );
+    LinearLayout.LayoutParams textParams =
+            new LinearLayout.LayoutParams(
+                    0,
+                    -2,
+                    1
+            );
 
-        valueView.setTypeface(
-                Typeface.create(
-                        "sans-serif",
-                        Typeface.BOLD
-                )
-        );
+    textParams.setMargins(
+            dp(12),
+            0,
+            dp(8),
+            0
+    );
 
-        valueView.setGravity(
-                Gravity.CENTER
-        );
+    TextView titleView = text(
+            title,
+            14,
+            Color.parseColor("#253858")
+    );
 
-        valueView.setSingleLine(true);
+    titleView.setTypeface(
+            Typeface.DEFAULT_BOLD
+    );
 
-        valueView.setPadding(
-                dp(11),
-                dp(7),
-                dp(11),
-                dp(7)
-        );
+    TextView subtitleView = text(
+            subtitle,
+            11,
+            Color.parseColor("#8291A8")
+    );
 
-        GradientDrawable valueBg =
-                new GradientDrawable();
+    textContainer.addView(titleView);
 
-        valueBg.setColor(
-                Color.parseColor("#D9F7EA")
-        );
+    textContainer.addView(
+            subtitleView,
+            margin(0, 4, 0, 0)
+    );
 
-        valueBg.setCornerRadius(
-                dp(30)
-        );
+    row.addView(
+            textContainer,
+            textParams
+    );
 
-        valueBg.setStroke(
-                dp(1),
-                Color.parseColor("#B8EBD4")
-        );
+    TextView valueView = text(
+            value,
+            17,
+            Color.parseColor("#6686C8")
+    );
 
-        valueView.setBackground(valueBg);
+    valueView.setTypeface(
+            Typeface.DEFAULT_BOLD
+    );
 
-        row.addView(
-                valueView,
-                new LinearLayout.LayoutParams(
-                        -2,
-                        -2
-                )
-        );
-    }
+    row.addView(
+            valueView
+    );
 
     return row;
 }
-
+    
 // =================================================
 // END MAINACTIVITY CLASS
 // =================================================
