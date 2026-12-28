@@ -15565,7 +15565,8 @@ protected void onDestroy() {
 
         return card;
     }
-    // =========================================================
+    
+        // =========================================================
     // EMAIL SIGN IN / CREATE ACCOUNT
     // =========================================================
 
@@ -15631,9 +15632,17 @@ protected void onDestroy() {
                 );
 
         card.addView(
-                password,
-                margin(0, 0, 0, 12)
+                passwordRow(password),
+                margin(0, 0, 0, create ? 10 : 12)
         );
+
+        if (create) {
+
+            card.addView(
+                    passwordRules(password),
+                    margin(0, 0, 0, 12)
+            );
+        }
 
         android.widget.EditText confirm = null;
 
@@ -15647,7 +15656,7 @@ protected void onDestroy() {
             );
 
             card.addView(
-                    confirm,
+                    passwordRow(confirm),
                     margin(0, 0, 0, 12)
             );
         }
@@ -15718,7 +15727,25 @@ protected void onDestroy() {
                 return;
             }
 
-            if (password.getText().length() < 8) {
+            String passValue =
+                    password.getText().toString();
+
+            if (create
+                    && !(passValue.length() >= 8
+                            && passValue.matches(".*[A-Z].*")
+                            && passValue.matches(".*[a-z].*")
+                            && passValue.matches(".*[0-9].*")
+                            && passValue.matches(".*[^A-Za-z0-9].*"))) {
+
+                password.setError(
+                        "Password does not meet all rules"
+                );
+
+                return;
+            }
+
+            if (!create
+                    && password.getText().length() < 8) {
 
                 password.setError(
                         "Minimum 8 characters"
@@ -15728,12 +15755,10 @@ protected void onDestroy() {
             }
 
             if (create
-                    && !password.getText()
-                            .toString()
-                            .equals(
-                                    confirmField.getText()
-                                            .toString()
-                            )) {
+                    && !passValue.equals(
+                            confirmField.getText()
+                                    .toString()
+                    )) {
 
                 confirmField.setError(
                         "Passwords do not match"
@@ -15843,7 +15868,264 @@ protected void onDestroy() {
 
         return field;
     }
-    
+
+    private LinearLayout passwordRow(
+            android.widget.EditText field
+    ) {
+
+        LinearLayout row =
+                new LinearLayout(this);
+
+        row.setOrientation(
+                LinearLayout.HORIZONTAL
+        );
+
+        row.setGravity(
+                Gravity.CENTER_VERTICAL
+        );
+
+        GradientDrawable bg =
+                new GradientDrawable();
+
+        bg.setColor(Color.WHITE);
+        bg.setCornerRadius(dp(16));
+        bg.setStroke(
+                dp(1),
+                Color.parseColor("#D7E3F5")
+        );
+
+        row.setBackground(bg);
+
+        field.setBackground(null);
+
+        row.addView(
+                field,
+                new LinearLayout.LayoutParams(
+                        0, -2, 1
+                )
+        );
+
+        TextView eye =
+                text(
+                        "👁",
+                        17,
+                        Color.parseColor("#64748B")
+                );
+
+        eye.setGravity(Gravity.CENTER);
+
+        eye.setPadding(
+                dp(12), dp(10),
+                dp(14), dp(10)
+        );
+
+        final boolean[] visible = {false};
+
+        eye.setOnClickListener(v -> {
+
+            visible[0] = !visible[0];
+
+            field.setInputType(
+                    android.text.InputType.TYPE_CLASS_TEXT
+                            | (visible[0]
+                                    ? android.text.InputType
+                                            .TYPE_TEXT_VARIATION_VISIBLE_PASSWORD
+                                    : android.text.InputType
+                                            .TYPE_TEXT_VARIATION_PASSWORD)
+            );
+
+            eye.setText(
+                    visible[0] ? "🙈" : "👁"
+            );
+
+            field.setSelection(
+                    field.getText().length()
+            );
+        });
+
+        row.addView(eye);
+
+        return row;
+    }
+
+    private LinearLayout passwordRules(
+            android.widget.EditText password
+    ) {
+
+        LinearLayout box =
+                new LinearLayout(this);
+
+        box.setOrientation(
+                LinearLayout.VERTICAL
+        );
+
+        box.setPadding(
+                dp(14), dp(12),
+                dp(14), dp(12)
+        );
+
+        GradientDrawable bg =
+                new GradientDrawable();
+
+        bg.setColor(
+                Color.parseColor("#F8FAFF")
+        );
+
+        bg.setCornerRadius(dp(16));
+
+        box.setBackground(bg);
+
+        TextView strength =
+                text(
+                        "Password strength",
+                        12,
+                        Color.parseColor("#64748B")
+                );
+
+        strength.setTypeface(
+                Typeface.DEFAULT_BOLD
+        );
+
+        box.addView(
+                strength,
+                margin(0, 0, 0, 8)
+        );
+
+        String[] labels = {
+                "At least 8 characters",
+                "Uppercase and lowercase letters",
+                "At least one number",
+                "At least one symbol  (! @ # $ %)"
+        };
+
+        TextView[] rules =
+                new TextView[labels.length];
+
+        for (int i = 0; i < labels.length; i++) {
+
+            rules[i] =
+                    text(
+                            "○  " + labels[i],
+                            12,
+                            Color.parseColor("#94A3B8")
+                    );
+
+            box.addView(
+                    rules[i],
+                    margin(0, 0, 0,
+                            i == labels.length - 1
+                                    ? 0 : 5)
+            );
+        }
+
+        Runnable update = () -> {
+
+            String value =
+                    password.getText().toString();
+
+            boolean[] ok = {
+                    value.length() >= 8,
+                    value.matches(".*[A-Z].*")
+                            && value.matches(".*[a-z].*"),
+                    value.matches(".*[0-9].*"),
+                    value.matches(".*[^A-Za-z0-9].*")
+            };
+
+            int score = 0;
+
+            for (int i = 0; i < ok.length; i++) {
+
+                if (ok[i]) {
+                    score++;
+                }
+
+                rules[i].setText(
+                        (ok[i] ? "✓  " : "○  ")
+                                + labels[i]
+                );
+
+                rules[i].setTextColor(
+                        ok[i]
+                                ? Color.parseColor("#059669")
+                                : Color.parseColor("#94A3B8")
+                );
+            }
+
+            if (value.isEmpty()) {
+
+                strength.setText(
+                        "Password strength"
+                );
+
+                strength.setTextColor(
+                        Color.parseColor("#64748B")
+                );
+
+            } else if (score <= 1) {
+
+                strength.setText(
+                        "Weak password"
+                );
+
+                strength.setTextColor(
+                        Color.parseColor("#DC2626")
+                );
+
+            } else if (score <= 3) {
+
+                strength.setText(
+                        "Good password"
+                );
+
+                strength.setTextColor(
+                        Color.parseColor("#D97706")
+                );
+
+            } else {
+
+                strength.setText(
+                        "✓  Strong password"
+                );
+
+                strength.setTextColor(
+                        Color.parseColor("#059669")
+                );
+            }
+        };
+
+        password.addTextChangedListener(
+                new android.text.TextWatcher() {
+
+                    @Override
+                    public void beforeTextChanged(
+                            CharSequence s,
+                            int start,
+                            int count,
+                            int after
+                    ) {
+                    }
+
+                    @Override
+                    public void onTextChanged(
+                            CharSequence s,
+                            int start,
+                            int before,
+                            int count
+                    ) {
+
+                        update.run();
+                    }
+
+                    @Override
+                    public void afterTextChanged(
+                            android.text.Editable s
+                    ) {
+                    }
+                }
+        );
+
+        return box;
+    }
 // =====================================================
 // PREMIUM PAGE
 // =====================================================
