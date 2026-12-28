@@ -14926,6 +14926,278 @@ protected void onDestroy() {
 
     super.onDestroy();
 } 
+    // =========================================================
+    // ACCOUNT CARD - PROFILE
+    // =========================================================
+
+    private LinearLayout accountCard() {
+
+        LinearLayout card =
+                glassCard();
+
+        LinearLayout header =
+                new LinearLayout(this);
+
+        header.setOrientation(
+                LinearLayout.HORIZONTAL
+        );
+
+        header.setGravity(
+                Gravity.CENTER_VERTICAL
+        );
+
+        String email =
+                getSharedPreferences(
+                        "account",
+                        MODE_PRIVATE
+                ).getString("email", null);
+
+        boolean signedIn =
+                email != null;
+
+        TextView avatar =
+                text(
+                        signedIn
+                                ? email.substring(0, 1)
+                                        .toUpperCase()
+                                : "G",
+                        22,
+                        Color.WHITE
+                );
+
+        avatar.setTypeface(
+                Typeface.DEFAULT_BOLD
+        );
+
+        avatar.setGravity(Gravity.CENTER);
+
+        GradientDrawable avatarBg =
+                new GradientDrawable();
+
+        avatarBg.setShape(
+                GradientDrawable.OVAL
+        );
+
+        avatarBg.setColor(
+                Color.parseColor("#547EDB")
+        );
+
+        avatar.setBackground(avatarBg);
+
+        header.addView(
+                avatar,
+                new LinearLayout.LayoutParams(
+                        dp(56),
+                        dp(56)
+                )
+        );
+
+        LinearLayout texts =
+                new LinearLayout(this);
+
+        texts.setOrientation(
+                LinearLayout.VERTICAL
+        );
+
+        LinearLayout.LayoutParams textsParams =
+                new LinearLayout.LayoutParams(
+                        0,
+                        -2,
+                        1
+                );
+
+        textsParams.setMargins(
+                dp(14),
+                0,
+                dp(8),
+                0
+        );
+
+        TextView name =
+                text(
+                        signedIn
+                                ? email
+                                : "Guest user",
+                        17,
+                        Color.parseColor("#253858")
+                );
+
+        name.setTypeface(
+                Typeface.DEFAULT_BOLD
+        );
+
+        texts.addView(name);
+
+        texts.addView(
+                text(
+                        signedIn
+                                ? "Account connected"
+                                : "Sign in to sync your bookings",
+                        12,
+                        Color.parseColor("#8291A8")
+                ),
+                margin(0, 4, 0, 0)
+        );
+
+        header.addView(
+                texts,
+                textsParams
+        );
+
+        TextView plan =
+                text(
+                        "FREE",
+                        11,
+                        Color.parseColor("#64748B")
+                );
+
+        plan.setTypeface(
+                Typeface.DEFAULT_BOLD
+        );
+
+        plan.setPadding(
+                dp(10),
+                dp(5),
+                dp(10),
+                dp(5)
+        );
+
+        GradientDrawable planBg =
+                new GradientDrawable();
+
+        planBg.setColor(
+                Color.parseColor("#E2E8F0")
+        );
+
+        planBg.setCornerRadius(dp(30));
+
+        plan.setBackground(planBg);
+
+        header.addView(plan);
+
+        card.addView(
+                header,
+                margin(0, 0, 0, 18)
+        );
+
+        if (!signedIn) {
+
+            String[] methods = {
+                    "Continue with Email",
+                    "Continue with Google",
+                    "Continue with Facebook",
+                    "Verify with WhatsApp"
+            };
+
+            for (String method : methods) {
+
+                TextView button =
+                        text(
+                                method,
+                                14,
+                                Color.parseColor("#253858")
+                        );
+
+                button.setTypeface(
+                        Typeface.DEFAULT_BOLD
+                );
+
+                button.setGravity(Gravity.CENTER);
+
+                button.setPadding(
+                        dp(14),
+                        dp(13),
+                        dp(14),
+                        dp(13)
+                );
+
+                GradientDrawable buttonBg =
+                        new GradientDrawable();
+
+                buttonBg.setColor(Color.WHITE);
+
+                buttonBg.setCornerRadius(dp(16));
+
+                buttonBg.setStroke(
+                        dp(1),
+                        Color.parseColor("#D7E3F5")
+                );
+
+                button.setBackground(buttonBg);
+
+                button.setOnClickListener(v -> {
+
+                    if (method.contains("Email")) {
+
+                        showEmailSignIn();
+
+                    } else {
+
+                        android.widget.Toast.makeText(
+                                this,
+                                method,
+                                android.widget.Toast.LENGTH_SHORT
+                        ).show();
+                    }
+                });
+
+                card.addView(
+                        button,
+                        margin(0, 0, 0, 10)
+                );
+            }
+
+        } else {
+
+            TextView signOut =
+                    text(
+                            "Sign out",
+                            14,
+                            Color.parseColor("#DC2626")
+                    );
+
+            signOut.setTypeface(
+                    Typeface.DEFAULT_BOLD
+            );
+
+            signOut.setGravity(Gravity.CENTER);
+
+            signOut.setPadding(
+                    dp(14),
+                    dp(13),
+                    dp(14),
+                    dp(13)
+            );
+
+            GradientDrawable signOutBg =
+                    new GradientDrawable();
+
+            signOutBg.setColor(
+                    Color.parseColor("#FEF2F2")
+            );
+
+            signOutBg.setCornerRadius(dp(16));
+
+            signOut.setBackground(signOutBg);
+
+            signOut.setOnClickListener(v -> {
+
+                getSharedPreferences(
+                        "account",
+                        MODE_PRIVATE
+                ).edit()
+                        .remove("email")
+                        .apply();
+
+                showSettings();
+            });
+
+            card.addView(signOut);
+        }
+
+        return card;
+    }
+    
       // =========================================================
     // PROFILE SECTION
     // =========================================================
