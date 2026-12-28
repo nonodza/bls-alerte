@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "879662941988",
+    "project_id": "rv-rendez-vous",
+    "storage_bucket": "rv-rendez-vous.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:879662941988:android:87eb6d8a045d176e6855b1",
+        "android_client_info": {
+          "package_name": "com.bls.rendezvous"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAKixIfTbsuPXRZmhh6pnAHl-leYKmLtMs"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
