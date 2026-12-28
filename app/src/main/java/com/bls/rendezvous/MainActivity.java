@@ -14981,14 +14981,32 @@ protected void onDestroy() {
 
     super.onDestroy();
 } 
-    // =========================================================
-    // ACCOUNT CARD - PROFILE
+    
+         // =========================================================
+    // ACCOUNT CARD - PREMIUM COMPACT
     // =========================================================
 
     private LinearLayout accountCard() {
 
         LinearLayout card =
                 glassCard();
+
+        String email =
+                getSharedPreferences(
+                        "account",
+                        MODE_PRIVATE
+                ).getString("email", null);
+
+        String savedName =
+                getSharedPreferences(
+                        "account",
+                        MODE_PRIVATE
+                ).getString("name", null);
+
+        boolean signedIn =
+                email != null;
+
+        // ---------- HEADER ----------
 
         LinearLayout header =
                 new LinearLayout(this);
@@ -15001,22 +15019,16 @@ protected void onDestroy() {
                 Gravity.CENTER_VERTICAL
         );
 
-        String email =
-                getSharedPreferences(
-                        "account",
-                        MODE_PRIVATE
-                ).getString("email", null);
-
-        boolean signedIn =
-                email != null;
-
         TextView avatar =
                 text(
                         signedIn
-                                ? email.substring(0, 1)
+                                ? (savedName != null
+                                        ? savedName
+                                        : email)
+                                        .substring(0, 1)
                                         .toUpperCase()
                                 : "G",
-                        22,
+                        18,
                         Color.WHITE
                 );
 
@@ -15027,14 +15039,16 @@ protected void onDestroy() {
         avatar.setGravity(Gravity.CENTER);
 
         GradientDrawable avatarBg =
-                new GradientDrawable();
+                new GradientDrawable(
+                        GradientDrawable.Orientation.TL_BR,
+                        new int[]{
+                                Color.parseColor("#2F7CF6"),
+                                Color.parseColor("#7C3AED")
+                        }
+                );
 
         avatarBg.setShape(
                 GradientDrawable.OVAL
-        );
-
-        avatarBg.setColor(
-                Color.parseColor("#547EDB")
         );
 
         avatar.setBackground(avatarBg);
@@ -15042,8 +15056,8 @@ protected void onDestroy() {
         header.addView(
                 avatar,
                 new LinearLayout.LayoutParams(
-                        dp(56),
-                        dp(56)
+                        dp(48),
+                        dp(48)
                 )
         );
 
@@ -15062,23 +15076,29 @@ protected void onDestroy() {
                 );
 
         textsParams.setMargins(
-                dp(14),
-                0,
-                dp(8),
-                0
+                dp(12), 0, dp(8), 0
         );
 
         TextView name =
                 text(
                         signedIn
-                                ? email
+                                ? (savedName != null
+                                        ? savedName
+                                        : email)
                                 : "Guest user",
-                        17,
-                        Color.parseColor("#253858")
+                        16,
+                        Color.parseColor("#172D50")
                 );
 
         name.setTypeface(
                 Typeface.DEFAULT_BOLD
+        );
+
+        name.setSingleLine(true);
+
+        name.setEllipsize(
+                android.text.TextUtils
+                        .TruncateAt.END
         );
 
         texts.addView(name);
@@ -15086,12 +15106,12 @@ protected void onDestroy() {
         texts.addView(
                 text(
                         signedIn
-                                ? "Account connected"
+                                ? email
                                 : "Sign in to sync your bookings",
                         12,
                         Color.parseColor("#8291A8")
                 ),
-                margin(0, 4, 0, 0)
+                margin(0, 3, 0, 0)
         );
 
         header.addView(
@@ -15102,7 +15122,7 @@ protected void onDestroy() {
         TextView plan =
                 text(
                         "FREE",
-                        11,
+                        10,
                         Color.parseColor("#64748B")
                 );
 
@@ -15111,17 +15131,14 @@ protected void onDestroy() {
         );
 
         plan.setPadding(
-                dp(10),
-                dp(5),
-                dp(10),
-                dp(5)
+                dp(9), dp(4), dp(9), dp(4)
         );
 
         GradientDrawable planBg =
                 new GradientDrawable();
 
         planBg.setColor(
-                Color.parseColor("#E2E8F0")
+                Color.parseColor("#EEF2F7")
         );
 
         planBg.setCornerRadius(dp(30));
@@ -15132,77 +15149,10 @@ protected void onDestroy() {
 
         card.addView(
                 header,
-                margin(0, 0, 0, 18)
+                margin(0, 0, 0, 16)
         );
 
-        if (!signedIn) {
-
-            String[] methods = {
-                    "Continue with Email",
-                    "Continue with Google",
-                    "Continue with Facebook",
-                    "Verify with WhatsApp"
-            };
-
-            for (String method : methods) {
-
-                TextView button =
-                        text(
-                                method,
-                                14,
-                                Color.parseColor("#253858")
-                        );
-
-                button.setTypeface(
-                        Typeface.DEFAULT_BOLD
-                );
-
-                button.setGravity(Gravity.CENTER);
-
-                button.setPadding(
-                        dp(14),
-                        dp(13),
-                        dp(14),
-                        dp(13)
-                );
-
-                GradientDrawable buttonBg =
-                        new GradientDrawable();
-
-                buttonBg.setColor(Color.WHITE);
-
-                buttonBg.setCornerRadius(dp(16));
-
-                buttonBg.setStroke(
-                        dp(1),
-                        Color.parseColor("#D7E3F5")
-                );
-
-                button.setBackground(buttonBg);
-
-                button.setOnClickListener(v -> {
-
-                    if (method.contains("Email")) {
-
-                        showEmailSignIn();
-
-                    } else {
-
-                        android.widget.Toast.makeText(
-                                this,
-                                method,
-                                android.widget.Toast.LENGTH_SHORT
-                        ).show();
-                    }
-                });
-
-                card.addView(
-                        button,
-                        margin(0, 0, 0, 10)
-                );
-            }
-
-        } else {
+        if (signedIn) {
 
             TextView signOut =
                     text(
@@ -15218,10 +15168,8 @@ protected void onDestroy() {
             signOut.setGravity(Gravity.CENTER);
 
             signOut.setPadding(
-                    dp(14),
-                    dp(13),
-                    dp(14),
-                    dp(13)
+                    dp(14), dp(12),
+                    dp(14), dp(12)
             );
 
             GradientDrawable signOutBg =
@@ -15242,16 +15190,330 @@ protected void onDestroy() {
                         MODE_PRIVATE
                 ).edit()
                         .remove("email")
+                        .remove("name")
                         .apply();
 
                 showSettings();
             });
 
             card.addView(signOut);
+
+            return card;
         }
+
+        // ---------- EMAIL BUTTON ----------
+
+        TextView emailButton =
+                text(
+                        "✉   Continue with Email",
+                        15,
+                        Color.WHITE
+                );
+
+        emailButton.setTypeface(
+                Typeface.DEFAULT_BOLD
+        );
+
+        emailButton.setGravity(Gravity.CENTER);
+
+        emailButton.setPadding(
+                dp(14), dp(13),
+                dp(14), dp(13)
+        );
+
+        GradientDrawable emailBg =
+                new GradientDrawable(
+                        GradientDrawable.Orientation.LEFT_RIGHT,
+                        new int[]{
+                                Color.parseColor("#102A5C"),
+                                Color.parseColor("#2563EB")
+                        }
+                );
+
+        emailBg.setCornerRadius(dp(16));
+
+        emailButton.setBackground(emailBg);
+
+        emailButton.setElevation(dp(4));
+
+        emailButton.setOnClickListener(v ->
+                showAuth(false)
+        );
+
+        card.addView(emailButton);
+
+        // ---------- CREATE ACCOUNT ----------
+
+        LinearLayout createRow =
+                new LinearLayout(this);
+
+        createRow.setOrientation(
+                LinearLayout.HORIZONTAL
+        );
+
+        createRow.setGravity(Gravity.CENTER);
+
+        createRow.addView(
+                text(
+                        "New here?  ",
+                        13,
+                        Color.parseColor("#64748B")
+                )
+        );
+
+        TextView create =
+                text(
+                        "Create account",
+                        13,
+                        Color.parseColor("#2563EB")
+                );
+
+        create.setTypeface(
+                Typeface.DEFAULT_BOLD
+        );
+
+        createRow.addView(create);
+
+        createRow.setOnClickListener(v ->
+                showAuth(true)
+        );
+
+        card.addView(
+                createRow,
+                margin(0, 12, 0, 14)
+        );
+
+        // ---------- DIVIDER ----------
+
+        LinearLayout divider =
+                new LinearLayout(this);
+
+        divider.setOrientation(
+                LinearLayout.HORIZONTAL
+        );
+
+        divider.setGravity(
+                Gravity.CENTER_VERTICAL
+        );
+
+        View lineLeft = new View(this);
+
+        lineLeft.setBackgroundColor(
+                Color.parseColor("#E2E8F0")
+        );
+
+        divider.addView(
+                lineLeft,
+                new LinearLayout.LayoutParams(
+                        0, dp(1), 1
+                )
+        );
+
+        TextView orText =
+                text(
+                        "  or continue with  ",
+                        11,
+                        Color.parseColor("#94A3B8")
+                );
+
+        divider.addView(orText);
+
+        View lineRight = new View(this);
+
+        lineRight.setBackgroundColor(
+                Color.parseColor("#E2E8F0")
+        );
+
+        divider.addView(
+                lineRight,
+                new LinearLayout.LayoutParams(
+                        0, dp(1), 1
+                )
+        );
+
+        card.addView(
+                divider,
+                margin(0, 0, 0, 12)
+        );
+
+        // ---------- SOCIAL PILLS ----------
+
+        LinearLayout social =
+                new LinearLayout(this);
+
+        social.setOrientation(
+                LinearLayout.HORIZONTAL
+        );
+
+        String[][] methods = {
+                {"G", "Google"},
+                {"f", "Facebook"},
+                {"✆", "WhatsApp"}
+        };
+
+        for (int i = 0; i < methods.length; i++) {
+
+            LinearLayout pill =
+                    new LinearLayout(this);
+
+            pill.setOrientation(
+                    LinearLayout.HORIZONTAL
+            );
+
+            pill.setGravity(Gravity.CENTER);
+
+            pill.setPadding(
+                    dp(6), dp(9),
+                    dp(6), dp(9)
+            );
+
+            GradientDrawable pillBg =
+                    new GradientDrawable();
+
+            pillBg.setColor(Color.WHITE);
+
+            pillBg.setCornerRadius(dp(30));
+
+            pillBg.setStroke(
+                    dp(1),
+                    Color.parseColor("#E2E8F0")
+            );
+
+            pill.setBackground(pillBg);
+
+            pill.addView(
+                    brandBadge(i)
+            );
+
+            TextView label =
+                    text(
+                            "  " + methods[i][1],
+                            12,
+                            Color.parseColor("#253858")
+                    );
+
+            label.setTypeface(
+                    Typeface.DEFAULT_BOLD
+            );
+
+            pill.addView(label);
+
+            final String method =
+                    methods[i][1];
+
+            pill.setOnClickListener(v ->
+                    android.widget.Toast.makeText(
+                            this,
+                            method,
+                            android.widget.Toast.LENGTH_SHORT
+                    ).show()
+            );
+
+            LinearLayout.LayoutParams pillParams =
+                    new LinearLayout.LayoutParams(
+                            0, -2, 1
+                    );
+
+            if (i > 0) {
+
+                pillParams.setMargins(
+                        dp(8), 0, 0, 0
+                );
+            }
+
+            social.addView(
+                    pill,
+                    pillParams
+            );
+        }
+
+        card.addView(
+                social,
+                margin(0, 0, 0, 12)
+        );
+
+        // ---------- TRUST LINE ----------
+
+        TextView trust =
+                text(
+                        "🛡  Secure sign-in  •  No password stored on device",
+                        11,
+                        Color.parseColor("#64748B")
+                );
+
+        trust.setGravity(Gravity.CENTER);
+
+        trust.setPadding(
+                dp(10), dp(8),
+                dp(10), dp(8)
+        );
+
+        GradientDrawable trustBg =
+                new GradientDrawable();
+
+        trustBg.setColor(
+                Color.parseColor("#EEF4FF")
+        );
+
+        trustBg.setCornerRadius(dp(12));
+
+        trust.setBackground(trustBg);
+
+        card.addView(trust);
 
         return card;
     }
+
+    private TextView brandBadge(int type) {
+
+        String[] letters = {"G", "f", "✆"};
+
+        int[] colors = {
+                Color.parseColor("#4285F4"),
+                Color.WHITE,
+                Color.WHITE
+        };
+
+        TextView badge =
+                text(
+                        letters[type],
+                        type == 0 ? 15 : 13,
+                        colors[type]
+                );
+
+        badge.setTypeface(
+                Typeface.DEFAULT_BOLD
+        );
+
+        badge.setGravity(Gravity.CENTER);
+
+        if (type > 0) {
+
+            GradientDrawable bg =
+                    new GradientDrawable();
+
+            bg.setShape(
+                    GradientDrawable.OVAL
+            );
+
+            bg.setColor(
+                    type == 1
+                            ? Color.parseColor("#1877F2")
+                            : Color.parseColor("#25D366")
+            );
+
+            badge.setBackground(bg);
+        }
+
+        badge.setLayoutParams(
+                new LinearLayout.LayoutParams(
+                        dp(20),
+                        dp(20)
+                )
+        );
+
+        return badge;
+    }               
     
       // =========================================================
     // PROFILE SECTION
