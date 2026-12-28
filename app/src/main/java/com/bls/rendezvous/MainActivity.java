@@ -10703,6 +10703,157 @@ page.addView(
 
         return card;
     } 
+       // =========================================================
+    // MONITORING - PREMIUM
+    // =========================================================
+
+    private void showMonitoring() {
+
+        currentPage = "MONITORING";
+
+        LinearLayout page =
+                premiumPage(
+                        "●  LIVE TRACKING",
+                        "Monitoring",
+                        "Real-time appointment availability tracking."
+                );
+
+        LinearLayout readiness =
+                glassCard();
+
+        TextView readinessTitle =
+                text(
+                        "Booking readiness",
+                        16,
+                        NAVY
+                );
+
+        readinessTitle.setTypeface(
+                Typeface.DEFAULT_BOLD
+        );
+
+        readiness.addView(
+                readinessTitle,
+                margin(0, 0, 0, 18)
+        );
+
+        readiness.addView(
+                premiumRow(
+                        0,
+                        "Availability radar",
+                        "Scanning BLS centers for open slots",
+                        "ON"
+                )
+        );
+
+        readiness.addView(
+                premiumRow(
+                        1,
+                        "Instant alerts",
+                        "Notified the moment a slot opens",
+                        "ON"
+                ),
+                margin(0, 18, 0, 0)
+        );
+
+        readiness.addView(
+                premiumRow(
+                        2,
+                        "Fast booking",
+                        "Your details ready for checkout",
+                        "READY"
+                ),
+                margin(0, 18, 0, 0)
+        );
+
+        readiness.addView(
+                premiumRow(
+                        3,
+                        "Secure session",
+                        "Protected connection to BLS",
+                        "ON"
+                ),
+                margin(0, 18, 0, 0)
+        );
+
+        page.addView(readiness);
+    }
+
+    // =========================================================
+    // ALERTS - PREMIUM
+    // =========================================================
+
+    private void showAlerts() {
+
+        currentPage = "ALERTS";
+
+        LinearLayout page =
+                premiumPage(
+                        "●  SMART ALERTS",
+                        "Alerts",
+                        "Instant notifications when appointments open."
+                );
+
+        LinearLayout card =
+                glassCard();
+
+        TextView cardTitle =
+                text(
+                        "Alert channels",
+                        16,
+                        NAVY
+                );
+
+        cardTitle.setTypeface(
+                Typeface.DEFAULT_BOLD
+        );
+
+        card.addView(
+                cardTitle,
+                margin(0, 0, 0, 18)
+        );
+
+        card.addView(
+                premiumRow(
+                        1,
+                        "Push notifications",
+                        "Instant alert on this phone",
+                        "ON"
+                )
+        );
+
+        card.addView(
+                premiumRow(
+                        2,
+                        "Sound alerts",
+                        "Play a sound when a slot opens",
+                        "ON"
+                ),
+                margin(0, 18, 0, 0)
+        );
+
+        card.addView(
+                premiumRow(
+                        0,
+                        "Availability radar",
+                        "Watching BLS centers in real time",
+                        "ON"
+                ),
+                margin(0, 18, 0, 0)
+        );
+
+        card.addView(
+                premiumRow(
+                        3,
+                        "Quiet hours",
+                        "Pause alerts at night",
+                        "OFF"
+                ),
+                margin(0, 18, 0, 0)
+        );
+
+        page.addView(card);
+    } 
     // =========================================================
     // UPDATE BOTTOM NAV ACTIVE ITEM
     // =========================================================
