@@ -15321,7 +15321,7 @@ private View vectorIcon(
     return icon;
 }   
 
-     // =====================================================
+      // =====================================================
     // PREMIUM ROW
     // =====================================================
 
@@ -15413,13 +15413,18 @@ private View vectorIcon(
             boolean arrow =
                     value.equals("›");
 
+            boolean off =
+                    value.equals("OFF");
+
             TextView valueView =
                     text(
                             value,
                             arrow ? 20 : 11,
                             arrow
                                     ? Color.parseColor("#94A3B8")
-                                    : Color.parseColor("#059669")
+                                    : off
+                                            ? Color.parseColor("#64748B")
+                                            : Color.parseColor("#059669")
                     );
 
             valueView.setTypeface(
@@ -15439,7 +15444,9 @@ private View vectorIcon(
                         new GradientDrawable();
 
                 valueBg.setColor(
-                        Color.parseColor("#D9F7EA")
+                        off
+                                ? Color.parseColor("#E2E8F0")
+                                : Color.parseColor("#D9F7EA")
                 );
 
                 valueBg.setCornerRadius(
