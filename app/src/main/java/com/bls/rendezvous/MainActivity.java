@@ -15566,50 +15566,57 @@ protected void onDestroy() {
 
         return card;
     }
-
     // =========================================================
-    // EMAIL SIGN IN
+    // EMAIL SIGN IN / CREATE ACCOUNT
     // =========================================================
 
     private void showEmailSignIn() {
+
+        showAuth(false);
+    }
+
+    private void showAuth(boolean create) {
 
         currentPage = "SIGN_IN";
 
         LinearLayout page =
                 premiumPage(
                         "●  ACCOUNT",
-                        "Sign in",
-                        "Use your email to sync bookings and alerts."
+                        create
+                                ? "Create account"
+                                : "Welcome back",
+                        create
+                                ? "Create your account to sync bookings and alerts."
+                                : "Sign in to sync your bookings and alerts."
                 );
 
         LinearLayout card =
                 glassCard();
 
+        android.widget.EditText name = null;
+
+        if (create) {
+
+            name = authField(
+                    "Full name",
+                    android.text.InputType.TYPE_CLASS_TEXT
+                            | android.text.InputType
+                                    .TYPE_TEXT_VARIATION_PERSON_NAME
+            );
+
+            card.addView(
+                    name,
+                    margin(0, 0, 0, 12)
+            );
+        }
+
         android.widget.EditText email =
-                new android.widget.EditText(this);
-
-        email.setHint("Email address");
-        email.setSingleLine(true);
-        email.setInputType(
-                android.text.InputType.TYPE_CLASS_TEXT
-                        | android.text.InputType
-                                .TYPE_TEXT_VARIATION_EMAIL_ADDRESS
-        );
-        email.setPadding(
-                dp(16), dp(14), dp(16), dp(14)
-        );
-
-        GradientDrawable emailBg =
-                new GradientDrawable();
-
-        emailBg.setColor(Color.WHITE);
-        emailBg.setCornerRadius(dp(16));
-        emailBg.setStroke(
-                dp(1),
-                Color.parseColor("#D7E3F5")
-        );
-
-        email.setBackground(emailBg);
+                authField(
+                        "Email address",
+                        android.text.InputType.TYPE_CLASS_TEXT
+                                | android.text.InputType
+                                        .TYPE_TEXT_VARIATION_EMAIL_ADDRESS
+                );
 
         card.addView(
                 email,
@@ -15617,62 +15624,92 @@ protected void onDestroy() {
         );
 
         android.widget.EditText password =
-                new android.widget.EditText(this);
-
-        password.setHint("Password");
-        password.setSingleLine(true);
-        password.setInputType(
-                android.text.InputType.TYPE_CLASS_TEXT
-                        | android.text.InputType
-                                .TYPE_TEXT_VARIATION_PASSWORD
-        );
-        password.setPadding(
-                dp(16), dp(14), dp(16), dp(14)
-        );
-        password.setBackground(emailBg);
+                authField(
+                        "Password",
+                        android.text.InputType.TYPE_CLASS_TEXT
+                                | android.text.InputType
+                                        .TYPE_TEXT_VARIATION_PASSWORD
+                );
 
         card.addView(
                 password,
-                margin(0, 0, 0, 16)
+                margin(0, 0, 0, 12)
         );
 
-        TextView signIn =
+        android.widget.EditText confirm = null;
+
+        if (create) {
+
+            confirm = authField(
+                    "Confirm password",
+                    android.text.InputType.TYPE_CLASS_TEXT
+                            | android.text.InputType
+                                    .TYPE_TEXT_VARIATION_PASSWORD
+            );
+
+            card.addView(
+                    confirm,
+                    margin(0, 0, 0, 12)
+            );
+        }
+
+        final android.widget.EditText nameField = name;
+        final android.widget.EditText confirmField = confirm;
+
+        TextView action =
                 text(
-                        "Sign in",
+                        create
+                                ? "Create account"
+                                : "Sign in",
                         15,
                         Color.WHITE
                 );
 
-        signIn.setTypeface(
+        action.setTypeface(
                 Typeface.DEFAULT_BOLD
         );
 
-        signIn.setGravity(Gravity.CENTER);
+        action.setGravity(Gravity.CENTER);
 
-        signIn.setPadding(
+        action.setPadding(
                 dp(16), dp(14), dp(16), dp(14)
         );
 
-        GradientDrawable signInBg =
-                new GradientDrawable();
+        GradientDrawable actionBg =
+                new GradientDrawable(
+                        GradientDrawable.Orientation.LEFT_RIGHT,
+                        new int[]{
+                                Color.parseColor("#102A5C"),
+                                Color.parseColor("#2563EB")
+                        }
+                );
 
-        signInBg.setColor(
-                Color.parseColor("#547EDB")
-        );
+        actionBg.setCornerRadius(dp(16));
 
-        signInBg.setCornerRadius(dp(16));
+        action.setBackground(actionBg);
 
-        signIn.setBackground(signInBg);
+        action.setOnClickListener(v -> {
 
-        signIn.setOnClickListener(v -> {
-
-            String value =
+            String emailValue =
                     email.getText()
                             .toString()
                             .trim();
 
+            if (create
+                    && nameField.getText()
+                            .toString()
+                            .trim()
+                            .length() < 3) {
+
+                nameField.setError(
+                        "Enter your full name"
+                );
+
+                return;
+            }
+
             if (!android.util.Patterns.EMAIL_ADDRESS
-                    .matcher(value)
+                    .matcher(emailValue)
                     .matches()) {
 
                 email.setError(
@@ -15691,34 +15728,123 @@ protected void onDestroy() {
                 return;
             }
 
-            getSharedPreferences(
-                    "account",
-                    MODE_PRIVATE
-            ).edit()
-                    .putString("email", value)
-                    .apply();
+            if (create
+                    && !password.getText()
+                            .toString()
+                            .equals(
+                                    confirmField.getText()
+                                            .toString()
+                            )) {
+
+                confirmField.setError(
+                        "Passwords do not match"
+                );
+
+                return;
+            }
+
+            android.content.SharedPreferences.Editor editor =
+                    getSharedPreferences(
+                            "account",
+                            MODE_PRIVATE
+                    ).edit()
+                            .putString("email", emailValue);
+
+            if (create) {
+
+                editor.putString(
+                        "name",
+                        nameField.getText()
+                                .toString()
+                                .trim()
+                );
+            }
+
+            editor.apply();
 
             showSettings();
         });
 
-        card.addView(signIn);
+        card.addView(
+                action,
+                margin(0, 4, 0, 0)
+        );
 
-        TextView forgot =
+        if (!create) {
+
+            TextView forgot =
+                    text(
+                            "Forgot password?",
+                            13,
+                            Color.parseColor("#2563EB")
+                    );
+
+            forgot.setGravity(Gravity.CENTER);
+
+            card.addView(
+                    forgot,
+                    margin(0, 16, 0, 0)
+            );
+        }
+
+        TextView toggle =
                 text(
-                        "Forgot password?",
+                        create
+                                ? "Already have an account? Sign in"
+                                : "New here? Create account",
                         13,
-                        Color.parseColor("#547EDB")
+                        Color.parseColor("#2563EB")
                 );
 
-        forgot.setGravity(Gravity.CENTER);
+        toggle.setTypeface(
+                Typeface.DEFAULT_BOLD
+        );
+
+        toggle.setGravity(Gravity.CENTER);
+
+        toggle.setOnClickListener(v ->
+                showAuth(!create)
+        );
 
         card.addView(
-                forgot,
-                margin(0, 16, 0, 0)
+                toggle,
+                margin(0, 18, 0, 0)
         );
 
         page.addView(card);
-    }  
+    }
+
+    private android.widget.EditText authField(
+            String hint,
+            int inputType
+    ) {
+
+        android.widget.EditText field =
+                new android.widget.EditText(this);
+
+        field.setHint(hint);
+        field.setSingleLine(true);
+        field.setInputType(inputType);
+
+        field.setPadding(
+                dp(16), dp(14), dp(16), dp(14)
+        );
+
+        GradientDrawable bg =
+                new GradientDrawable();
+
+        bg.setColor(Color.WHITE);
+        bg.setCornerRadius(dp(16));
+        bg.setStroke(
+                dp(1),
+                Color.parseColor("#D7E3F5")
+        );
+
+        field.setBackground(bg);
+
+        return field;
+    }
+    
 // =====================================================
 // PREMIUM PAGE
 // =====================================================
