@@ -10442,12 +10442,11 @@ page.addView(
 
         currentPage = "PROFILE";
 
-        LinearLayout page =
-                premiumPage(
-                        "●  PREFERENCES",
-                        "Settings",
-                        "Application preferences and configuration."
-                );
+                LinearLayout page = premiumPage(
+                "● ACCOUNT",
+                "Profile",
+                "Your account, payment and preferences."
+        );
                 page.addView(
                 accountCard(),
                 margin(0, 0, 0, 18)
