@@ -10703,7 +10703,112 @@ page.addView(
 
         return card;
     } 
+    // =========================================================
+    // UPDATE BOTTOM NAV ACTIVE ITEM
+    // =========================================================
 
+    private void updateBottomNav(
+            View selected
+    ) {
+
+        if (selected == null
+                || !(selected.getParent()
+                instanceof LinearLayout)) {
+
+            return;
+        }
+
+        LinearLayout bottom =
+                (LinearLayout) selected.getParent();
+
+        for (int i = 0;
+             i < bottom.getChildCount();
+             i++) {
+
+            View child =
+                    bottom.getChildAt(i);
+
+            if (!(child instanceof LinearLayout)) {
+                continue;
+            }
+
+            LinearLayout item =
+                    (LinearLayout) child;
+
+            if (item.getChildCount() < 2) {
+                continue;
+            }
+
+            View holder =
+                    item.getChildAt(0);
+
+            View label =
+                    item.getChildAt(1);
+
+            boolean active =
+                    item == selected;
+
+            LinearLayout.LayoutParams holderLp =
+                    new LinearLayout.LayoutParams(
+                            active ? dp(56) : dp(38),
+                            active ? dp(32) : dp(38)
+                    );
+
+            holderLp.gravity =
+                    Gravity.CENTER;
+
+            holder.setLayoutParams(holderLp);
+
+            if (active) {
+
+                holder.setBackgroundResource(
+                        R.drawable.bg_home_pill
+                );
+
+            } else {
+
+                holder.setBackground(null);
+            }
+
+            if (holder instanceof FrameLayout) {
+
+                FrameLayout frame =
+                        (FrameLayout) holder;
+
+                if (frame.getChildCount() > 0
+                        && frame.getChildAt(0)
+                        instanceof ImageView) {
+
+                    ((ImageView) frame.getChildAt(0))
+                            .setColorFilter(
+                                    active
+                                            ? Color.WHITE
+                                            : Color.parseColor(
+                                                    "#8A94AD"
+                                            )
+                            );
+                }
+            }
+
+            if (label instanceof TextView) {
+
+                TextView labelView =
+                        (TextView) label;
+
+                labelView.setTextColor(
+                        active
+                                ? Color.WHITE
+                                : Color.parseColor("#8A94AD")
+                );
+
+                labelView.setTypeface(
+                        active
+                                ? Typeface.DEFAULT_BOLD
+                                : Typeface.DEFAULT
+                );
+            }
+        }
+    }
 // =========================================================
 // PREMIUM BOTTOM NAV ITEM
 // =========================================================
@@ -10864,7 +10969,7 @@ private LinearLayout navItem(
             text
     );
 
-    // =================================================
+     // =================================================
     // CLICK
     // =================================================
 
@@ -10874,6 +10979,8 @@ private LinearLayout navItem(
                 @Override
                 public void onClick(View v) {
 
+                    updateBottomNav(v);
+
                     if (label.equals("Home")) {
 
                         showHome();
@@ -10882,27 +10989,13 @@ private LinearLayout navItem(
                             label.equals("Monitoring")
                     ) {
 
-                        page(
-                                "Monitoring",
-                                "Monitor your appointment availability",
-                                new String[]{
-                                        "Monitoring is currently paused"
-                                }
-                        );
+                        showMonitoring();
 
                     } else if (
-        label.equals("Notifications")
-) {
+                            label.equals("Notifications")
+                    ) {
 
-    page(
-            "Notifications",
-            "Manage your appointment alerts",
-            new String[]{
-                    "Smart Alerts",
-                    "Appointment notifications",
-                    "Your alerts will appear here"
-            }
-    );
+                        showAlerts();
 
                     } else if (
                             label.equals("Profile")
