@@ -10448,7 +10448,62 @@ page.addView(
                         "Settings",
                         "Application preferences and configuration."
                 );
+                page.addView(
+                accountCard(),
+                margin(0, 0, 0, 18)
+        );
 
+        page.addView(
+                profileSection(
+                        "Personal information",
+                        new String[][]{
+                                {"3", "Full name", "As in your passport", "›"},
+                                {"0", "Passport number", "Used for fast booking", "›"},
+                                {"1", "Phone number", "For appointment alerts", "›"},
+                                {"2", "Wilaya", "Your residence wilaya", "›"}
+                        }
+                ),
+                margin(0, 0, 0, 18)
+        );
+
+        page.addView(
+                profileSection(
+                        "Payment and subscription",
+                        new String[][]{
+                                {"2", "Current plan", "Free plan", "FREE"},
+                                {"3", "Payment method", "Card or local payment", "›"},
+                                {"0", "Billing history", "Receipts and invoices", "›"},
+                                {"1", "Restore purchase", "Recover your subscription", "›"}
+                        }
+                ),
+                margin(0, 0, 0, 18)
+        );
+
+        page.addView(
+                profileSection(
+                        "Security",
+                        new String[][]{
+                                {"3", "Change password", "Update your password", "›"},
+                                {"2", "Two-step verification", "Extra account protection", "OFF"},
+                                {"0", "Connected devices", "Sessions on your devices", "›"}
+                        }
+                ),
+                margin(0, 0, 0, 18)
+        );
+
+        page.addView(
+                profileSection(
+                        "Support and legal",
+                        new String[][]{
+                                {"1", "Help center", "Guides and answers", "›"},
+                                {"3", "Privacy policy", "How your data is used", "›"},
+                                {"0", "Terms of use", "Service conditions", "›"},
+                                {"2", "Delete account", "Permanently remove your data", "›"}
+                        }
+                ),
+                margin(0, 0, 0, 18)
+        );
+        
         LinearLayout prefs =
                 glassCard();
 
