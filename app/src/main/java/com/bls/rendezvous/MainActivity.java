@@ -14926,6 +14926,210 @@ protected void onDestroy() {
 
     super.onDestroy();
 } 
+      // =========================================================
+    // PROFILE SECTION
+    // =========================================================
+
+    private LinearLayout profileSection(
+            String title,
+            String[][] rows
+    ) {
+
+        LinearLayout card =
+                glassCard();
+
+        TextView titleView =
+                text(
+                        title,
+                        16,
+                        Color.parseColor("#253858")
+                );
+
+        titleView.setTypeface(
+                Typeface.DEFAULT_BOLD
+        );
+
+        card.addView(
+                titleView,
+                margin(0, 0, 0, 10)
+        );
+
+        for (String[] row : rows) {
+
+            LinearLayout item =
+                    premiumRow(
+                            Integer.parseInt(row[0]),
+                            row[1],
+                            row[2],
+                            row[3]
+                    );
+
+            item.setOnClickListener(v ->
+                    android.widget.Toast.makeText(
+                            this,
+                            row[1],
+                            android.widget.Toast.LENGTH_SHORT
+                    ).show()
+            );
+
+            card.addView(item);
+        }
+
+        return card;
+    }
+
+    // =========================================================
+    // EMAIL SIGN IN
+    // =========================================================
+
+    private void showEmailSignIn() {
+
+        currentPage = "SIGN_IN";
+
+        LinearLayout page =
+                premiumPage(
+                        "●  ACCOUNT",
+                        "Sign in",
+                        "Use your email to sync bookings and alerts."
+                );
+
+        LinearLayout card =
+                glassCard();
+
+        android.widget.EditText email =
+                new android.widget.EditText(this);
+
+        email.setHint("Email address");
+        email.setSingleLine(true);
+        email.setInputType(
+                android.text.InputType.TYPE_CLASS_TEXT
+                        | android.text.InputType
+                                .TYPE_TEXT_VARIATION_EMAIL_ADDRESS
+        );
+        email.setPadding(
+                dp(16), dp(14), dp(16), dp(14)
+        );
+
+        GradientDrawable emailBg =
+                new GradientDrawable();
+
+        emailBg.setColor(Color.WHITE);
+        emailBg.setCornerRadius(dp(16));
+        emailBg.setStroke(
+                dp(1),
+                Color.parseColor("#D7E3F5")
+        );
+
+        email.setBackground(emailBg);
+
+        card.addView(
+                email,
+                margin(0, 0, 0, 12)
+        );
+
+        android.widget.EditText password =
+                new android.widget.EditText(this);
+
+        password.setHint("Password");
+        password.setSingleLine(true);
+        password.setInputType(
+                android.text.InputType.TYPE_CLASS_TEXT
+                        | android.text.InputType
+                                .TYPE_TEXT_VARIATION_PASSWORD
+        );
+        password.setPadding(
+                dp(16), dp(14), dp(16), dp(14)
+        );
+        password.setBackground(emailBg);
+
+        card.addView(
+                password,
+                margin(0, 0, 0, 16)
+        );
+
+        TextView signIn =
+                text(
+                        "Sign in",
+                        15,
+                        Color.WHITE
+                );
+
+        signIn.setTypeface(
+                Typeface.DEFAULT_BOLD
+        );
+
+        signIn.setGravity(Gravity.CENTER);
+
+        signIn.setPadding(
+                dp(16), dp(14), dp(16), dp(14)
+        );
+
+        GradientDrawable signInBg =
+                new GradientDrawable();
+
+        signInBg.setColor(
+                Color.parseColor("#547EDB")
+        );
+
+        signInBg.setCornerRadius(dp(16));
+
+        signIn.setBackground(signInBg);
+
+        signIn.setOnClickListener(v -> {
+
+            String value =
+                    email.getText()
+                            .toString()
+                            .trim();
+
+            if (!android.util.Patterns.EMAIL_ADDRESS
+                    .matcher(value)
+                    .matches()) {
+
+                email.setError(
+                        "Enter a valid email"
+                );
+
+                return;
+            }
+
+            if (password.getText().length() < 8) {
+
+                password.setError(
+                        "Minimum 8 characters"
+                );
+
+                return;
+            }
+
+            getSharedPreferences(
+                    "account",
+                    MODE_PRIVATE
+            ).edit()
+                    .putString("email", value)
+                    .apply();
+
+            showSettings();
+        });
+
+        card.addView(signIn);
+
+        TextView forgot =
+                text(
+                        "Forgot password?",
+                        13,
+                        Color.parseColor("#547EDB")
+                );
+
+        forgot.setGravity(Gravity.CENTER);
+
+        card.addView(
+                forgot,
+                margin(0, 16, 0, 0)
+        );
+
+        page.addView(card);
+    }  
 // =====================================================
 // PREMIUM PAGE
 // =====================================================
