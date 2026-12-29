@@ -15768,26 +15768,41 @@ protected void onDestroy() {
                 return;
             }
 
-            android.content.SharedPreferences.Editor editor =
-                    getSharedPreferences(
-                            "account",
-                            MODE_PRIVATE
-                    ).edit()
-                            .putString("email", emailValue);
+                        com.google.firebase.auth.FirebaseAuth auth =
+                    com.google.firebase.auth.FirebaseAuth.getInstance();
 
-            if (create) {
+            com.google.android.gms.tasks.Task<com.google.firebase.auth.AuthResult> task =
+                    create
+                            ? auth.createUserWithEmailAndPassword(emailValue, passValue)
+                            : auth.signInWithEmailAndPassword(emailValue, passValue);
 
-                editor.putString(
-                        "name",
-                        nameField.getText()
-                                .toString()
-                                .trim()
-                );
-            }
+            task.addOnSuccessListener(result -> {
 
-            editor.apply();
+                if (create && result.getUser() != null) {
+                    result.getUser().sendEmailVerification();
+                }
 
-            showSettings();
+                android.content.SharedPreferences.Editor editor =
+                        getSharedPreferences("account", MODE_PRIVATE).edit()
+                                .putString("email", emailValue);
+
+                if (create) {
+                    editor.putString(
+                            "name",
+                            nameField.getText().toString().trim()
+                    );
+                }
+
+                editor.apply();
+                showSettings();
+
+            }).addOnFailureListener(e ->
+                    Toast.makeText(
+                            this,
+                            e.getMessage(),
+                            Toast.LENGTH_LONG
+                    ).show()
+            );
         });
 
         card.addView(
