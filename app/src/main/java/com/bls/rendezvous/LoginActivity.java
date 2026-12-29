@@ -1,9 +1,9 @@
 package com.bls.rendezvous;
 
+import android.app.Activity;
 import android.content.Intent;
 import android.os.Bundle;
 import android.widget.*;
-import android.app.Activity;
 import com.google.firebase.auth.FirebaseAuth;
 
 public class LoginActivity extends Activity {
@@ -44,6 +44,11 @@ public class LoginActivity extends Activity {
         register.setOnClickListener(v -> signUp());
         root.addView(register);
 
+        Button guest = new Button(this);
+        guest.setText("Continuer sans compte");
+        guest.setOnClickListener(v -> goMain());
+        root.addView(guest);
+
         setContentView(root);
     }
 
@@ -61,7 +66,11 @@ public class LoginActivity extends Activity {
         String p = password.getText().toString().trim();
         if (e.isEmpty() || p.length() < 6) { toast("Mot de passe: 6 caractères minimum"); return; }
         auth.createUserWithEmailAndPassword(e, p)
-            .addOnSuccessListener(r -> goMain())
+            .addOnSuccessListener(r -> {
+                if (r.getUser() != null) r.getUser().sendEmailVerification();
+                toast("Vérifie ton email pour confirmer ton compte");
+                goMain();
+            })
             .addOnFailureListener(x -> toast(x.getMessage()));
     }
 
