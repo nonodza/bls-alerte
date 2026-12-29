@@ -15823,19 +15823,45 @@ protected void onDestroy() {
 
         if (!create) {
 
-            TextView forgot =
-                    text(
-                            "Forgot password?",
-                            13,
-                            Color.parseColor("#2563EB")
-                    );
+                            TextView forgot = text(
+                        "Forgot password?",
+                        13,
+                        Color.parseColor("#2563EB")
+                );
 
-            forgot.setGravity(Gravity.CENTER);
+                forgot.setGravity(Gravity.CENTER);
 
-            card.addView(
-                    forgot,
-                    margin(0, 16, 0, 0)
-            );
+                forgot.setOnClickListener(v -> {
+
+                    String emailValue = email.getText().toString().trim();
+
+                    if (!android.util.Patterns.EMAIL_ADDRESS
+                            .matcher(emailValue)
+                            .matches()) {
+
+                        email.setError("Enter your email first");
+                        return;
+                    }
+
+                    com.google.firebase.auth.FirebaseAuth.getInstance()
+                            .sendPasswordResetEmail(emailValue)
+                            .addOnSuccessListener(unused ->
+                                    Toast.makeText(
+                                            this,
+                                            "Password reset email sent",
+                                            Toast.LENGTH_LONG
+                                    ).show()
+                            )
+                            .addOnFailureListener(e ->
+                                    Toast.makeText(
+                                            this,
+                                            e.getMessage(),
+                                            Toast.LENGTH_LONG
+                                    ).show()
+                            );
+                });
+
+                card.addView( forgot, margin(0, 16, 0, 0) );
         }
 
         TextView toggle =
