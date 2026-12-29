@@ -14,14 +14,10 @@ public class LoginActivity extends Activity {
     protected void onCreate(Bundle b) {
         super.onCreate(b);
         auth = FirebaseAuth.getInstance();
-        if (auth.getCurrentUser() != null) {
-    if (!auth.getCurrentUser().isEmailVerified()) {
-        auth.getCurrentUser().sendEmailVerification();
-        toast("Email de confirmation envoyé, vérifie ta boîte mail");
-    }
-    goMain();
-    return;
-}
+                if (auth.getCurrentUser() != null) {
+            goMain();
+            return;
+        }
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
         root.setPadding(60, 120, 60, 60);
