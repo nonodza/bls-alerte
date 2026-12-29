@@ -15509,6 +15509,37 @@ protected void onDestroy() {
 
         return card;
     }
+       @Override
+    protected void onActivityResult(
+            int requestCode,
+            int resultCode,
+            android.content.Intent data
+    ) {
+        super.onActivityResult(requestCode, resultCode, data);
+
+        if (requestCode == 7001
+                && resultCode == RESULT_OK
+                && data != null
+                && data.getData() != null) {
+
+            android.net.Uri uri = data.getData();
+
+            try {
+                getContentResolver().takePersistableUriPermission(
+                        uri,
+                        android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION
+                );
+            } catch (Exception ignored) {
+            }
+
+            getSharedPreferences("account", MODE_PRIVATE)
+                    .edit()
+                    .putString("photo", uri.toString())
+                    .apply();
+
+            showSettings();
+        }
+    }
 
     private TextView brandBadge(int type) {
 
