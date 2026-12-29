@@ -15019,46 +15019,92 @@ protected void onDestroy() {
                 Gravity.CENTER_VERTICAL
         );
 
-        TextView avatar =
-                text(
-                        signedIn
-                                ? (savedName != null
-                                        ? savedName
-                                        : email)
-                                        .substring(0, 1)
-                                        .toUpperCase()
-                                : "G",
-                        18,
-                        Color.WHITE
-                );
+                android.widget.FrameLayout avatarBox =
+                new android.widget.FrameLayout(this);
 
-        avatar.setTypeface(
-                Typeface.DEFAULT_BOLD
+        TextView avatar = text(
+                signedIn
+                        ? (savedName != null ? savedName : email)
+                                .substring(0, 1)
+                                .toUpperCase()
+                        : "G",
+                18,
+                Color.WHITE
         );
 
+        avatar.setTypeface(Typeface.DEFAULT_BOLD);
         avatar.setGravity(Gravity.CENTER);
 
-        GradientDrawable avatarBg =
-                new GradientDrawable(
-                        GradientDrawable.Orientation.TL_BR,
-                        new int[]{
-                                Color.parseColor("#2F7CF6"),
-                                Color.parseColor("#7C3AED")
-                        }
-                );
-
-        avatarBg.setShape(
-                GradientDrawable.OVAL
+        GradientDrawable avatarBg = new GradientDrawable(
+                GradientDrawable.Orientation.TL_BR,
+                new int[]{
+                        Color.parseColor("#2F7CF6"),
+                        Color.parseColor("#7C3AED")
+                }
         );
 
+        avatarBg.setShape(GradientDrawable.OVAL);
         avatar.setBackground(avatarBg);
 
-        header.addView(
+        avatarBox.addView(
                 avatar,
-                new LinearLayout.LayoutParams(
-                        dp(48),
-                        dp(48)
-                )
+                new android.widget.FrameLayout.LayoutParams(-1, -1)
+        );
+
+        String photoUri = getSharedPreferences("account", MODE_PRIVATE)
+                .getString("photo", null);
+
+        if (signedIn && photoUri != null) {
+
+            android.widget.ImageView photo =
+                    new android.widget.ImageView(this);
+
+            photo.setScaleType(
+                    android.widget.ImageView.ScaleType.CENTER_CROP
+            );
+
+            GradientDrawable photoBg = new GradientDrawable();
+            photoBg.setShape(GradientDrawable.OVAL);
+            photoBg.setStroke(dp(2), Color.parseColor("#1877F2"));
+            photo.setPadding(dp(2), dp(2), dp(2), dp(2));
+            photo.setBackground(photoBg);
+            photo.setClipToOutline(true);
+
+            try {
+                photo.setImageURI(android.net.Uri.parse(photoUri));
+                avatarBox.addView(
+                        photo,
+                        new android.widget.FrameLayout.LayoutParams(-1, -1)
+                );
+            } catch (Exception ignored) {
+            }
+        }
+
+        avatarBox.setOnClickListener(v -> {
+
+            if (!signedIn) {
+                showAuth(false);
+                return;
+            }
+
+            android.content.Intent intent =
+                    new android.content.Intent(
+                            android.content.Intent.ACTION_OPEN_DOCUMENT
+                    );
+
+            intent.addCategory(android.content.Intent.CATEGORY_OPENABLE);
+            intent.setType("image/*");
+            intent.addFlags(
+                    android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION
+                            | android.content.Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION
+            );
+
+            startActivityForResult(intent, 7001);
+        });
+
+        header.addView(
+                avatarBox,
+                new LinearLayout.LayoutParams(dp(48), dp(48))
         );
 
         LinearLayout texts =
