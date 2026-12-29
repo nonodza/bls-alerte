@@ -106,7 +106,8 @@ private TextView appointmentWilayaValue;
 private TextView appointmentWilayaHint;
 private TextView appointmentCenterValue;
 private TextView appointmentCenterHint;
-  // =========================================================
+    
+// =========================================================
 // CREATE
 // =========================================================
 
@@ -117,19 +118,22 @@ protected void onCreate(Bundle savedInstanceState) {
     try {
         com.google.firebase.auth.FirebaseUser fu =
             com.google.firebase.auth.FirebaseAuth.getInstance().getCurrentUser();
-        if (fu != null && !fu.isEmailVerified()) {
-            android.content.SharedPreferences sp =
-                getSharedPreferences("auth", MODE_PRIVATE);
-            String key = "verify_sent_" + fu.getEmail();
-            if (!sp.getBoolean(key, false)) {
-                fu.sendEmailVerification();
-                sp.edit().putBoolean(key, true).apply();
-                Toast.makeText(this,
-                    "Email de confirmation envoyé, vérifie ta boîte mail",
-                    Toast.LENGTH_LONG).show();
-            }
+        if (fu == null) {
+            Toast.makeText(this, "Aucun utilisateur Firebase", Toast.LENGTH_LONG).show();
+        } else if (fu.isEmailVerified()) {
+            Toast.makeText(this, "Email déjà confirmé", Toast.LENGTH_LONG).show();
+        } else {
+            fu.sendEmailVerification()
+                .addOnSuccessListener(v ->
+                    Toast.makeText(this, "Confirmation envoyée à " + fu.getEmail(),
+                        Toast.LENGTH_LONG).show())
+                .addOnFailureListener(e ->
+                    Toast.makeText(this, "Erreur: " + e.getMessage(),
+                        Toast.LENGTH_LONG).show());
         }
-    } catch (Exception ignored) {}
+    } catch (Exception e) {
+        Toast.makeText(this, "Erreur: " + e.getMessage(), Toast.LENGTH_LONG).show();
+    }
 
     Window window = getWindow();
     window.setStatusBarColor(
@@ -139,7 +143,6 @@ protected void onCreate(Bundle savedInstanceState) {
         Color.WHITE
     );
     showSplash();
-
     // =====================================================
     // MONITORING STATE RECEIVER
     // =====================================================
