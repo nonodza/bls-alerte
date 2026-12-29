@@ -15208,7 +15208,7 @@ protected void onDestroy() {
                         .remove("email")
                         .remove("name")
                         .apply();
-
+                com.google.firebase.auth.FirebaseAuth.getInstance().signOut();
                 showSettings();
             });
 
