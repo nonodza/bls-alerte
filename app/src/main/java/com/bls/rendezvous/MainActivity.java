@@ -107,42 +107,26 @@ private TextView appointmentWilayaHint;
 private TextView appointmentCenterValue;
 private TextView appointmentCenterHint;
     
-// =========================================================
-// CREATE
-// =========================================================
+    // =========================================================
+    // CREATE
+    // =========================================================
 
-@Override
-protected void onCreate(Bundle savedInstanceState) {
-    super.onCreate(savedInstanceState);
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
 
-    try {
-        com.google.firebase.auth.FirebaseUser fu =
-            com.google.firebase.auth.FirebaseAuth.getInstance().getCurrentUser();
-        if (fu == null) {
-            Toast.makeText(this, "Aucun utilisateur Firebase", Toast.LENGTH_LONG).show();
-        } else if (fu.isEmailVerified()) {
-            Toast.makeText(this, "Email déjà confirmé", Toast.LENGTH_LONG).show();
-        } else {
-            fu.sendEmailVerification()
-                .addOnSuccessListener(v ->
-                    Toast.makeText(this, "Confirmation envoyée à " + fu.getEmail(),
-                        Toast.LENGTH_LONG).show())
-                .addOnFailureListener(e ->
-                    Toast.makeText(this, "Erreur: " + e.getMessage(),
-                        Toast.LENGTH_LONG).show());
-        }
-    } catch (Exception e) {
-        Toast.makeText(this, "Erreur: " + e.getMessage(), Toast.LENGTH_LONG).show();
-    }
+        super.onCreate(savedInstanceState);
 
-    Window window = getWindow();
-    window.setStatusBarColor(
-        Color.parseColor("#0A1E3C")
-    );
-    window.setNavigationBarColor(
-        Color.WHITE
-    );
-    showSplash();
+        Window window = getWindow();
+
+        window.setStatusBarColor(
+                Color.parseColor("#0A1E3C")
+        );
+
+        window.setNavigationBarColor(
+                Color.WHITE
+        );
+
+        showSplash();
     // =====================================================
     // MONITORING STATE RECEIVER
     // =====================================================
