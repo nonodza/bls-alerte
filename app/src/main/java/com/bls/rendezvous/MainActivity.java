@@ -114,15 +114,30 @@ private TextView appointmentCenterHint;
 protected void onCreate(Bundle savedInstanceState) {
     super.onCreate(savedInstanceState);
 
+    try {
+        com.google.firebase.auth.FirebaseUser fu =
+            com.google.firebase.auth.FirebaseAuth.getInstance().getCurrentUser();
+        if (fu != null && !fu.isEmailVerified()) {
+            android.content.SharedPreferences sp =
+                getSharedPreferences("auth", MODE_PRIVATE);
+            String key = "verify_sent_" + fu.getEmail();
+            if (!sp.getBoolean(key, false)) {
+                fu.sendEmailVerification();
+                sp.edit().putBoolean(key, true).apply();
+                Toast.makeText(this,
+                    "Email de confirmation envoyé, vérifie ta boîte mail",
+                    Toast.LENGTH_LONG).show();
+            }
+        }
+    } catch (Exception ignored) {}
+
     Window window = getWindow();
-
-window.setStatusBarColor(
-    Color.parseColor("#0A1E3C")
-);
-    window.setNavigationBarColor(
-            Color.WHITE
+    window.setStatusBarColor(
+        Color.parseColor("#0A1E3C")
     );
-
+    window.setNavigationBarColor(
+        Color.WHITE
+    );
     showSplash();
 
     // =====================================================
