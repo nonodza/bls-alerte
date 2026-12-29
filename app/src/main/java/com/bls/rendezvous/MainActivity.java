@@ -15906,49 +15906,55 @@ protected void onDestroy() {
                 )
         );
 
-        TextView eye =
-                text(
-                        "👁",
-                        17,
-                        Color.parseColor("#64748B")
-                );
+        TextView eye = text(
+        "◉",
+        21,
+        Color.parseColor("#64748B")
+);
 
-        eye.setGravity(Gravity.CENTER);
+eye.setGravity(Gravity.CENTER);
 
-        eye.setPadding(
-                dp(12), dp(10),
-                dp(14), dp(10)
-        );
+eye.setPadding(
+        dp(12), dp(8),
+        dp(12), dp(8)
+);
 
-        final boolean[] visible = {false};
+eye.setBackgroundResource(
+        android.R.drawable.list_selector_background
+);
 
-        eye.setOnClickListener(v -> {
+final boolean[] visible = {false};
 
-            visible[0] = !visible[0];
+eye.setOnClickListener(v -> {
 
-            field.setInputType(
-                    android.text.InputType.TYPE_CLASS_TEXT
-                            | (visible[0]
-                                    ? android.text.InputType
-                                            .TYPE_TEXT_VARIATION_VISIBLE_PASSWORD
-                                    : android.text.InputType
-                                            .TYPE_TEXT_VARIATION_PASSWORD)
-            );
+    visible[0] = !visible[0];
 
-            eye.setText(
-                    visible[0] ? "🙈" : "👁"
-            );
+    field.setInputType(
+            android.text.InputType.TYPE_CLASS_TEXT
+                    | (visible[0]
+                            ? android.text.InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD
+                            : android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD)
+    );
 
-            field.setSelection(
-                    field.getText().length()
-            );
-        });
+    eye.setText(
+            visible[0] ? "◎" : "◉"
+    );
 
-        row.addView(eye);
+    eye.setTextColor(
+            Color.parseColor(
+                    visible[0] ? "#3B82F6" : "#64748B"
+            )
+    );
 
-        return row;
+    field.setSelection(
+            field.getText().length()
+    );
+});
+
+row.addView(eye);
+
+return row;
     }
-
     private LinearLayout passwordRules(
             android.widget.EditText password
     ) {
