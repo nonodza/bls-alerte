@@ -15008,11 +15008,10 @@ protected void onDestroy() {
         LinearLayout card =
                 glassCard();
 
-        String email =
-                getSharedPreferences(
-                        "account",
-                        MODE_PRIVATE
-                ).getString("email", null);
+                String email =
+            com.google.firebase.auth.FirebaseAuth.getInstance().getCurrentUser() != null
+                ? com.google.firebase.auth.FirebaseAuth.getInstance().getCurrentUser().getEmail()
+                : null;
 
         String savedName =
                 getSharedPreferences(
