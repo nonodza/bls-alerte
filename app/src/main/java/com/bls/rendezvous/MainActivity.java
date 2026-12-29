@@ -15776,21 +15776,32 @@ protected void onDestroy() {
                             ? auth.createUserWithEmailAndPassword(emailValue, passValue)
                             : auth.signInWithEmailAndPassword(emailValue, passValue);
 
-            task.addOnSuccessListener(result -> {
+                        task.addOnSuccessListener(result -> {
+
+                String displayName = null;
+
+                if (result.getUser() != null) {
+                    displayName = result.getUser().getDisplayName();
+                }
 
                 if (create && result.getUser() != null) {
                     result.getUser().sendEmailVerification();
+
+                    displayName = nameField.getText().toString().trim();
+
+                    result.getUser().updateProfile(
+                            new com.google.firebase.auth.UserProfileChangeRequest.Builder()
+                                    .setDisplayName(displayName)
+                                    .build()
+                    );
                 }
 
                 android.content.SharedPreferences.Editor editor =
                         getSharedPreferences("account", MODE_PRIVATE).edit()
                                 .putString("email", emailValue);
 
-                if (create) {
-                    editor.putString(
-                            "name",
-                            nameField.getText().toString().trim()
-                    );
+                if (displayName != null && !displayName.isEmpty()) {
+                    editor.putString("name", displayName);
                 }
 
                 editor.apply();
