@@ -15436,100 +15436,41 @@ String savedName =
         );
 
         // ---------- SOCIAL PILLS ----------
-
-        LinearLayout social =
-                new LinearLayout(this);
-
-        social.setOrientation(
-                LinearLayout.HORIZONTAL
-        );
-
-        String[][] methods = {
-                {"G", "Google"},
-                {"f", "Facebook"},
-                {"✆", "WhatsApp"}
-        };
-
-        for (int i = 0; i < methods.length; i++) {
-
-            LinearLayout pill =
-                    new LinearLayout(this);
-
-            pill.setOrientation(
-                    LinearLayout.HORIZONTAL
-            );
-
-            pill.setGravity(Gravity.CENTER);
-
-            pill.setPadding(
-                    dp(6), dp(9),
-                    dp(6), dp(9)
-            );
-
-            GradientDrawable pillBg =
-                    new GradientDrawable();
-
-            pillBg.setColor(Color.WHITE);
-
-            pillBg.setCornerRadius(dp(30));
-
-            pillBg.setStroke(
-                    dp(1),
-                    Color.parseColor("#E2E8F0")
-            );
-
-            pill.setBackground(pillBg);
-
-            pill.addView(
-                    brandBadge(i)
-            );
-
-            TextView label =
-                    text(
-                            "  " + methods[i][1],
-                            12,
-                            Color.parseColor("#253858")
-                    );
-
-            label.setTypeface(
-                    Typeface.DEFAULT_BOLD
-            );
-
-            pill.addView(label);
-
-            final String method =
-                    methods[i][1];
-
-            final String method = methods[i][1];
-pill.setOnClickListener(v -> {
-    if (method.equals("Google")) startGoogleSignIn();
-    else android.widget.Toast.makeText(this, method,
-            android.widget.Toast.LENGTH_SHORT).show();
-});
-LinearLayout.LayoutParams pillParams = new LinearLayout.LayoutParams(0, -2, 1);
-
-            LinearLayout.LayoutParams pillParams =
-                    new LinearLayout.LayoutParams(
-                            0, -2, 1
-                    );
-
-            if (i > 0) {
-
-                pillParams.setMargins(
-                        dp(8), 0, 0, 0
-                );
-            }
-
-            social.addView(
-                    pill,
-                    pillParams
-            );
-        }
-
-        card.addView(
-                social,
-                margin(0, 0, 0, 12)
-        );
+LinearLayout social = new LinearLayout(this);
+social.setOrientation(LinearLayout.HORIZONTAL);
+String[][] methods = {
+        {"G", "Google"},
+        {"f", "Facebook"},
+        {"✆", "WhatsApp"}
+};
+for (int i = 0; i < methods.length; i++) {
+    LinearLayout pill = new LinearLayout(this);
+    pill.setOrientation(LinearLayout.HORIZONTAL);
+    pill.setGravity(Gravity.CENTER);
+    pill.setPadding(dp(6), dp(9), dp(6), dp(9));
+    GradientDrawable pillBg = new GradientDrawable();
+    pillBg.setColor(Color.WHITE);
+    pillBg.setCornerRadius(dp(30));
+    pillBg.setStroke(dp(1), Color.parseColor("#E2E8F0"));
+    pill.setBackground(pillBg);
+    pill.addView(brandBadge(i));
+    TextView label = text(" " + methods[i][1], 12, Color.parseColor("#253858"));
+    label.setTypeface(Typeface.DEFAULT_BOLD);
+    pill.addView(label);
+    final String method = methods[i][1];
+    pill.setOnClickListener(v -> {
+        if (method.equals("Google")) startGoogleSignIn();
+        else android.widget.Toast.makeText(this, method,
+                android.widget.Toast.LENGTH_SHORT).show();
+    });
+    LinearLayout.LayoutParams pillParams =
+            new LinearLayout.LayoutParams(0, -2, 1);
+    if (i > 0) {
+        pillParams.setMargins(dp(8), 0, 0, 0);
+    }
+    social.addView(pill, pillParams);
+}
+card.addView(social, margin(0, 0, 0, 12));
 
         // ---------- TRUST LINE ----------
 
