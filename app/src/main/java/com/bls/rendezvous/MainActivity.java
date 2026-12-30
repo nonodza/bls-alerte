@@ -15067,10 +15067,8 @@ String savedName =
                     android.widget.ImageView.ScaleType.CENTER_CROP
             );
 
-            GradientDrawable photoBg = new GradientDrawable();
+                        GradientDrawable photoBg = new GradientDrawable();
             photoBg.setShape(GradientDrawable.OVAL);
-            photoBg.setStroke(dp(2), Color.parseColor("#1877F2"));
-            photo.setPadding(dp(2), dp(2), dp(2), dp(2));
             photo.setBackground(photoBg);
             photo.setClipToOutline(true);
 
@@ -15078,6 +15076,18 @@ String savedName =
                 photo.setImageURI(android.net.Uri.parse(photoUri));
                 avatarBox.addView(
                         photo,
+                        new android.widget.FrameLayout.LayoutParams(-1, -1)
+                );
+
+                View ring = new View(this);
+                GradientDrawable ringBg = new GradientDrawable();
+                ringBg.setShape(GradientDrawable.OVAL);
+                ringBg.setColor(Color.TRANSPARENT);
+                ringBg.setStroke(dp(2), Color.parseColor("#1877F2"));
+                ring.setBackground(ringBg);
+
+                avatarBox.addView(
+                        ring,
                         new android.widget.FrameLayout.LayoutParams(-1, -1)
                 );
             } catch (Exception ignored) {
