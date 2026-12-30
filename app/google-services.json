@@ -12,7 +12,20 @@
           "package_name": "com.bls.rendezvous"
         }
       },
-      "oauth_client": [],
+      "oauth_client": [
+        {
+          "client_id": "879662941988-ehlrl8d15uucvegb8nfpkpod8blomdfg.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.bls.rendezvous",
+            "certificate_hash": "4e17e023b99562de14917f12ca9e0a95760abb77"
+          }
+        },
+        {
+          "client_id": "879662941988-v3p2i6d9v3nqg3knv8kq4ret6fegs28g.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
       "api_key": [
         {
           "current_key": "AIzaSyAKixIfTbsuPXRZmhh6pnAHl-leYKmLtMs"
@@ -20,7 +33,12 @@
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": []
+          "other_platform_oauth_client": [
+            {
+              "client_id": "879662941988-v3p2i6d9v3nqg3knv8kq4ret6fegs28g.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
         }
       }
     }
