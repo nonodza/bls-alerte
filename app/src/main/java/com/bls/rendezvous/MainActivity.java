@@ -10982,9 +10982,10 @@ page.addView(
                 FrameLayout frame =
                         (FrameLayout) holder;
 
-                if (frame.getChildCount() > 0
+                                if (frame.getChildCount() > 0
                         && frame.getChildAt(0)
-                        instanceof ImageView) {
+                        instanceof ImageView
+                        && frame.getChildAt(0).getTag() == null) {
 
                     ((ImageView) frame.getChildAt(0))
                             .setColorFilter(
