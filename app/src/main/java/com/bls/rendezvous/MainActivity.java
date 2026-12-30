@@ -15569,7 +15569,10 @@ LinearLayout.LayoutParams pillParams = new LinearLayout.LayoutParams(0, -2, 1);
             android.content.Intent data
     ) {
         super.onActivityResult(requestCode, resultCode, data);
-
+    if (requestCode == 7002) {
+    handleGoogleResult(data);
+    return;
+}
         if (requestCode == 7001
                 && resultCode == RESULT_OK
                 && data != null
