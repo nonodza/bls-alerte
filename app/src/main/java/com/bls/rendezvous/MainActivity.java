@@ -15503,6 +15503,61 @@ card.addView(social, margin(0, 0, 0, 12));
 
         return card;
     }
+   private void startGoogleSignIn() {
+    int id = getResources().getIdentifier(
+            "default_web_client_id", "string", getPackageName());
+    if (id == 0) {
+        android.widget.Toast.makeText(this,
+                "google-services.json outdated",
+                android.widget.Toast.LENGTH_LONG).show();
+        return;
+    }
+    com.google.android.gms.auth.api.signin.GoogleSignInOptions gso =
+            new com.google.android.gms.auth.api.signin.GoogleSignInOptions.Builder(
+                    com.google.android.gms.auth.api.signin.GoogleSignInOptions.DEFAULT_SIGN_IN)
+                    .requestIdToken(getString(id))
+                    .requestEmail()
+                    .build();
+    com.google.android.gms.auth.api.signin.GoogleSignInClient client =
+            com.google.android.gms.auth.api.signin.GoogleSignIn.getClient(this, gso);
+    client.signOut().addOnCompleteListener(t ->
+            startActivityForResult(client.getSignInIntent(), 7002));
+}
+
+private void handleGoogleResult(android.content.Intent data) {
+    try {
+        com.google.android.gms.auth.api.signin.GoogleSignInAccount account =
+                com.google.android.gms.auth.api.signin.GoogleSignIn
+                        .getSignedInAccountFromIntent(data)
+                        .getResult(com.google.android.gms.common.api.ApiException.class);
+        com.google.firebase.auth.AuthCredential credential =
+                com.google.firebase.auth.GoogleAuthProvider
+                        .getCredential(account.getIdToken(), null);
+        com.google.firebase.auth.FirebaseAuth.getInstance()
+                .signInWithCredential(credential)
+                .addOnSuccessListener(result -> {
+                    com.google.firebase.auth.FirebaseUser user = result.getUser();
+                    if (user == null) return;
+                    android.content.SharedPreferences.Editor editor =
+                            getSharedPreferences("account", MODE_PRIVATE).edit()
+                                    .putString("name", user.getDisplayName())
+                                    .putString("email", user.getEmail());
+                    if (user.getPhotoUrl() != null)
+                        editor.putString("photo", user.getPhotoUrl().toString());
+                    editor.apply();
+                    android.widget.Toast.makeText(this,
+                            "Welcome " + user.getDisplayName(),
+                            android.widget.Toast.LENGTH_LONG).show();
+                    showSettings();
+                })
+                .addOnFailureListener(e ->
+                        android.widget.Toast.makeText(this, e.getMessage(),
+                                android.widget.Toast.LENGTH_LONG).show());
+    } catch (Exception e) {
+        android.widget.Toast.makeText(this, e.getMessage(),
+                android.widget.Toast.LENGTH_LONG).show();
+    }
+} 
        @Override
     protected void onActivityResult(
             int requestCode,
