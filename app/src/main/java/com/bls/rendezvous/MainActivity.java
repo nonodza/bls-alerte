@@ -14992,19 +14992,19 @@ protected void onDestroy() {
         LinearLayout card =
                 glassCard();
 
-                String email =
-            com.google.firebase.auth.FirebaseAuth.getInstance().getCurrentUser() != null
-                ? com.google.firebase.auth.FirebaseAuth.getInstance().getCurrentUser().getEmail()
+                com.google.firebase.auth.FirebaseUser currentUser =
+        com.google.firebase.auth.FirebaseAuth
+                .getInstance()
+                .getCurrentUser();
+
+boolean signedIn =
+        currentUser != null
+                && currentUser.isEmailVerified();
+
+String email =
+        signedIn
+                ? currentUser.getEmail()
                 : null;
-
-        String savedName =
-                getSharedPreferences(
-                        "account",
-                        MODE_PRIVATE
-                ).getString("name", null);
-
-        boolean signedIn =
-                email != null;
 
         // ---------- HEADER ----------
 
