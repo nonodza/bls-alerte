@@ -15500,13 +15500,13 @@ String savedName =
             final String method =
                     methods[i][1];
 
-            pill.setOnClickListener(v ->
-                    android.widget.Toast.makeText(
-                            this,
-                            method,
-                            android.widget.Toast.LENGTH_SHORT
-                    ).show()
-            );
+            final String method = methods[i][1];
+pill.setOnClickListener(v -> {
+    if (method.equals("Google")) startGoogleSignIn();
+    else android.widget.Toast.makeText(this, method,
+            android.widget.Toast.LENGTH_SHORT).show();
+});
+LinearLayout.LayoutParams pillParams = new LinearLayout.LayoutParams(0, -2, 1);
 
             LinearLayout.LayoutParams pillParams =
                     new LinearLayout.LayoutParams(
