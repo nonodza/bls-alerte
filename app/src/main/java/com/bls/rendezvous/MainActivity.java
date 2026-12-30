@@ -15657,320 +15657,482 @@ String savedName =
         showAuth(false);
     }
 
-    private void showAuth(boolean create) {
+    
+private void showAuth(boolean create) {
 
-        currentPage = "SIGN_IN";
+    currentPage = "SIGN_IN";
 
-        LinearLayout page =
-                premiumPage(
-                        "●  ACCOUNT",
-                        create
-                                ? "Create account"
-                                : "Welcome back",
-                        create
-                                ? "Create your account to sync bookings and alerts."
-                                : "Sign in to sync your bookings and alerts."
-                );
-
-        LinearLayout card =
-                glassCard();
-
-        android.widget.EditText name = null;
-
-        if (create) {
-
-            name = authField(
-                    "Full name",
-                    android.text.InputType.TYPE_CLASS_TEXT
-                            | android.text.InputType
-                                    .TYPE_TEXT_VARIATION_PERSON_NAME
+    LinearLayout page =
+            premiumPage(
+                    "●  ACCOUNT",
+                    create
+                            ? "Create account"
+                            : "Welcome back",
+                    create
+                            ? "Create your account to sync bookings and alerts."
+                            : "Sign in to sync your bookings and alerts."
             );
 
-            card.addView(
-                    name,
-                    margin(0, 0, 0, 12)
-            );
-        }
+    LinearLayout card = glassCard();
 
-        android.widget.EditText email =
-                authField(
-                        "Email address",
-                        android.text.InputType.TYPE_CLASS_TEXT
-                                | android.text.InputType
-                                        .TYPE_TEXT_VARIATION_EMAIL_ADDRESS
-                );
+    android.widget.EditText name = null;
+
+    if (create) {
+
+        name = authField(
+                "Full name",
+                android.text.InputType.TYPE_CLASS_TEXT
+                        | android.text.InputType.TYPE_TEXT_VARIATION_PERSON_NAME
+        );
 
         card.addView(
-                email,
+                name,
                 margin(0, 0, 0, 12)
         );
+    }
 
-        android.widget.EditText password =
-                authField(
-                        "Password",
-                        android.text.InputType.TYPE_CLASS_TEXT
-                                | android.text.InputType
-                                        .TYPE_TEXT_VARIATION_PASSWORD
-                );
+    android.widget.EditText email =
+            authField(
+                    "Email address",
+                    android.text.InputType.TYPE_CLASS_TEXT
+                            | android.text.InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS
+            );
+
+    card.addView(
+            email,
+            margin(0, 0, 0, 12)
+    );
+
+    android.widget.EditText password =
+            authField(
+                    "Password",
+                    android.text.InputType.TYPE_CLASS_TEXT
+                            | android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD
+            );
+
+    card.addView(
+            passwordRow(password),
+            margin(0, 0, 0, create ? 10 : 12)
+    );
+
+    if (create) {
 
         card.addView(
-                passwordRow(password),
-                margin(0, 0, 0, create ? 10 : 12)
+                passwordRules(password),
+                margin(0, 0, 0, 12)
+        );
+    }
+
+    android.widget.EditText confirm = null;
+
+    if (create) {
+
+        confirm = authField(
+                "Confirm password",
+                android.text.InputType.TYPE_CLASS_TEXT
+                        | android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD
         );
 
-        if (create) {
+        card.addView(
+                passwordRow(confirm),
+                margin(0, 0, 0, 12)
+        );
+    }
 
-            card.addView(
-                    passwordRules(password),
-                    margin(0, 0, 0, 12)
+    final android.widget.EditText nameField = name;
+    final android.widget.EditText confirmField = confirm;
+
+    TextView action =
+            text(
+                    create
+                            ? "Create account"
+                            : "Sign in",
+                    15,
+                    Color.WHITE
             );
+
+    action.setTypeface(Typeface.DEFAULT_BOLD);
+    action.setGravity(Gravity.CENTER);
+
+    action.setPadding(
+            dp(16), dp(14), dp(16), dp(14)
+    );
+
+    GradientDrawable actionBg =
+            new GradientDrawable(
+                    GradientDrawable.Orientation.LEFT_RIGHT,
+                    new int[]{
+                            Color.parseColor("#102A5C"),
+                            Color.parseColor("#2563EB")
+                    }
+            );
+
+    actionBg.setCornerRadius(dp(16));
+    action.setBackground(actionBg);
+
+    action.setOnClickListener(v -> {
+
+        String emailValue =
+                email.getText()
+                        .toString()
+                        .trim();
+
+        if (create
+                && nameField.getText()
+                        .toString()
+                        .trim()
+                        .length() < 3) {
+
+            nameField.setError(
+                    "Enter your full name"
+            );
+
+            return;
         }
 
-        android.widget.EditText confirm = null;
+        if (!android.util.Patterns.EMAIL_ADDRESS
+                .matcher(emailValue)
+                .matches()) {
 
-        if (create) {
-
-            confirm = authField(
-                    "Confirm password",
-                    android.text.InputType.TYPE_CLASS_TEXT
-                            | android.text.InputType
-                                    .TYPE_TEXT_VARIATION_PASSWORD
+            email.setError(
+                    "Enter a valid email"
             );
 
-            card.addView(
-                    passwordRow(confirm),
-                    margin(0, 0, 0, 12)
-            );
+            return;
         }
 
-        final android.widget.EditText nameField = name;
-        final android.widget.EditText confirmField = confirm;
+        String passValue =
+                password.getText().toString();
 
-        TextView action =
-                text(
-                        create
-                                ? "Create account"
-                                : "Sign in",
-                        15,
-                        Color.WHITE
-                );
+        if (create
+                && !(passValue.length() >= 8
+                        && passValue.matches(".*[A-Z].*")
+                        && passValue.matches(".*[a-z].*")
+                        && passValue.matches(".*[0-9].*")
+                        && passValue.matches(".*[^A-Za-z0-9].*"))) {
 
-        action.setTypeface(
-                Typeface.DEFAULT_BOLD
-        );
+            password.setError(
+                    "Password does not meet all rules"
+            );
 
-        action.setGravity(Gravity.CENTER);
+            return;
+        }
 
-        action.setPadding(
-                dp(16), dp(14), dp(16), dp(14)
-        );
+        if (!create
+                && password.getText().length() < 8) {
 
-        GradientDrawable actionBg =
-                new GradientDrawable(
-                        GradientDrawable.Orientation.LEFT_RIGHT,
-                        new int[]{
-                                Color.parseColor("#102A5C"),
-                                Color.parseColor("#2563EB")
+            password.setError(
+                    "Minimum 8 characters"
+            );
+
+            return;
+        }
+
+        if (create
+                && !passValue.equals(
+                        confirmField.getText().toString()
+                )) {
+
+            confirmField.setError(
+                    "Passwords do not match"
+            );
+
+            return;
+        }
+
+        action.setEnabled(false);
+        action.setText("Please wait...");
+
+        com.google.firebase.auth.FirebaseAuth auth =
+                com.google.firebase.auth.FirebaseAuth.getInstance();
+
+        com.google.android.gms.tasks.Task<com.google.firebase.auth.AuthResult> task =
+                create
+                        ? auth.createUserWithEmailAndPassword(
+                                emailValue,
+                                passValue
+                        )
+                        : auth.signInWithEmailAndPassword(
+                                emailValue,
+                                passValue
+                        );
+
+        task.addOnSuccessListener(result -> {
+
+            com.google.firebase.auth.FirebaseUser user =
+                    result.getUser();
+
+            if (user == null) {
+
+                auth.signOut();
+
+                Toast.makeText(
+                        this,
+                        "Unable to access your account",
+                        Toast.LENGTH_LONG
+                ).show();
+
+                showAuth(create);
+                return;
+            }
+
+            // =====================================
+            // CREATE ACCOUNT
+            // =====================================
+
+            if (create) {
+
+                String displayName =
+                        nameField.getText()
+                                .toString()
+                                .trim();
+
+                com.google.firebase.auth.UserProfileChangeRequest profile =
+                        new com.google.firebase.auth.UserProfileChangeRequest.Builder()
+                                .setDisplayName(displayName)
+                                .build();
+
+                user.updateProfile(profile)
+                        .addOnCompleteListener(profileTask -> {
+
+                            user.sendEmailVerification()
+                                    .addOnCompleteListener(verificationTask -> {
+
+                                        auth.signOut();
+
+                                        if (verificationTask.isSuccessful()) {
+
+                                            getSharedPreferences(
+                                                    "account",
+                                                    MODE_PRIVATE
+                                            ).edit()
+                                                    .remove("email")
+                                                    .remove("name")
+                                                    .apply();
+
+                                            Toast.makeText(
+                                                    this,
+                                                    "Verification email sent. Please check your inbox and verify your email before signing in.",
+                                                    Toast.LENGTH_LONG
+                                            ).show();
+
+                                            showAuth(false);
+
+                                        } else {
+
+                                            String error =
+                                                    verificationTask.getException() != null
+                                                            ? verificationTask.getException().getMessage()
+                                                            : "Could not send verification email";
+
+                                            Toast.makeText(
+                                                    this,
+                                                    error,
+                                                    Toast.LENGTH_LONG
+                                            ).show();
+
+                                            showAuth(false);
+                                        }
+                                    });
+                        });
+
+                return;
+            }
+
+            // =====================================
+            // SIGN IN - RELOAD USER
+            // =====================================
+
+            user.reload()
+                    .addOnCompleteListener(reloadTask -> {
+
+                        if (!reloadTask.isSuccessful()) {
+
+                            auth.signOut();
+
+                            Toast.makeText(
+                                    this,
+                                    "Could not verify account status. Please try again.",
+                                    Toast.LENGTH_LONG
+                            ).show();
+
+                            showAuth(false);
+                            return;
                         }
+
+                        // =================================
+                        // EMAIL VERIFIED
+                        // =================================
+
+                        if (user.isEmailVerified()) {
+
+                            String displayName =
+                                    user.getDisplayName();
+
+                            android.content.SharedPreferences.Editor editor =
+                                    getSharedPreferences(
+                                            "account",
+                                            MODE_PRIVATE
+                                    ).edit()
+                                            .putString("email", emailValue);
+
+                            if (displayName != null
+                                    && !displayName.isEmpty()) {
+
+                                editor.putString(
+                                        "name",
+                                        displayName
+                                );
+                            }
+
+                            editor.apply();
+
+                            showSettings();
+                            return;
+                        }
+
+                        // =================================
+                        // EMAIL NOT VERIFIED
+                        // RESEND VERIFICATION
+                        // =================================
+
+                        user.sendEmailVerification()
+                                .addOnCompleteListener(verificationTask -> {
+
+                                    auth.signOut();
+
+                                    if (verificationTask.isSuccessful()) {
+
+                                        Toast.makeText(
+                                                this,
+                                                "Your email is not verified. A new verification email has been sent.",
+                                                Toast.LENGTH_LONG
+                                        ).show();
+
+                                    } else {
+
+                                        Toast.makeText(
+                                                this,
+                                                "Your email is not verified. Please try again later.",
+                                                Toast.LENGTH_LONG
+                                        ).show();
+                                    }
+
+                                    showAuth(false);
+                                });
+                    });
+
+        }).addOnFailureListener(e -> {
+
+            action.setEnabled(true);
+            action.setText(
+                    create ? "Create account" : "Sign in"
+            );
+
+            Toast.makeText(
+                    this,
+                    e.getMessage() != null
+                            ? e.getMessage()
+                            : "Authentication failed",
+                    Toast.LENGTH_LONG
+            ).show();
+        });
+    });
+
+    card.addView(
+            action,
+            margin(0, 4, 0, 0)
+    );
+
+    // =====================================
+    // FORGOT PASSWORD
+    // =====================================
+
+    if (!create) {
+
+        TextView forgot =
+                text(
+                        "Forgot password?",
+                        13,
+                        Color.parseColor("#2563EB")
                 );
 
-        actionBg.setCornerRadius(dp(16));
+        forgot.setGravity(Gravity.CENTER);
 
-        action.setBackground(actionBg);
-
-        action.setOnClickListener(v -> {
+        forgot.setOnClickListener(v -> {
 
             String emailValue =
                     email.getText()
                             .toString()
                             .trim();
 
-            if (create
-                    && nameField.getText()
-                            .toString()
-                            .trim()
-                            .length() < 3) {
-
-                nameField.setError(
-                        "Enter your full name"
-                );
-
-                return;
-            }
-
             if (!android.util.Patterns.EMAIL_ADDRESS
                     .matcher(emailValue)
                     .matches()) {
 
                 email.setError(
-                        "Enter a valid email"
+                        "Enter your email first"
                 );
 
                 return;
             }
 
-            String passValue =
-                    password.getText().toString();
+            com.google.firebase.auth.FirebaseAuth
+                    .getInstance()
+                    .sendPasswordResetEmail(emailValue)
+                    .addOnSuccessListener(unused ->
 
-            if (create
-                    && !(passValue.length() >= 8
-                            && passValue.matches(".*[A-Z].*")
-                            && passValue.matches(".*[a-z].*")
-                            && passValue.matches(".*[0-9].*")
-                            && passValue.matches(".*[^A-Za-z0-9].*"))) {
+                            Toast.makeText(
+                                    this,
+                                    "Password reset email sent",
+                                    Toast.LENGTH_LONG
+                            ).show()
 
-                password.setError(
-                        "Password does not meet all rules"
-                );
+                    )
+                    .addOnFailureListener(e ->
 
-                return;
-            }
+                            Toast.makeText(
+                                    this,
+                                    e.getMessage(),
+                                    Toast.LENGTH_LONG
+                            ).show()
 
-            if (!create
-                    && password.getText().length() < 8) {
-
-                password.setError(
-                        "Minimum 8 characters"
-                );
-
-                return;
-            }
-
-            if (create
-                    && !passValue.equals(
-                            confirmField.getText()
-                                    .toString()
-                    )) {
-
-                confirmField.setError(
-                        "Passwords do not match"
-                );
-
-                return;
-            }
-
-                        com.google.firebase.auth.FirebaseAuth auth =
-                    com.google.firebase.auth.FirebaseAuth.getInstance();
-
-            com.google.android.gms.tasks.Task<com.google.firebase.auth.AuthResult> task =
-                    create
-                            ? auth.createUserWithEmailAndPassword(emailValue, passValue)
-                            : auth.signInWithEmailAndPassword(emailValue, passValue);
-
-                        task.addOnSuccessListener(result -> {
-
-                String displayName = null;
-
-                if (result.getUser() != null) {
-                    displayName = result.getUser().getDisplayName();
-                }
-
-                if (create && result.getUser() != null) {
-                    result.getUser().sendEmailVerification();
-
-                    displayName = nameField.getText().toString().trim();
-
-                    result.getUser().updateProfile(
-                            new com.google.firebase.auth.UserProfileChangeRequest.Builder()
-                                    .setDisplayName(displayName)
-                                    .build()
                     );
-                }
-
-                android.content.SharedPreferences.Editor editor =
-                        getSharedPreferences("account", MODE_PRIVATE).edit()
-                                .putString("email", emailValue);
-
-                if (displayName != null && !displayName.isEmpty()) {
-                    editor.putString("name", displayName);
-                }
-
-                editor.apply();
-                showSettings();
-
-            }).addOnFailureListener(e ->
-                    Toast.makeText(
-                            this,
-                            e.getMessage(),
-                            Toast.LENGTH_LONG
-                    ).show()
-            );
         });
 
         card.addView(
-                action,
-                margin(0, 4, 0, 0)
+                forgot,
+                margin(0, 16, 0, 0)
         );
-
-        if (!create) {
-
-                            TextView forgot = text(
-                        "Forgot password?",
-                        13,
-                        Color.parseColor("#2563EB")
-                );
-
-                forgot.setGravity(Gravity.CENTER);
-
-                forgot.setOnClickListener(v -> {
-
-                    String emailValue = email.getText().toString().trim();
-
-                    if (!android.util.Patterns.EMAIL_ADDRESS
-                            .matcher(emailValue)
-                            .matches()) {
-
-                        email.setError("Enter your email first");
-                        return;
-                    }
-
-                    com.google.firebase.auth.FirebaseAuth.getInstance()
-                            .sendPasswordResetEmail(emailValue)
-                            .addOnSuccessListener(unused ->
-                                    Toast.makeText(
-                                            this,
-                                            "Password reset email sent",
-                                            Toast.LENGTH_LONG
-                                    ).show()
-                            )
-                            .addOnFailureListener(e ->
-                                    Toast.makeText(
-                                            this,
-                                            e.getMessage(),
-                                            Toast.LENGTH_LONG
-                                    ).show()
-                            );
-                });
-
-                card.addView( forgot, margin(0, 16, 0, 0) );
-        }
-
-        TextView toggle =
-                text(
-                        create
-                                ? "Already have an account? Sign in"
-                                : "New here? Create account",
-                        13,
-                        Color.parseColor("#2563EB")
-                );
-
-        toggle.setTypeface(
-                Typeface.DEFAULT_BOLD
-        );
-
-        toggle.setGravity(Gravity.CENTER);
-
-        toggle.setOnClickListener(v ->
-                showAuth(!create)
-        );
-
-        card.addView(
-                toggle,
-                margin(0, 18, 0, 0)
-        );
-
-        page.addView(card);
     }
+
+    // =====================================
+    // SWITCH SIGN IN / CREATE ACCOUNT
+    // =====================================
+
+    TextView toggle =
+            text(
+                    create
+                            ? "Already have an account? Sign in"
+                            : "New here? Create account",
+                    13,
+                    Color.parseColor("#2563EB")
+            );
+
+    toggle.setTypeface(Typeface.DEFAULT_BOLD);
+    toggle.setGravity(Gravity.CENTER);
+
+    toggle.setOnClickListener(v ->
+            showAuth(!create)
+    );
+
+    card.addView(
+            toggle,
+            margin(0, 18, 0, 0)
+    );
+
+    page.addView(card);
+}
 
     private android.widget.EditText authField(
             String hint,
