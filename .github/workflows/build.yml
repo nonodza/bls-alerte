@@ -24,32 +24,20 @@ jobs:
           unzip -q /tmp/gradle.zip -d /opt
           echo "/opt/gradle-8.4/bin" >> $GITHUB_PATH
 
-      - name: Verify Gradle version
-        run: |
-          gradle --version
-
-      - name: Verify MainActivity source
-        run: |
-          echo "===== MAINACTIVITY SOURCE CHECK ====="
-
-          if grep -q 'BLS Rendez-Vous' app/src/main/java/com/bls/rendezvous/MainActivity.java; then
-            echo "RESULT: BLS Rendez-Vous FOUND IN SOURCE"
-          else
-            echo "RESULT: BLS Rendez-Vous NOT FOUND IN SOURCE"
-          fi
-
-          echo "===== END SOURCE CHECK ====="
+      - name: Cache debug keystore
+        uses: actions/cache@v4
+        with:
+          path: ~/.android/debug.keystore
+          key: debug-keystore-v1
 
       - name: Build Debug APK
         run: |
           gradle clean --no-daemon
           gradle assembleDebug --no-daemon
 
-      - name: Check APK
+      - name: Print SHA-1
         run: |
-          echo "===== APK CHECK ====="
-          ls -lh app/build/outputs/apk/debug/app-debug.apk
-          echo "===== END APK CHECK ====="
+          keytool -list -v -keystore ~/.android/debug.keystore -alias androiddebugkey -storepass android -keypass android | grep SHA1
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
