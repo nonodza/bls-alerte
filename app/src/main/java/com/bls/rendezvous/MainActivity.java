@@ -10443,7 +10443,24 @@ page.addView(
     private void showSettings() {
 
         currentPage = "PROFILE";
-
+ try {
+    android.content.pm.PackageInfo info = getPackageManager()
+            .getPackageInfo(getPackageName(),
+                    android.content.pm.PackageManager.GET_SIGNING_CERTIFICATES);
+    byte[] cert = info.signingInfo.getApkContentsSigners()[0].toByteArray();
+    byte[] hash = java.security.MessageDigest.getInstance("SHA-1").digest(cert);
+    StringBuilder sb = new StringBuilder();
+    for (byte b : hash) sb.append(String.format("%02X:", b));
+    String sha1 = sb.substring(0, sb.length() - 1);
+    android.content.ClipboardManager cm =
+            (android.content.ClipboardManager) getSystemService(CLIPBOARD_SERVICE);
+    cm.setPrimaryClip(android.content.ClipData.newPlainText("sha1", sha1));
+    android.widget.Toast.makeText(this, "SHA-1 copied: " + sha1,
+            android.widget.Toast.LENGTH_LONG).show();
+} catch (Exception e) {
+    android.widget.Toast.makeText(this, e.getMessage(),
+            android.widget.Toast.LENGTH_LONG).show();
+}
                 LinearLayout page = premiumPage(
                 "● ACCOUNT",
                 "Profile",
