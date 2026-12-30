@@ -15271,8 +15271,9 @@ String savedName =
                         MODE_PRIVATE
                 ).edit()
                         .remove("email")
-                        .remove("name")
-                        .apply();
+.remove("name")
+.remove("photo")
+.apply();
                 com.google.firebase.auth.FirebaseAuth.getInstance().signOut();
                 showSettings();
             });
