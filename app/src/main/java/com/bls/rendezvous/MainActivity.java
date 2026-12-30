@@ -15629,56 +15629,90 @@ String savedName =
     }               
     
       // =========================================================
-    // PROFILE SECTION
-    // =========================================================
+// PROFILE SECTION
+// =========================================================
 
-    private LinearLayout profileSection(
-            String title,
-            String[][] rows
-    ) {
+private LinearLayout profileSection(
+        String title,
+        String[][] rows
+) {
 
-        LinearLayout card =
-                glassCard();
+    LinearLayout card = glassCard();
 
-        TextView titleView =
-                text(
-                        title,
-                        16,
-                        Color.parseColor("#253858")
+    TextView titleView = text(
+            title,
+            16,
+            Color.parseColor("#253858")
+    );
+
+    titleView.setTypeface(Typeface.DEFAULT_BOLD);
+
+    card.addView(
+            titleView,
+            margin(0, 0, 0, 10)
+    );
+
+    for (String[] row : rows) {
+
+        LinearLayout item = premiumRow(
+                Integer.parseInt(row[0]),
+                row[1],
+                row[2],
+                row[3]
+        );
+
+        item.setOnClickListener(v -> {
+
+            if (row[1].equals("Full name")) {
+
+                android.widget.EditText input =
+                        new android.widget.EditText(this);
+
+                input.setHint("As in your passport");
+
+                input.setText(
+                        getSharedPreferences("account", MODE_PRIVATE)
+                                .getString("name", "")
                 );
 
-        titleView.setTypeface(
-                Typeface.DEFAULT_BOLD
-        );
+                input.setSelection(input.getText().length());
 
-        card.addView(
-                titleView,
-                margin(0, 0, 0, 10)
-        );
+                new android.app.AlertDialog.Builder(this)
+                        .setTitle("Full name")
+                        .setView(input)
+                        .setPositiveButton("Save", (d, w) -> {
 
-        for (String[] row : rows) {
+                            getSharedPreferences("account", MODE_PRIVATE)
+                                    .edit()
+                                    .putString(
+                                            "name",
+                                            input.getText().toString().trim()
+                                    )
+                                    .apply();
 
-            LinearLayout item =
-                    premiumRow(
-                            Integer.parseInt(row[0]),
-                            row[1],
-                            row[2],
-                            row[3]
-                    );
+                            showSettings();
 
-            item.setOnClickListener(v ->
-                    android.widget.Toast.makeText(
-                            this,
-                            row[1],
-                            android.widget.Toast.LENGTH_SHORT
-                    ).show()
-            );
+                        })
+                        .setNegativeButton("Cancel", null)
+                        .show();
 
-            card.addView(item);
-        }
+            } else {
 
-        return card;
+                android.widget.Toast.makeText(
+                        this,
+                        row[1],
+                        android.widget.Toast.LENGTH_SHORT
+                ).show();
+
+            }
+
+        });
+
+        card.addView(item);
     }
+
+    return card;
+}
     
         // =========================================================
     // EMAIL SIGN IN / CREATE ACCOUNT
