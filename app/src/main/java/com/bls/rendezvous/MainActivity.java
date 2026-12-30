@@ -15005,7 +15005,11 @@ String email =
         signedIn
                 ? currentUser.getEmail()
                 : null;
-
+String savedName =
+        getSharedPreferences(
+                "account",
+                MODE_PRIVATE
+        ).getString("name", null);
         // ---------- HEADER ----------
 
         LinearLayout header =
