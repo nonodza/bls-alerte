@@ -14,11 +14,11 @@
       },
       "oauth_client": [
         {
-          "client_id": "879662941988-ehlrl8d15uucvegb8nfpkpod8blomdfg.apps.googleusercontent.com",
+          "client_id": "879662941988-q1hvi9fl4h6a701j1epb21j7efoliq1n.apps.googleusercontent.com",
           "client_type": 1,
           "android_info": {
             "package_name": "com.bls.rendezvous",
-            "certificate_hash": "4e17e023b99562de14917f12ca9e0a95760abb77"
+            "certificate_hash": "96f5e93795dcce2b51507a7d23215a2c49767188"
           }
         },
         {
