@@ -27,8 +27,8 @@ jobs:
       - name: Cache debug keystore
         uses: actions/cache@v4
         with:
-          path: ~/.android/debug.keystore
-          key: debug-keystore-v1
+          path: ~/.config/.android/debug.keystore
+          key: debug-keystore-v2
 
       - name: Build Debug APK
         run: |
@@ -38,9 +38,7 @@ jobs:
       - name: Print SHA-1
         continue-on-error: true
         run: |
-          ls -la ~/.android || true
-          find ~ -name "debug.keystore" 2>/dev/null || true
-          keytool -list -v -keystore ~/.android/debug.keystore -alias androiddebugkey -storepass android -keypass android || true
+          keytool -list -v -keystore ~/.config/.android/debug.keystore -alias androiddebugkey -storepass android -keypass android | grep SHA1 || true
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
