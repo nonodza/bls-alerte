@@ -11090,19 +11090,40 @@ private LinearLayout navItem(
     // ICON
     // =================================================
 
-    ImageView icon =
+        ImageView icon =
             new ImageView(this);
 
-    icon.setImageResource(
-            iconRes
-    );
+    String navPhoto = label.equals("Profile")
+            ? getSharedPreferences("account", MODE_PRIVATE)
+                    .getString("photo", null)
+            : null;
 
-    icon.setScaleType(
-            ImageView.ScaleType.FIT_CENTER
-    );
+    if (navPhoto != null) {
+
+        icon.setTag("profilePhoto");
+        icon.setScaleType(ImageView.ScaleType.CENTER_CROP);
+
+        GradientDrawable navBg = new GradientDrawable();
+        navBg.setShape(GradientDrawable.OVAL);
+        icon.setBackground(navBg);
+        icon.setClipToOutline(true);
+
+        try {
+            icon.setImageURI(android.net.Uri.parse(navPhoto));
+        } catch (Exception e) {
+            icon.setTag(null);
+            icon.setImageResource(iconRes);
+        }
+
+    } else {
+
+        icon.setImageResource(iconRes);
+        icon.setScaleType(ImageView.ScaleType.FIT_CENTER);
+    }
 
     int iconSize =
-            isHome ? dp(20) : dp(24);
+            navPhoto != null ? dp(28)
+                    : isHome ? dp(20) : dp(24);
 
     FrameLayout.LayoutParams iconLp =
             new FrameLayout.LayoutParams(
@@ -11118,7 +11139,6 @@ private LinearLayout navItem(
     );
 
     holder.addView(icon);
-
     // =================================================
     // TEXT
     // =================================================
