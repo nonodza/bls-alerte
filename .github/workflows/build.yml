@@ -35,12 +35,13 @@ jobs:
           gradle clean --no-daemon
           gradle assembleDebug --no-daemon
 
-            - name: Print SHA-1
+      - name: Print SHA-1
         continue-on-error: true
         run: |
           ls -la ~/.android || true
           find ~ -name "debug.keystore" 2>/dev/null || true
           keytool -list -v -keystore ~/.android/debug.keystore -alias androiddebugkey -storepass android -keypass android || true
+
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
