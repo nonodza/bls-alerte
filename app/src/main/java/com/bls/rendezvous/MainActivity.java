@@ -15171,23 +15171,43 @@ String savedName =
         avatarBox.setOnClickListener(v -> {
 
             if (!signedIn) {
-                showAuth(false);
-                return;
-            }
+    showAuth(false);
+    return;
+}
 
-            android.content.Intent intent =
-                    new android.content.Intent(
-                            android.content.Intent.ACTION_OPEN_DOCUMENT
-                    );
+Runnable pickPhoto = () -> {
+    android.content.Intent intent = new android.content.Intent(
+        android.content.Intent.ACTION_OPEN_DOCUMENT
+    );
+    intent.addCategory(android.content.Intent.CATEGORY_OPENABLE);
+    intent.setType("image/*");
+    intent.addFlags(
+        android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION
+        | android.content.Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION
+    );
+    startActivityForResult(intent, 7001);
+};
 
-            intent.addCategory(android.content.Intent.CATEGORY_OPENABLE);
-            intent.setType("image/*");
-            intent.addFlags(
-                    android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION
-                            | android.content.Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION
-            );
+if (photoUri == null) {
+    pickPhoto.run();
+    return;
+}
 
-            startActivityForResult(intent, 7001);
+new android.app.AlertDialog.Builder(this)
+    .setTitle("Profile photo")
+    .setItems(new String[]{"Change photo", "Remove photo"}, (d, which) -> {
+        if (which == 0) {
+            pickPhoto.run();
+        } else {
+            getSharedPreferences("account", MODE_PRIVATE)
+                .edit()
+                .remove("photo")
+                .apply();
+            refreshProfileNavPhoto();
+            showSettings();
+        }
+    })
+    .show();
         });
 
         header.addView(
