@@ -11094,10 +11094,8 @@ private LinearLayout navItem(
         ImageView icon =
             new ImageView(this);
 
-    String navPhoto = label.equals("Profile")
-            ? getSharedPreferences("account", MODE_PRIVATE)
-                    .getString("photo", null)
-            : null;
+    String savedPhoto = label.equals("Profile") ? getSharedPreferences("account", MODE_PRIVATE) .getString("photo", null) : null;
+String navPhoto = savedPhoto != null && (savedPhoto.startsWith("content://") || savedPhoto.startsWith("file://")) ? savedPhoto : null;
 
     if (navPhoto != null) {
 
