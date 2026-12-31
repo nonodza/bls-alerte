@@ -11031,7 +11031,19 @@ page.addView(
     if (!(iconView instanceof ImageView)) return;
     ImageView icon = (ImageView) iconView;
     String photo = getSharedPreferences("account", MODE_PRIVATE).getString("photo", null);
-    if (photo == null || !(photo.startsWith("content://") || photo.startsWith("file://"))) return;
+    String email = getSharedPreferences("account", MODE_PRIVATE).getString("email", null);
+if (email == null || photo == null || !(photo.startsWith("content://") || photo.startsWith("file://"))) {
+    icon.setTag(null);
+    icon.setBackground(null);
+    icon.setClipToOutline(false);
+    icon.setScaleType(ImageView.ScaleType.FIT_CENTER);
+    icon.setImageResource(R.drawable.ic_profile);
+    icon.setColorFilter(Color.WHITE);
+    FrameLayout.LayoutParams resetLp = new FrameLayout.LayoutParams(dp(24), dp(24));
+    resetLp.gravity = Gravity.CENTER;
+    icon.setLayoutParams(resetLp);
+    return;
+}
     icon.setTag("profilePhoto");
     icon.setColorFilter(null);
     icon.setScaleType(ImageView.ScaleType.CENTER_CROP);
