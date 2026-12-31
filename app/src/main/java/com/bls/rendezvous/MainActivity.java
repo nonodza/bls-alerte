@@ -15536,10 +15536,13 @@ private void handleGoogleResult(android.content.Intent data) {
                 .addOnFailureListener(e ->
                         android.widget.Toast.makeText(this, e.getMessage(),
                                 android.widget.Toast.LENGTH_LONG).show());
-    } catch (Exception e) {
-        android.widget.Toast.makeText(this, e.getMessage(),
-                android.widget.Toast.LENGTH_LONG).show();
+    } catch (com.google.android.gms.common.api.ApiException e) {
+    if (e.getStatusCode() != 12501) {
+        android.widget.Toast.makeText(this, e.getMessage(), android.widget.Toast.LENGTH_LONG).show();
     }
+} catch (Exception e) {
+    android.widget.Toast.makeText(this, e.getMessage(), android.widget.Toast.LENGTH_LONG).show();
+}
 } 
        @Override
     protected void onActivityResult(
