@@ -11017,6 +11017,33 @@ page.addView(
             }
         }
     }
+   private void refreshProfileNavPhoto() {
+    if (mainShell == null || mainShell.getChildCount() < 2) return;
+    View bottomView = mainShell.getChildAt(1);
+    if (!(bottomView instanceof LinearLayout)) return;
+    LinearLayout bottom = (LinearLayout) bottomView;
+    if (bottom.getChildCount() < 4) return;
+    View item = bottom.getChildAt(3);
+    if (!(item instanceof LinearLayout)) return;
+    View holder = ((LinearLayout) item).getChildAt(0);
+    if (!(holder instanceof FrameLayout)) return;
+    View iconView = ((FrameLayout) holder).getChildAt(0);
+    if (!(iconView instanceof ImageView)) return;
+    ImageView icon = (ImageView) iconView;
+    String photo = getSharedPreferences("account", MODE_PRIVATE).getString("photo", null);
+    if (photo == null || !(photo.startsWith("content://") || photo.startsWith("file://"))) return;
+    icon.setTag("profilePhoto");
+    icon.setColorFilter(null);
+    icon.setScaleType(ImageView.ScaleType.CENTER_CROP);
+    GradientDrawable bg = new GradientDrawable();
+    bg.setShape(GradientDrawable.OVAL);
+    icon.setBackground(bg);
+    icon.setClipToOutline(true);
+    icon.setImageURI(android.net.Uri.parse(photo));
+    FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(dp(28), dp(28));
+    lp.gravity = Gravity.CENTER;
+    icon.setLayoutParams(lp);
+} 
 // =========================================================
 // PREMIUM BOTTOM NAV ITEM
 // =========================================================
