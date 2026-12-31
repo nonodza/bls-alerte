@@ -15598,9 +15598,9 @@ private void handleGoogleResult(android.content.Intent data) {
             getSharedPreferences("account", MODE_PRIVATE)
                     .edit()
                     .putString("photo", uri.toString())
-                    .apply();
-
-            showSettings();
+                    ..apply();
+refreshProfileNavPhoto();
+showSettings();
         }
     }
 
