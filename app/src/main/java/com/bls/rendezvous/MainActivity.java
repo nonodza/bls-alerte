@@ -15151,7 +15151,23 @@ String savedName =
             } catch (Exception ignored) {
             }
         }
-
+       if (signedIn) {
+    android.widget.ImageView cameraBadge = new android.widget.ImageView(this);
+    cameraBadge.setImageResource(android.R.drawable.ic_menu_camera);
+    cameraBadge.setColorFilter(Color.WHITE);
+    cameraBadge.setPadding(dp(3), dp(3), dp(3), dp(3));
+    GradientDrawable badgeBg = new GradientDrawable(
+        GradientDrawable.Orientation.TL_BR,
+        new int[]{ Color.parseColor("#2F7CF6"), Color.parseColor("#7C3AED") }
+    );
+    badgeBg.setShape(GradientDrawable.OVAL);
+    badgeBg.setStroke(dp(2), Color.WHITE);
+    cameraBadge.setBackground(badgeBg);
+    android.widget.FrameLayout.LayoutParams badgeParams =
+        new android.widget.FrameLayout.LayoutParams(dp(18), dp(18));
+    badgeParams.gravity = Gravity.BOTTOM | Gravity.END;
+    avatarBox.addView(cameraBadge, badgeParams);
+} 
         avatarBox.setOnClickListener(v -> {
 
             if (!signedIn) {
