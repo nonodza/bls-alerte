@@ -15300,7 +15300,8 @@ String savedName =
 .remove("photo")
 .apply();
                 com.google.firebase.auth.FirebaseAuth.getInstance().signOut();
-                showSettings();
+refreshProfileNavPhoto();
+showSettings();
             });
 
             card.addView(signOut);
