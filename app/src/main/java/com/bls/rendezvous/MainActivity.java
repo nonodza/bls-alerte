@@ -15288,7 +15288,6 @@ if (signedIn && photoUri != null) {
 if (signedIn) {
     return card;
 }
-        });
 
         header.addView(
                 avatarBox,
