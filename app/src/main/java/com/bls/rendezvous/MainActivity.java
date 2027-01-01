@@ -15280,7 +15280,17 @@ header.addView(plan);
 card.addView(header, margin(0, 0, 0, signedIn ? 12 : 16));
 
     String savedPhoto = getSharedPreferences("account", MODE_PRIVATE).getString("photo", null);
-if (signedIn && savedPhoto != null && !savedPhoto.isEmpty() && !"null".equals(savedPhoto)) {
+boolean hasPhoto = false;
+if (savedPhoto != null && !savedPhoto.isEmpty() && !"null".equals(savedPhoto)) {
+    try {
+        java.io.InputStream in = getContentResolver().openInputStream(android.net.Uri.parse(savedPhoto));
+        hasPhoto = in != null;
+        if (in != null) in.close();
+    } catch (Exception e) {
+        hasPhoto = false;
+    }
+}
+if (signedIn && hasPhoto) {
     LinearLayout photoOptions = new LinearLayout(this);
     photoOptions.setOrientation(LinearLayout.HORIZONTAL);
     photoOptions.setPadding(dp(4), dp(4), dp(4), dp(4));
