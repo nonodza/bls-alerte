@@ -15375,8 +15375,9 @@ card.addView(header, margin(0, 0, 0, signedIn ? 12 : 16));
 
     card.addView(photoOptions);
 }
+    if (signedIn) {
     return card;
-} 
+}
 
         // ---------- EMAIL BUTTON ----------
 
