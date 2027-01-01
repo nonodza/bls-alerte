@@ -15279,7 +15279,8 @@ if (signedIn) {
 header.addView(plan);
 card.addView(header, margin(0, 0, 0, signedIn ? 12 : 16));
 
-    if (signedIn && photoUri != null && !photoUri.toString().isEmpty()) {
+    String savedPhoto = getSharedPreferences("account", MODE_PRIVATE).getString("photo", null);
+if (signedIn && savedPhoto != null && !savedPhoto.isEmpty() && !"null".equals(savedPhoto)) {
     LinearLayout photoOptions = new LinearLayout(this);
     photoOptions.setOrientation(LinearLayout.HORIZONTAL);
     photoOptions.setPadding(dp(4), dp(4), dp(4), dp(4));
