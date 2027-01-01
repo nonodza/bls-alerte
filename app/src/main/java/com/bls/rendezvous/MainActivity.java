@@ -15188,123 +15188,106 @@ Runnable pickPhoto = () -> {
     startActivityForResult(intent, 7001);
 };
 
-if (photoUri == null) {
-    pickPhoto.run();
-    return;
+if (signedIn && photoUri != null) {
+    LinearLayout photoOptions = new LinearLayout(this);
+    photoOptions.setOrientation(LinearLayout.HORIZONTAL);
+    photoOptions.setPadding(dp(4), dp(4), dp(4), dp(4));
+    GradientDrawable optionsBg = new GradientDrawable();
+    optionsBg.setColor(Color.parseColor("#EEF2F7"));
+    optionsBg.setCornerRadius(dp(14));
+    photoOptions.setBackground(optionsBg);
+
+    LinearLayout changeBtn = new LinearLayout(this);
+    changeBtn.setOrientation(LinearLayout.HORIZONTAL);
+    changeBtn.setGravity(Gravity.CENTER);
+    changeBtn.setPadding(0, dp(5), 0, dp(5));
+    GradientDrawable changeBtnBg = new GradientDrawable();
+    changeBtnBg.setColor(Color.WHITE);
+    changeBtnBg.setCornerRadius(dp(11));
+    changeBtn.setBackground(changeBtnBg);
+    changeBtn.setElevation(dp(1));
+
+    android.widget.FrameLayout changeIconBox = new android.widget.FrameLayout(this);
+    GradientDrawable changeIconBg = new GradientDrawable(
+        GradientDrawable.Orientation.TL_BR,
+        new int[]{ Color.parseColor("#38BDF8"), Color.parseColor("#2F7CF6"), Color.parseColor("#7C3AED") }
+    );
+    changeIconBg.setCornerRadius(dp(7));
+    changeIconBox.setBackground(changeIconBg);
+    changeIconBox.setElevation(dp(2));
+    android.widget.ImageView changeIcon = new android.widget.ImageView(this);
+    changeIcon.setImageResource(android.R.drawable.ic_menu_camera);
+    changeIcon.setColorFilter(Color.WHITE);
+    changeIconBox.addView(changeIcon, new android.widget.FrameLayout.LayoutParams(dp(13), dp(13), Gravity.CENTER));
+    changeBtn.addView(changeIconBox, new LinearLayout.LayoutParams(dp(22), dp(22)));
+
+    TextView changeLabel = text("Change", 12, Color.parseColor("#0B1B33"));
+    changeLabel.setTypeface(Typeface.DEFAULT_BOLD);
+    changeLabel.setPadding(dp(7), 0, 0, 0);
+    changeBtn.addView(changeLabel);
+
+    changeBtn.setOnClickListener(v -> {
+        android.content.Intent intent = new android.content.Intent(
+            android.content.Intent.ACTION_OPEN_DOCUMENT
+        );
+        intent.addCategory(android.content.Intent.CATEGORY_OPENABLE);
+        intent.setType("image/*");
+        intent.addFlags(
+            android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION
+            | android.content.Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION
+        );
+        startActivityForResult(intent, 7001);
+    });
+    photoOptions.addView(changeBtn, new LinearLayout.LayoutParams(0, -2, 1));
+
+    LinearLayout removeBtn = new LinearLayout(this);
+    removeBtn.setOrientation(LinearLayout.HORIZONTAL);
+    removeBtn.setGravity(Gravity.CENTER);
+    removeBtn.setPadding(0, dp(5), 0, dp(5));
+    GradientDrawable removeBtnBg = new GradientDrawable();
+    removeBtnBg.setColor(Color.WHITE);
+    removeBtnBg.setCornerRadius(dp(11));
+    removeBtn.setBackground(removeBtnBg);
+    removeBtn.setElevation(dp(1));
+
+    android.widget.FrameLayout removeIconBox = new android.widget.FrameLayout(this);
+    GradientDrawable removeIconBg = new GradientDrawable(
+        GradientDrawable.Orientation.TL_BR,
+        new int[]{ Color.parseColor("#FDA4AF"), Color.parseColor("#F43F5E"), Color.parseColor("#DC2626") }
+    );
+    removeIconBg.setCornerRadius(dp(7));
+    removeIconBox.setBackground(removeIconBg);
+    removeIconBox.setElevation(dp(2));
+    android.widget.ImageView removeIcon = new android.widget.ImageView(this);
+    removeIcon.setImageResource(android.R.drawable.ic_menu_delete);
+    removeIcon.setColorFilter(Color.WHITE);
+    removeIconBox.addView(removeIcon, new android.widget.FrameLayout.LayoutParams(dp(13), dp(13), Gravity.CENTER));
+    removeBtn.addView(removeIconBox, new LinearLayout.LayoutParams(dp(22), dp(22)));
+
+    TextView removeLabel = text("Remove", 12, Color.parseColor("#0B1B33"));
+    removeLabel.setTypeface(Typeface.DEFAULT_BOLD);
+    removeLabel.setPadding(dp(7), 0, 0, 0);
+    removeBtn.addView(removeLabel);
+
+    removeBtn.setOnClickListener(v -> {
+        getSharedPreferences("account", MODE_PRIVATE)
+            .edit()
+            .remove("photo")
+            .apply();
+        refreshProfileNavPhoto();
+        showSettings();
+    });
+
+    LinearLayout.LayoutParams removeParams = new LinearLayout.LayoutParams(0, -2, 1);
+    removeParams.leftMargin = dp(4);
+    photoOptions.addView(removeBtn, removeParams);
+
+    card.addView(photoOptions);
+    return card;
 }
-
-android.app.Dialog sheet = new android.app.Dialog(this);
-sheet.requestWindowFeature(android.view.Window.FEATURE_NO_TITLE);
-
-LinearLayout sheetBox = new LinearLayout(this);
-sheetBox.setOrientation(LinearLayout.VERTICAL);
-sheetBox.setPadding(dp(20), dp(12), dp(20), dp(20));
-GradientDrawable sheetBg = new GradientDrawable();
-sheetBg.setColor(Color.WHITE);
-sheetBg.setCornerRadii(new float[]{dp(28), dp(28), dp(28), dp(28), 0, 0, 0, 0});
-sheetBox.setBackground(sheetBg);
-
-View handle = new View(this);
-GradientDrawable handleBg = new GradientDrawable();
-handleBg.setColor(Color.parseColor("#D9DEE8"));
-handleBg.setCornerRadius(dp(3));
-handle.setBackground(handleBg);
-LinearLayout.LayoutParams handleParams = new LinearLayout.LayoutParams(dp(44), dp(5));
-handleParams.gravity = Gravity.CENTER_HORIZONTAL;
-handleParams.bottomMargin = dp(16);
-sheetBox.addView(handle, handleParams);
-
-TextView sheetTitle = text("Profile photo", 20, Color.parseColor("#0B1B33"));
-sheetTitle.setTypeface(Typeface.DEFAULT_BOLD);
-sheetBox.addView(sheetTitle);
-
-TextView sheetSub = text("Choose what you want to do with your photo.", 13, Color.parseColor("#6B7A90"));
-sheetSub.setPadding(0, dp(4), 0, dp(16));
-sheetBox.addView(sheetSub);
-
-LinearLayout changeRow = new LinearLayout(this);
-changeRow.setOrientation(LinearLayout.HORIZONTAL);
-changeRow.setGravity(Gravity.CENTER_VERTICAL);
-changeRow.setPadding(dp(14), dp(14), dp(14), dp(14));
-GradientDrawable changeBg = new GradientDrawable(
-    GradientDrawable.Orientation.TL_BR,
-    new int[]{ Color.parseColor("#2F7CF6"), Color.parseColor("#7C3AED") }
-);
-changeBg.setCornerRadius(dp(18));
-changeRow.setBackground(changeBg);
-
-android.widget.ImageView changeIcon = new android.widget.ImageView(this);
-changeIcon.setImageResource(android.R.drawable.ic_menu_camera);
-changeIcon.setColorFilter(Color.WHITE);
-changeRow.addView(changeIcon, new LinearLayout.LayoutParams(dp(24), dp(24)));
-
-TextView changeLabel = text("Change photo", 16, Color.WHITE);
-changeLabel.setTypeface(Typeface.DEFAULT_BOLD);
-changeLabel.setPadding(dp(12), 0, 0, 0);
-changeRow.addView(changeLabel);
-
-changeRow.setOnClickListener(v2 -> {
-    sheet.dismiss();
-    pickPhoto.run();
-});
-sheetBox.addView(changeRow, new LinearLayout.LayoutParams(-1, -2));
-
-LinearLayout removeRow = new LinearLayout(this);
-removeRow.setOrientation(LinearLayout.HORIZONTAL);
-removeRow.setGravity(Gravity.CENTER_VERTICAL);
-removeRow.setPadding(dp(14), dp(14), dp(14), dp(14));
-GradientDrawable removeBg = new GradientDrawable();
-removeBg.setColor(Color.parseColor("#FEF2F2"));
-removeBg.setCornerRadius(dp(18));
-removeRow.setBackground(removeBg);
-
-android.widget.ImageView removeIcon = new android.widget.ImageView(this);
-removeIcon.setImageResource(android.R.drawable.ic_menu_delete);
-removeIcon.setColorFilter(Color.parseColor("#DC2626"));
-removeRow.addView(removeIcon, new LinearLayout.LayoutParams(dp(24), dp(24)));
-
-TextView removeLabel = text("Remove photo", 16, Color.parseColor("#DC2626"));
-removeLabel.setTypeface(Typeface.DEFAULT_BOLD);
-removeLabel.setPadding(dp(12), 0, 0, 0);
-removeRow.addView(removeLabel);
-
-removeRow.setOnClickListener(v2 -> {
-    sheet.dismiss();
-    getSharedPreferences("account", MODE_PRIVATE)
-        .edit()
-        .remove("photo")
-        .apply();
-    refreshProfileNavPhoto();
-    showSettings();
-});
-
-LinearLayout.LayoutParams removeParams = new LinearLayout.LayoutParams(-1, -2);
-removeParams.topMargin = dp(10);
-sheetBox.addView(removeRow, removeParams);
-
-TextView cancel = text("Cancel", 15, Color.parseColor("#0B1B33"));
-cancel.setTypeface(Typeface.DEFAULT_BOLD);
-cancel.setGravity(Gravity.CENTER);
-cancel.setPadding(dp(14), dp(14), dp(14), dp(14));
-GradientDrawable cancelBg = new GradientDrawable();
-cancelBg.setColor(Color.parseColor("#EEF2F7"));
-cancelBg.setCornerRadius(dp(18));
-cancel.setBackground(cancelBg);
-cancel.setOnClickListener(v2 -> sheet.dismiss());
-
-LinearLayout.LayoutParams cancelParams = new LinearLayout.LayoutParams(-1, -2);
-cancelParams.topMargin = dp(10);
-sheetBox.addView(cancel, cancelParams);
-
-if (sheet.getWindow() != null) {
-    sheet.getWindow().setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(Color.TRANSPARENT));
-    sheet.getWindow().setGravity(Gravity.BOTTOM);
+if (signedIn) {
+    return card;
 }
-sheet.setContentView(sheetBox);
-if (sheet.getWindow() != null) {
-    sheet.getWindow().setLayout(-1, -2);
-}
-sheet.show();
         });
 
         header.addView(
