@@ -15299,16 +15299,13 @@ card.addView(header, margin(0, 0, 0, signedIn ? 12 : 16));
     changeBtn.setElevation(dp(1));
 
     android.widget.FrameLayout changeIconBox = new android.widget.FrameLayout(this);
-    GradientDrawable changeIconBg = new GradientDrawable(
-        GradientDrawable.Orientation.TL_BR,
-        new int[]{ Color.parseColor("#38BDF8"), Color.parseColor("#2F7CF6"), Color.parseColor("#7C3AED") }
-    );
-    changeIconBg.setCornerRadius(dp(7));
-    changeIconBox.setBackground(changeIconBg);
-    changeIconBox.setElevation(dp(2));
-    android.widget.ImageView changeIcon = new android.widget.ImageView(this);
-    changeIcon.setImageResource(android.R.drawable.ic_menu_camera);
-    changeIcon.setColorFilter(Color.WHITE);
+    GradientDrawable changeIconBg = new GradientDrawable();
+changeIconBg.setColor(Color.parseColor("#E8F0FE"));
+changeIconBg.setCornerRadius(dp(7));
+changeIconBox.setBackground(changeIconBg);
+android.widget.ImageView changeIcon = new android.widget.ImageView(this);
+changeIcon.setImageResource(android.R.drawable.ic_menu_camera);
+changeIcon.setColorFilter(Color.parseColor("#2F7CF6"));
     changeIconBox.addView(changeIcon, new android.widget.FrameLayout.LayoutParams(dp(13), dp(13), Gravity.CENTER));
     changeBtn.addView(changeIconBox, new LinearLayout.LayoutParams(dp(22), dp(22)));
 
@@ -15342,16 +15339,13 @@ card.addView(header, margin(0, 0, 0, signedIn ? 12 : 16));
     removeBtn.setElevation(dp(1));
 
     android.widget.FrameLayout removeIconBox = new android.widget.FrameLayout(this);
-    GradientDrawable removeIconBg = new GradientDrawable(
-        GradientDrawable.Orientation.TL_BR,
-        new int[]{ Color.parseColor("#FDA4AF"), Color.parseColor("#F43F5E"), Color.parseColor("#DC2626") }
-    );
-    removeIconBg.setCornerRadius(dp(7));
-    removeIconBox.setBackground(removeIconBg);
-    removeIconBox.setElevation(dp(2));
-    android.widget.ImageView removeIcon = new android.widget.ImageView(this);
-    removeIcon.setImageResource(android.R.drawable.ic_menu_delete);
-    removeIcon.setColorFilter(Color.WHITE);
+    GradientDrawable removeIconBg = new GradientDrawable();
+removeIconBg.setColor(Color.parseColor("#FDECEC"));
+removeIconBg.setCornerRadius(dp(7));
+removeIconBox.setBackground(removeIconBg);
+android.widget.ImageView removeIcon = new android.widget.ImageView(this);
+removeIcon.setImageResource(android.R.drawable.ic_menu_delete);
+removeIcon.setColorFilter(Color.parseColor("#DC2626"));
     removeIconBox.addView(removeIcon, new android.widget.FrameLayout.LayoutParams(dp(13), dp(13), Gravity.CENTER));
     removeBtn.addView(removeIconBox, new LinearLayout.LayoutParams(dp(22), dp(22)));
 
