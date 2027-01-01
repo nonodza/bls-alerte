@@ -15279,49 +15279,6 @@ if (signedIn) {
 header.addView(plan);
 card.addView(header, margin(0, 0, 0, signedIn ? 12 : 16));
 
-if (signedIn) {
-    View divider = new View(this);
-    divider.setBackgroundColor(Color.parseColor("#EEF2F7"));
-    card.addView(divider, new LinearLayout.LayoutParams(-1, dp(1)));
-
-    LinearLayout changeRow = new LinearLayout(this);
-    changeRow.setOrientation(LinearLayout.HORIZONTAL);
-    changeRow.setGravity(Gravity.CENTER_VERTICAL);
-    changeRow.setPadding(0, dp(10), 0, dp(10));
-
-    android.widget.FrameLayout changeIconBox = new android.widget.FrameLayout(this);
-    GradientDrawable changeIconBg = new GradientDrawable(
-        GradientDrawable.Orientation.TL_BR,
-        new int[]{ Color.parseColor("#2F7CF6"), Color.parseColor("#7C3AED") }
-    );
-    changeIconBg.setCornerRadius(dp(10));
-    changeIconBox.setBackground(changeIconBg);
-    android.widget.ImageView changeIcon = new android.widget.ImageView(this);
-    changeIcon.setImageResource(android.R.drawable.ic_menu_camera);
-    changeIcon.setColorFilter(Color.WHITE);
-    changeIconBox.addView(changeIcon, new android.widget.FrameLayout.LayoutParams(dp(18), dp(18), Gravity.CENTER));
-    changeRow.addView(changeIconBox, new LinearLayout.LayoutParams(dp(32), dp(32)));
-
-    TextView changeLabel = text("Change photo", 14, Color.parseColor("#0B1B33"));
-    changeLabel.setTypeface(Typeface.DEFAULT_BOLD);
-    changeLabel.setPadding(dp(12), 0, 0, 0);
-    changeRow.addView(changeLabel, new LinearLayout.LayoutParams(0, -2, 1));
-    changeRow.addView(text("›", 18, Color.parseColor("#94A3B8")));
-
-    changeRow.setOnClickListener(v -> {
-        android.content.Intent intent = new android.content.Intent(
-            android.content.Intent.ACTION_OPEN_DOCUMENT
-        );
-        intent.addCategory(android.content.Intent.CATEGORY_OPENABLE);
-        intent.setType("image/*");
-        intent.addFlags(
-            android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION
-            | android.content.Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION
-        );
-        startActivityForResult(intent, 7001);
-    });
-    card.addView(changeRow);
-
     if (signedIn && photoUri != null) {
     LinearLayout photoOptions = new LinearLayout(this);
     photoOptions.setOrientation(LinearLayout.HORIZONTAL);
