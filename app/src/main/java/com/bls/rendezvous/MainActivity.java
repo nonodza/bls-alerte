@@ -15370,89 +15370,114 @@ sheet.show();
                 textsParams
         );
 
-        TextView plan =
-                text(
-                        "FREE",
-                        10,
-                        Color.parseColor("#64748B")
-                );
+       TextView plan = text(
+    signedIn ? "Sign out" : "FREE",
+    signedIn ? 12 : 10,
+    Color.parseColor(signedIn ? "#DC2626" : "#64748B")
+);
+plan.setTypeface(Typeface.DEFAULT_BOLD);
+plan.setPadding(dp(12), dp(6), dp(12), dp(6));
+GradientDrawable planBg = new GradientDrawable();
+planBg.setColor(Color.parseColor(signedIn ? "#FEF2F2" : "#EEF2F7"));
+planBg.setCornerRadius(dp(30));
+plan.setBackground(planBg);
+if (signedIn) {
+    plan.setOnClickListener(v -> {
+        getSharedPreferences("account", MODE_PRIVATE).edit()
+            .remove("email")
+            .remove("name")
+            .remove("photo")
+            .apply();
+        com.google.firebase.auth.FirebaseAuth.getInstance().signOut();
+        refreshProfileNavPhoto();
+        showSettings();
+    });
+}
+header.addView(plan);
+card.addView(header, margin(0, 0, 0, signedIn ? 12 : 16));
 
-        plan.setTypeface(
-                Typeface.DEFAULT_BOLD
+if (signedIn) {
+    View divider = new View(this);
+    divider.setBackgroundColor(Color.parseColor("#EEF2F7"));
+    card.addView(divider, new LinearLayout.LayoutParams(-1, dp(1)));
+
+    LinearLayout changeRow = new LinearLayout(this);
+    changeRow.setOrientation(LinearLayout.HORIZONTAL);
+    changeRow.setGravity(Gravity.CENTER_VERTICAL);
+    changeRow.setPadding(0, dp(10), 0, dp(10));
+
+    android.widget.FrameLayout changeIconBox = new android.widget.FrameLayout(this);
+    GradientDrawable changeIconBg = new GradientDrawable(
+        GradientDrawable.Orientation.TL_BR,
+        new int[]{ Color.parseColor("#2F7CF6"), Color.parseColor("#7C3AED") }
+    );
+    changeIconBg.setCornerRadius(dp(10));
+    changeIconBox.setBackground(changeIconBg);
+    android.widget.ImageView changeIcon = new android.widget.ImageView(this);
+    changeIcon.setImageResource(android.R.drawable.ic_menu_camera);
+    changeIcon.setColorFilter(Color.WHITE);
+    changeIconBox.addView(changeIcon, new android.widget.FrameLayout.LayoutParams(dp(18), dp(18), Gravity.CENTER));
+    changeRow.addView(changeIconBox, new LinearLayout.LayoutParams(dp(32), dp(32)));
+
+    TextView changeLabel = text("Change photo", 14, Color.parseColor("#0B1B33"));
+    changeLabel.setTypeface(Typeface.DEFAULT_BOLD);
+    changeLabel.setPadding(dp(12), 0, 0, 0);
+    changeRow.addView(changeLabel, new LinearLayout.LayoutParams(0, -2, 1));
+    changeRow.addView(text("›", 18, Color.parseColor("#94A3B8")));
+
+    changeRow.setOnClickListener(v -> {
+        android.content.Intent intent = new android.content.Intent(
+            android.content.Intent.ACTION_OPEN_DOCUMENT
         );
-
-        plan.setPadding(
-                dp(9), dp(4), dp(9), dp(4)
+        intent.addCategory(android.content.Intent.CATEGORY_OPENABLE);
+        intent.setType("image/*");
+        intent.addFlags(
+            android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION
+            | android.content.Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION
         );
+        startActivityForResult(intent, 7001);
+    });
+    card.addView(changeRow);
 
-        GradientDrawable planBg =
-                new GradientDrawable();
+    if (photoUri != null) {
+        View divider2 = new View(this);
+        divider2.setBackgroundColor(Color.parseColor("#EEF2F7"));
+        card.addView(divider2, new LinearLayout.LayoutParams(-1, dp(1)));
 
-        planBg.setColor(
-                Color.parseColor("#EEF2F7")
-        );
+        LinearLayout removeRow = new LinearLayout(this);
+        removeRow.setOrientation(LinearLayout.HORIZONTAL);
+        removeRow.setGravity(Gravity.CENTER_VERTICAL);
+        removeRow.setPadding(0, dp(10), 0, dp(2));
 
-        planBg.setCornerRadius(dp(30));
+        android.widget.FrameLayout removeIconBox = new android.widget.FrameLayout(this);
+        GradientDrawable removeIconBg = new GradientDrawable();
+        removeIconBg.setColor(Color.parseColor("#FEF2F2"));
+        removeIconBg.setCornerRadius(dp(10));
+        removeIconBox.setBackground(removeIconBg);
+        android.widget.ImageView removeIcon = new android.widget.ImageView(this);
+        removeIcon.setImageResource(android.R.drawable.ic_menu_delete);
+        removeIcon.setColorFilter(Color.parseColor("#DC2626"));
+        removeIconBox.addView(removeIcon, new android.widget.FrameLayout.LayoutParams(dp(18), dp(18), Gravity.CENTER));
+        removeRow.addView(removeIconBox, new LinearLayout.LayoutParams(dp(32), dp(32)));
 
-        plan.setBackground(planBg);
+        TextView removeLabel = text("Remove photo", 14, Color.parseColor("#0B1B33"));
+        removeLabel.setTypeface(Typeface.DEFAULT_BOLD);
+        removeLabel.setPadding(dp(12), 0, 0, 0);
+        removeRow.addView(removeLabel, new LinearLayout.LayoutParams(0, -2, 1));
+        removeRow.addView(text("›", 18, Color.parseColor("#94A3B8")));
 
-        header.addView(plan);
-
-        card.addView(
-                header,
-                margin(0, 0, 0, 16)
-        );
-
-        if (signedIn) {
-
-            TextView signOut =
-                    text(
-                            "Sign out",
-                            14,
-                            Color.parseColor("#DC2626")
-                    );
-
-            signOut.setTypeface(
-                    Typeface.DEFAULT_BOLD
-            );
-
-            signOut.setGravity(Gravity.CENTER);
-
-            signOut.setPadding(
-                    dp(14), dp(12),
-                    dp(14), dp(12)
-            );
-
-            GradientDrawable signOutBg =
-                    new GradientDrawable();
-
-            signOutBg.setColor(
-                    Color.parseColor("#FEF2F2")
-            );
-
-            signOutBg.setCornerRadius(dp(16));
-
-            signOut.setBackground(signOutBg);
-
-            signOut.setOnClickListener(v -> {
-
-                getSharedPreferences(
-                        "account",
-                        MODE_PRIVATE
-                ).edit()
-                        .remove("email")
-.remove("name")
-.remove("photo")
-.apply();
-                com.google.firebase.auth.FirebaseAuth.getInstance().signOut();
-refreshProfileNavPhoto();
-showSettings();
-            });
-
-            card.addView(signOut);
-
-            return card;
-        }
+        removeRow.setOnClickListener(v -> {
+            getSharedPreferences("account", MODE_PRIVATE)
+                .edit()
+                .remove("photo")
+                .apply();
+            refreshProfileNavPhoto();
+            showSettings();
+        });
+        card.addView(removeRow);
+    }
+    return card;
+} 
 
         // ---------- EMAIL BUTTON ----------
 
